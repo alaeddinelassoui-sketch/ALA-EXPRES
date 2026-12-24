@@ -3,206 +3,161 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
-<meta name="description" content="ALA EXPRESS - مجتمعك وخدماتك في مكان واحد">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="ALA EXPRESS - مجتمعك وخدماتك وفرصك">
 <link rel="manifest" href="manifest.json">
 <title>ALA EXPRESS</title>
 <style>
-:root{
-  --bg:#0b0b0b;--panel:#171717;--panel2:#202020;
-  --gold:#d6ad55;--gold2:#f3d995;--white:#fff;
-  --muted:#bdb7aa;--line:#39332a;--field:#101010;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Tahoma,sans-serif;line-height:1.65;transition:background .2s,color .2s}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.top{position:sticky;top:0;z-index:10;background:#080808;border-bottom:1px solid var(--line);padding:10px 14px}
-.brand{max-width:760px;margin:auto;display:flex;align-items:center;gap:10px}
-.portrait{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#292929}
-.brand h1{margin:0;color:var(--gold2);font-size:21px;direction:ltr}
-.brand small{color:var(--muted)}
-.theme-btn{margin-right:auto;border:1px solid var(--gold);border-radius:9px;padding:7px 10px;background:var(--panel);color:var(--gold2);font-size:12px;white-space:nowrap}
-.wrap{max-width:760px;margin:auto;padding:12px 12px 90px}
-.welcome{background:linear-gradient(130deg,#332817,#151515);border:1px solid #604b2b;border-radius:16px;padding:15px;margin:5px 0 14px}
-.welcome h2{margin:0;color:var(--gold2);font-size:21px}
-.welcome p{margin:4px 0 0;color:#eee;font-size:13px}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:15px 2px 8px}
-.section-head h3{margin:0;color:var(--gold2);font-size:17px}
-.muted{color:var(--muted);font-size:12px}
-.stories{display:flex;gap:11px;overflow-x:auto;padding:5px 1px 12px}
-.story{flex:0 0 76px;text-align:center;font-size:12px;color:var(--white)}
-.story-ring{width:66px;height:66px;margin:auto auto 4px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#e7b84e,#fff0b5,#9d6c24)}
-.story-ring span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#29231a;border:2px solid #111;font-size:25px}
-.story.add .story-ring{background:#51452e}
-.story.add .story-ring span{color:var(--gold2)}
-.composer,.post,.rating,.service{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0}
-.composer-top{display:flex;align-items:center;gap:9px}
-.mini-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#3b3020;color:var(--gold2);font-weight:bold}
-.fake-input{flex:1;text-align:right;border:1px solid #45403a;background:var(--field);color:var(--muted);border-radius:22px;padding:9px 14px}
-.quick-actions{display:flex;gap:8px;margin-top:10px}
-.quick-actions button,.action{border:1px solid #4b412f;background:#211d16;color:var(--gold2);border-radius:9px;padding:7px 10px;font-size:13px}
-.post-head{display:flex;align-items:center;gap:9px}
-.post-head strong{display:block}
-.post-head small{color:var(--muted);font-size:11px}
-.post p{margin:12px 0}
-.post-image{width:100%;min-height:145px;max-height:310px;border-radius:12px;background:linear-gradient(135deg,#332817,#171717);display:grid;place-items:center;color:var(--gold2);font-size:42px}
-.post-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.action.active{background:#4a3820;color:#ffe6a8}
-.video-placeholder{height:260px;border-radius:12px;background:linear-gradient(160deg,#3a2b19,#111 65%);display:grid;place-items:center;text-align:center;color:var(--gold2)}
-.video-placeholder b{font-size:48px}
-.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.service{margin:0;min-height:90px;text-align:center}
-.service b{display:block;color:var(--gold2)}
-.service span{font-size:24px}
-.rating p{margin:3px 0 10px;color:var(--muted);font-size:13px}
-.stars{display:flex;gap:6px;direction:ltr;justify-content:flex-end;margin:8px 0}
-.star{border:0;background:none;color:#625b4c;font-size:30px;padding:0}
-.star.selected{color:#f2c45e}
-.rating textarea{width:100%;min-height:75px;background:var(--field);color:var(--white);border:1px solid #494239;border-radius:10px;padding:10px;resize:vertical}
-.gold-btn{background:var(--gold);color:#111;border:0;border-radius:9px;padding:9px 15px;font-weight:bold;margin-top:8px}
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#080808;border-top:1px solid var(--line);display:flex;justify-content:center}
-.bottom nav{width:min(760px,100%);display:flex;justify-content:space-around;padding:8px 2px}
-.bottom a{color:var(--muted);font-size:11px;text-align:center;text-decoration:none}
-.bottom a span{display:block;font-size:19px}
-.bottom a:first-child{color:var(--gold2)}
-.notice{font-size:11px;color:#a9a193;text-align:center;margin:15px 0}
-
-/* الوضع العادي */
-body.light{
-  --bg:#f4f4f4;--panel:#fff;--panel2:#eee;
-  --gold:#9a6b16;--gold2:#76500d;--white:#171717;
-  --muted:#666;--line:#ddd;--field:#f5f5f5;
-}
-body.light .top,body.light .bottom{background:#fff}
-body.light .welcome{background:linear-gradient(130deg,#fff4d9,#fff);border-color:#e4d2a9}
-body.light .welcome p{color:#333}
-body.light .story-ring span{background:#fff;border-color:#eee}
-body.light .mini-avatar{background:#eee;color:#76500d}
-body.light .fake-input{background:var(--field);color:#555;border-color:#ddd}
-body.light .quick-actions button,body.light .action{background:#f8f3e8;border-color:#e5d8bb;color:#76500d}
-body.light .post-image{background:linear-gradient(135deg,#f4e7c9,#eee);color:#76500d}
-body.light .video-placeholder{background:linear-gradient(160deg,#f4e7c9,#eee 65%);color:#76500d}
-body.light .rating textarea{background:#f5f5f5;color:#171717;border-color:#ddd}
-body.light .notice{color:#666}
-@media(min-width:600px){.services{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--text:#f7f4ed;--muted:#aaa49a;--gold:#d7ad55;--line:#37332b;--green:#087f5b;--danger:#e34b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif;padding-bottom:76px}body.light{--bg:#f5f3ee;--panel:#fff;--panel2:#eeeae1;--text:#211f1a;--muted:#716b60;--line:#ddd5c7}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.top{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px}
+.toprow{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:900;letter-spacing:.5px;color:var(--gold);font-size:20px}
+.top-actions{display:flex;gap:7px}.iconbtn{position:relative;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;min-width:40px;height:40px;font-size:19px}
+.dot{position:absolute;top:-5px;left:-4px;background:var(--danger);color:white;border-radius:20px;min-width:17px;height:17px;font-size:11px;display:grid;place-items:center;padding:0 4px}
+.wrap{max-width:760px;margin:14px auto;padding:0 12px}.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px;color:var(--gold)}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px solid var(--gold)}
+.stories{display:flex;gap:10px;overflow:auto;padding:5px 0 12px}.story{min-width:68px;text-align:center;font-size:12px}.story img,.story .plus{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;display:grid;place-items:center;margin:auto auto 5px;background:var(--panel2);font-size:24px}
+.create{display:flex;gap:9px;align-items:center}.create input{flex:1;min-width:0;border:1px solid var(--line);border-radius:24px;padding:12px;background:var(--panel2);color:var(--text)}
+.post-head{display:flex;align-items:center;gap:9px}.post-body{line-height:1.7;margin:12px 0}.post-actions{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px}.plain{background:transparent;color:var(--muted);padding:7px}.goldbtn{background:var(--gold);color:#17130b;border-radius:10px;padding:9px 13px;font-weight:bold}.softbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:center;color:var(--text);min-height:86px}.tile b{display:block;margin-top:6px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 3px calc(6px + env(safe-area-inset-bottom))}
+.nav{width:100%;max-width:760px;display:flex;justify-content:space-around;gap:3px}.nav button{background:transparent;color:var(--muted);font-size:11px;padding:5px 4px;min-width:55px}.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--gold);font-weight:bold}
+.field{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);margin:6px 0 12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.notice{background:var(--panel2);border-radius:12px;padding:11px;margin:8px 0}
+.video-placeholder{height:190px;border-radius:13px;background:linear-gradient(135deg,#262018,#080808);display:grid;place-items:center;font-size:45px;color:var(--gold)}
+.langs{display:flex;gap:8px;flex-wrap:wrap}.langs button.selected{outline:2px solid var(--gold)}
+small{color:var(--muted)}.hidden{display:none!important}
+@media(min-width:600px){.grid2{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <img class="portrait" src="owner_portrait.jpg" alt="صورة صاحب ALA EXPRESS" onerror="this.style.display='none'">
-    <div><h1>ALA EXPRESS</h1><small>مجتمعك • خدماتك • فرصك</small></div>
-    <button class="theme-btn" id="themeToggle" type="button" onclick="toggleTheme()">☀️ عادي</button>
+ <div class="toprow">
+  <div class="brand">ALA EXPRESS</div>
+  <div class="top-actions">
+   <button class="iconbtn" onclick="showPage('friends')" title="طلبات الصداقة">👥<span class="dot" id="friendBadge">2</span></button>
+   <button class="iconbtn" onclick="showPage('notifications')" title="الإشعارات">🔔<span class="dot" id="noticeBadge">3</span></button>
+   <button class="iconbtn" onclick="showPage('messages')" title="الرسائل">💬<span class="dot" id="messageBadge">1</span></button>
+   <button class="iconbtn" onclick="showPage('search')" title="بحث">🔍</button>
   </div>
+ </div>
 </header>
 
 <main class="wrap">
-<section class="welcome"><h2>مرحباً بك في ALA EXPRESS ✨</h2><p>تابع أصدقاءك، شاهد القصص والفيديوهات، اكتشف المتاجر والخدمات وشاركنا رأيك.</p></section>
-
-<div class="section-head"><h3>القصص</h3><span class="muted">تختفي بعد 24 ساعة عند تفعيل الحسابات</span></div>
-<section class="stories">
-  <div class="story add"><div class="story-ring"><span>＋</span></div>أضف قصتك</div>
-  <div class="story"><div class="story-ring"><span>👩</span></div>صديقة</div>
-  <div class="story"><div class="story-ring"><span>🛍️</span></div>متجر</div>
-  <div class="story"><div class="story-ring"><span>🚴</span></div>التوصيل</div>
-  <div class="story"><div class="story-ring"><span>🎁</span></div>العروض</div>
-  <div class="story"><div class="story-ring"><span>🎥</span></div>فيديو</div>
-</section>
-
-<section class="composer">
-  <div class="composer-top"><div class="mini-avatar">أ</div><button class="fake-input" type="button" onclick="demoMessage()">ما الذي تريد مشاركته اليوم؟</button></div>
-  <div class="quick-actions"><button type="button" onclick="demoMessage()">📷 صورة</button><button type="button" onclick="demoMessage()">🎬 فيديو</button><button type="button" onclick="demoMessage()">✍️ منشور</button></div>
-</section>
-
-<div class="section-head"><h3>آخر المنشورات</h3><span class="muted">من الأصدقاء والمتابعين</span></div>
-<article class="post">
-  <div class="post-head"><div class="mini-avatar">م</div><div><strong>مرحبا بكم في ALA EXPRESS</strong><small>منشور تجريبي • الآن</small></div></div>
-  <p>هنا ستظهر منشورات أصدقائك والحسابات التي تتابعها. شارك صورك وأفكارك وتفاعل مع المجتمع! 💛</p>
-  <div class="post-image">🌟 ALA EXPRESS</div>
-  <div class="post-actions"><button class="action" type="button" onclick="like(this)">♡ إعجاب <span>0</span></button><button class="action" type="button" onclick="demoMessage()">💬 تعليق</button><button class="action" type="button" onclick="demoMessage()">↗ مشاركة</button></div>
-</article>
-
-<article class="post">
-  <div class="post-head"><div class="mini-avatar">▶</div><div><strong>فيديوهات قصيرة</strong><small>مساحة الفيديو • نموذج تجريبي</small></div></div>
-  <div class="video-placeholder"><div><b>▶</b><div>اسحب لمشاهدة فيديوهات أكثر<br><small>سيتم تفعيل رفع وتشغيل الفيديو بعد ربط التخزين والحسابات</small></div></div></div>
-  <div class="post-actions"><button class="action" type="button" onclick="like(this)">♡ إعجاب <span>0</span></button><button class="action" type="button" onclick="demoMessage()">💬 تعليق</button><button class="action" type="button" onclick="demoMessage()">＋ متابعة</button></div>
-</article>
-
-<div class="section-head" id="services"><h3>اكتشف خدماتنا</h3></div>
-<section class="services">
-  <div class="service"><span>🚚</span><b>طلب توصيل خاص</b><small class="muted">طرود ومشتريات</small></div>
-  <div class="service"><span>🛍️</span><b>المتاجر والمنتجات</b><small class="muted">محلات وعروض</small></div>
-  <div class="service"><span>🍕</span><b>طلب طعام أو شراء</b><small class="muted">من المحلات</small></div>
-  <div class="service"><span>💼</span><b>البحث عن عمل</b><small class="muted">باحثون وأصحاب محلات</small></div>
-  <div class="service"><span>🛵</span><b>فريق التوصيل</b><small class="muted">انضم إلى الفريق</small></div>
-  <div class="service"><span>🎁</span><b>الهدايا والتضامن</b><small class="muted">عروض ومبادرات</small></div>
-</section>
-
-<section class="rating" id="rating">
-  <div class="section-head"><h3>⭐ قيّم تطبيق ALA EXPRESS</h3></div>
-  <p>رأيك يساعدنا على تحسين التطبيق. اختر عدد النجوم واكتب اقتراحك.</p>
-  <div class="stars" aria-label="اختر التقييم">
-    <button class="star" data-value="1" aria-label="نجمة واحدة" type="button" onclick="setRating(1)">★</button>
-    <button class="star" data-value="2" aria-label="نجمتان" type="button" onclick="setRating(2)">★</button>
-    <button class="star" data-value="3" aria-label="ثلاث نجوم" type="button" onclick="setRating(3)">★</button>
-    <button class="star" data-value="4" aria-label="أربع نجوم" type="button" onclick="setRating(4)">★</button>
-    <button class="star" data-value="5" aria-label="خمس نجوم" type="button" onclick="setRating(5)">★</button>
+<section id="home" class="page active">
+ <div class="card">
+  <div class="row between"><h2 data-i18n="homeTitle">الرئيسية</h2><span class="muted">مجتمعك • خدماتك • فرصك</span></div>
+  <div class="stories">
+   <div class="story"><div class="plus">＋</div><span data-i18n="addStory">أضف قصة</span></div>
+   <div class="story"><img src="owner_portrait.jpg" onerror="this.style.visibility='hidden'"><span>قصتي</span></div>
+   <div class="story"><div class="plus">🌸</div><span>صديق 1</span></div>
+   <div class="story"><div class="plus">🧑</div><span>صديق 2</span></div>
+   <div class="story"><div class="plus">🏪</div><span>متجر</span></div>
   </div>
-  <textarea id="review" placeholder="اكتب رأيك أو اقتراحك هنا..."></textarea>
-  <button class="gold-btn" type="button" onclick="sendReview()">إرسال التقييم</button>
-  <div id="ratingMsg" class="muted" aria-live="polite"></div>
+  <div class="create"><img class="avatar" src="owner_portrait.jpg" alt="صورة صاحب ALA EXPRESS" onerror="this.style.display='none'"><input id="postInput" placeholder="بم تفكر؟ شارك منشوراً..."><button class="goldbtn" onclick="publishPost()">نشر</button></div>
+  <small>النشر هنا تجريبي على هذا الجهاز فقط، ولم يُربط بعد بحسابات المستخدمين.</small>
+ </div>
+ <div id="posts">
+  <article class="card">
+   <div class="post-head"><div class="avatar" style="display:grid;place-items:center">👤</div><div><b>عضو في ALA EXPRESS</b><div class="muted">منشور تجريبي • منذ قليل</div></div></div>
+   <div class="post-body">مرحباً بكم في ALA EXPRESS 🌟 مجتمع يجمع الناس والخدمات والفرص في مكان واحد.</div>
+   <div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>
+  </article>
+ </div>
 </section>
-<p class="notice">هذه نسخة تجريبية للواجهة. القصص والمنشورات والتعليقات والرسائل والتقييمات لا تُحفظ على خادم بعد. سنفعّلها بعد إعداد الحسابات وقاعدة البيانات والصلاحيات.</p>
+
+<section id="videos" class="page">
+ <div class="card"><h2>🎬 الفيديوهات القصيرة</h2><p class="muted">قسم مستقل لمشاهدة الفيديوهات القصيرة.</p><div class="video-placeholder">▶</div><p>لا توجد فيديوهات منشورة بعد.</p><small>رفع الفيديوهات ومشاركتها يحتاج ربط التخزين والحسابات.</small></div>
+</section>
+
+<section id="market" class="page">
+ <div class="card"><h2>🛍️ السوق والخدمات</h2><div class="grid2">
+  <button class="tile" onclick="demo('المتاجر')">🏪<b>المتاجر والمنتجات</b></button>
+  <button class="tile" onclick="demo('التوصيل')">🛵<b>خدمات التوصيل</b></button>
+  <button class="tile" onclick="demo('الطعام والشراء')">🍔<b>الطعام والشراء</b></button>
+  <button class="tile" onclick="demo('البحث عن عمل')">💼<b>البحث عن عمل</b></button>
+  <button class="tile" onclick="demo('فريق التوصيل')">🚴<b>انضم لفريق التوصيل</b></button>
+  <button class="tile" onclick="demo('الهدايا والتضامن')">🎁<b>الهدايا والتضامن</b></button>
+ </div></div>
+ <div class="card"><h3>البحث عن عمل</h3><button class="softbtn" onclick="demo('أنا أبحث عن عمل')">أنا أبحث عن عمل</button> <button class="softbtn" onclick="demo('صاحب محل يبحث عن عامل/عاملة')">أنا صاحب محل وأبحث عن عامل/عاملة</button></div>
+</section>
+
+<section id="friends" class="page">
+ <div class="card"><h2>👥 طلبات الصداقة</h2>
+  <div class="item"><div class="row"><div class="avatar" style="display:grid;place-items:center">👩</div><div><b>عضو تجريبي 1</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
+  <div class="item"><div class="row"><div class="avatar" style="display:grid;place-items:center">👨</div><div><b>عضو تجريبي 2</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
+  <small>هذه طلبات توضيحية وليست طلبات حقيقية من مستخدمين.</small>
+ </div>
+</section>
+
+<section id="notifications" class="page"><div class="card"><h2>🔔 الإشعارات</h2>
+ <div class="notice">👍 تفاعل عضو مع منشورك <small>• تجريبي</small></div><div class="notice">💬 لديك تعليق جديد <small>• تجريبي</small></div><div class="notice">👥 لديك طلب صداقة <small>• تجريبي</small></div>
+ <small>الإشعارات الحقيقية ستظهر بعد ربط النظام بالخادم.</small></div></section>
+
+<section id="messages" class="page"><div class="card"><h2>💬 الرسائل الخاصة</h2>
+ <div class="item"><div class="row"><div class="avatar" style="display:grid;place-items:center">👤</div><div><b>محادثة تجريبية</b><div class="muted">أهلاً بك في ALA EXPRESS</div></div></div><button class="softbtn" onclick="demo('المحادثة')">فتح</button></div>
+ <small>المحادثات هنا نموذج عرض فقط. لن تُرسل رسائل حقيقية قبل ربط الحسابات وقاعدة البيانات.</small></div></section>
+
+<section id="search" class="page"><div class="card"><h2>🔍 البحث</h2><input class="field" placeholder="ابحث عن أشخاص أو محلات أو منشورات"><button class="goldbtn" onclick="demo('البحث')">بحث</button></div></section>
+
+<section id="account" class="page">
+ <div class="card"><div class="row"><img class="avatar" style="width:65px;height:65px" src="owner_portrait.jpg" alt="صورة صاحب ALA EXPRESS" onerror="this.style.display='none'"><div><h2 style="margin:0">حسابي</h2><div class="muted">صفحتك الشخصية في ALA EXPRESS</div></div></div></div>
+ <div class="card"><h3>صفحتي الشخصية</h3><div class="muted">الصورة • الاسم • منشوراتك</div><button class="softbtn" onclick="demo('صفحتي الشخصية')">عرض الصفحة</button></div>
+ <div class="card"><h3>تعديل الملف الشخصي</h3><input class="field" placeholder="الاسم"><textarea class="field" placeholder="نبذة عنك"></textarea><button class="goldbtn" onclick="demo('حفظ الملف الشخصي')">حفظ التعديلات</button></div>
+ <div class="card"><h3>إعدادات الحساب</h3><div class="item">📱 رقم الهاتف <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🔐 كلمة المرور <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🚪 تسجيل الخروج <button class="softbtn" onclick="demo('تسجيل الخروج')">خروج</button></div></div>
+ <div class="card"><h3>🌗 المظهر</h3><button class="softbtn" onclick="toggleTheme()">تبديل الوضع العادي / الداكن</button></div>
+ <div class="card"><h3>🌍 اللغة</h3><div class="langs"><button class="softbtn selected" onclick="setLang('ar',this)">العربية</button><button class="softbtn" onclick="setLang('fr',this)">Français</button><button class="softbtn" onclick="setLang('en',this)">English</button></div><small>سيتم تغيير النصوص الأساسية واتجاه الصفحة؛ الترجمة الكاملة تحتاج استكمال بقية الشاشات.</small></div>
+ <div class="card"><h3>🛡️ الخصوصية والأمان</h3><button class="softbtn" onclick="demo('الخصوصية والأمان')">الإعدادات</button></div>
+ <div class="card"><h3>⭐ تقييم التطبيق</h3><div id="stars"> <button class="plain" onclick="rate(1)">☆</button><button class="plain" onclick="rate(2)">☆</button><button class="plain" onclick="rate(3)">☆</button><button class="plain" onclick="rate(4)">☆</button><button class="plain" onclick="rate(5)">☆</button></div></div>
+ <div class="card"><h3>❓ المساعدة والاتصال بنا</h3><button class="softbtn" onclick="demo('المساعدة والاتصال')">فتح المساعدة</button></div>
+ <div class="card"><h3>حول ALA EXPRESS</h3><p class="muted">مجتمعك • خدماتك • فرصك</p></div>
+</section>
 </main>
 
-<footer class="bottom"><nav>
-  <a href="#"><span>🏠</span>الرئيسية</a>
-  <a href="#services"><span>🛍️</span>الخدمات</a>
-  <a href="#rating"><span>⭐</span>التقييم</a>
-  <a href="#rating" onclick="demoMessage()"><span>✉️</span>الرسائل</a>
-  <a href="#rating" onclick="demoMessage()"><span>👤</span>حسابي</a>
+<footer class="bottom"><nav class="nav">
+ <button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button>
+ <button data-page="videos" onclick="showPage('videos',this)"><span>🎬</span>الفيديو</button>
+ <button data-page="market" onclick="showPage('market',this)"><span>🛍️</span>السوق والخدمات</button>
+ <button data-page="messages" onclick="showPage('messages',this)"><span>💬</span>الرسائل</button>
+ <button data-page="account" onclick="showPage('account',this)"><span>👤</span>حسابي</button>
 </nav></footer>
 
 <script>
-let chosenRating=0;
-
-function demoMessage(){
-  alert('هذه خاصية تجريبية في الواجهة، وسيتم تفعيلها بعد ربط الحسابات وقاعدة البيانات.');
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const page=document.getElementById(id); if(page) page.classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='friends') document.getElementById('friendBadge').classList.add('hidden');
+ if(id==='notifications') document.getElementById('noticeBadge').classList.add('hidden');
+ if(id==='messages') document.getElementById('messageBadge').classList.add('hidden');
 }
-function like(button){
-  const count=button.querySelector('span');
-  const active=button.classList.toggle('active');
-  let n=Number(count.textContent)||0;
-  count.textContent=active?n+1:Math.max(0,n-1);
-  button.firstChild.textContent=active?'♥ إعجاب ':'♡ إعجاب ';
+function demo(name){alert('قسم «'+name+'» في نسخة تجريبية. يلزم ربطه بقاعدة البيانات ليعمل فعلياً.');}
+function publishPost(){const input=document.getElementById('postInput');if(!input.value.trim()){alert('اكتب شيئاً أولاً');return;}const article=document.createElement('article');article.className='card';const p=document.createElement('div');p.className='post-body';p.textContent=input.value;article.innerHTML='<div class="post-head"><div class="avatar" style="display:grid;place-items:center">👤</div><div><b>منشورك</b><div class="muted">على هذا الجهاز • الآن</div></div></div>';article.appendChild(p);article.insertAdjacentHTML('beforeend','<div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>');document.getElementById('posts').prepend(article);input.value='';}
+function likePost(btn){btn.textContent=btn.textContent.includes('♥')?'♡ إعجاب':'♥ أعجبني';}
+function commentPost(){const c=prompt('اكتب تعليقك:');if(c) alert('تم عرض التعليق محلياً في هذا النموذج فقط.');}
+function sharePost(){if(navigator.share){navigator.share({title:'ALA EXPRESS',text:'شاهد ALA EXPRESS'}).catch(()=>{});}else alert('يمكنك مشاركة رابط التطبيق مع أصدقائك.');}
+function friendAction(btn){btn.closest('.item').remove();alert('تم تنفيذ الاختيار في العرض التجريبي فقط.');}
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('ala-theme',document.body.classList.contains('light')?'light':'dark');}
+if(localStorage.getItem('ala-theme')==='light')document.body.classList.add('light');
+function rate(n){document.querySelectorAll('#stars button').forEach((b,i)=>b.textContent=i<n?'★':'☆');alert('شكراً لتقييمك. التقييم غير مرسل إلى الخادم في هذه النسخة.');}
+const translations={
+ fr:{homeTitle:'Accueil',addStory:'Ajouter une story'},
+ en:{homeTitle:'Home',addStory:'Add story'}
+};
+function setLang(lang,btn){
+ document.querySelectorAll('.langs button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ document.querySelector('[data-i18n="homeTitle"]').textContent=lang==='ar'?'الرئيسية':translations[lang].homeTitle;
+ document.querySelector('[data-i18n="addStory"]').textContent=lang==='ar'?'أضف قصة':translations[lang].addStory;
+ if(lang!=='ar')alert('تم تغيير اللغة للعناصر الأساسية. بقية الترجمة ستُستكمل في النسخة القادمة.');
 }
-function setRating(n){
-  chosenRating=n;
-  document.querySelectorAll('.star').forEach(s=>s.classList.toggle('selected',Number(s.dataset.value)<=n));
-}
-function sendReview(){
-  const msg=document.getElementById('ratingMsg');
-  if(!chosenRating){msg.textContent='اختر عدد النجوم أولاً.';return;}
-  msg.textContent='تم اختيار '+chosenRating+' من 5 نجوم. الإرسال الحقيقي سيُفعّل بعد ربط قاعدة البيانات.';
-}
-
-/* تغيير المظهر وحفظ الاختيار على نفس الجهاز */
-function applyTheme(){
-  let theme='dark';
-  try{theme=localStorage.getItem('ala_theme')||'dark';}catch(e){}
-  document.body.classList.toggle('light',theme==='light');
-  const button=document.getElementById('themeToggle');
-  if(button)button.textContent=theme==='light'?'🌙 مظلم':'☀️ عادي';
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',theme==='light'?'#ffffff':'#111111');
-}
-function toggleTheme(){
-  const light=!document.body.classList.contains('light');
-  try{localStorage.setItem('ala_theme',light?'light':'dark');}catch(e){}
-  applyTheme();
-}
-applyTheme();
 </script>
 </body>
 </html>
