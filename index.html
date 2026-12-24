@@ -1,291 +1,107 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087f5b">
-<meta name="description" content="ALA EXPRESS - خدمات التوصيل السريع والآمن">
-<link rel="manifest" href="./manifest.json">
-<title>ALA EXPRESS</title>
-
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f3f7f5;
-  color:#222;
-  line-height:1.7
-}
-header{
-  background:linear-gradient(135deg,#064e3b,#087f5b);
-  color:white;
-  text-align:center;
-  padding:30px 15px
-}
-h1{
-  direction:ltr;
-  font-size:35px;
-  margin:0;
-  letter-spacing:1px
-}
-header p{margin:6px 0}
-.container{max-width:650px;margin:auto;padding:14px}
-.card{
-  background:white;
-  padding:18px;
-  margin:14px 0;
-  border-radius:15px;
-  box-shadow:0 3px 14px #0000000d
-}
-h2{color:#087f5b;font-size:20px;margin-top:0}
-.service{
-  background:#e7f5ef;
-  padding:12px;
-  border-radius:9px;
-  margin:8px 0
-}
-label{display:block;margin:12px 0 5px;font-weight:bold}
-input,select,textarea{
-  width:100%;
-  padding:12px;
-  border:1px solid #ccc;
-  border-radius:9px;
-  font-size:16px;
-  background:white;
-  font-family:Arial,sans-serif
-}
-textarea{min-height:90px;resize:vertical}
-button{
-  width:100%;
-  padding:14px;
-  background:#087f5b;
-  color:white;
-  border:0;
-  border-radius:9px;
-  font-size:17px;
-  font-weight:bold;
-  margin-top:15px;
-  cursor:pointer
-}
-button:disabled{opacity:.6}
-.notice{
-  background:#fff6d8;
-  padding:12px;
-  border-radius:9px;
-  font-size:13px
-}
-.result{
-  display:none;
-  background:#e7f5ef;
-  padding:14px;
-  border-radius:10px;
-  margin-top:14px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere
-}
-footer{text-align:center;padding:20px;color:#666;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="ALA EXPRESS - التوصيل، المتاجر، فرص العمل والمبادرات الخيرية">
+  <link rel="manifest" href="manifest.json">
+  <title>ALA EXPRESS</title>
+  <style>
+    :root{--bg:#0d0d0d;--panel:#191919;--gold:#d6ad55;--gold2:#f1d58d;--white:#fff;--muted:#bdb7aa;--line:#34302a}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Tahoma,sans-serif;line-height:1.7}
+    a{color:inherit;text-decoration:none}
+    .topbar{background:#080808;border-bottom:1px solid var(--line);padding:12px 16px;position:sticky;top:0;z-index:5}
+    .brand{max-width:1000px;margin:auto;display:flex;align-items:center;gap:12px}
+    .portrait{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#292929}
+    .brand h1{margin:0;color:var(--gold2);font-size:24px;letter-spacing:1px;direction:ltr;text-align:right}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+    main{max-width:1000px;margin:auto;padding:18px 14px 40px}
+    .hero{background:linear-gradient(135deg,#282116,#111);border:1px solid #594728;border-radius:18px;padding:24px 18px;margin:8px 0 18px}
+    .hero h2{margin:0 0 8px;color:var(--gold2);font-size:25px}
+    .hero p{margin:0;color:#eee}
+    .section-title{color:var(--gold2);font-size:20px;margin:22px 2px 10px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+    .tile,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}
+    .tile{min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+    .tile .emoji{font-size:27px}
+    .tile strong{color:var(--gold2);font-size:16px}
+    .tile small{color:var(--muted);font-size:12px}
+    .panel{margin-top:12px}
+    .panel h3{margin:0 0 8px;color:var(--gold2);font-size:18px}
+    .panel p{margin:0;color:#ddd}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+    .btn{display:inline-block;border:1px solid var(--gold);border-radius:10px;padding:9px 14px;color:#111;background:var(--gold);font-weight:bold}
+    .btn.secondary{background:transparent;color:var(--gold2)}
+    .note{font-size:12px;color:var(--muted);margin-top:20px}
+    footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);padding:20px 12px;font-size:13px}
+    @media(max-width:420px){.brand h1{font-size:21px}.hero h2{font-size:22px}.portrait{width:52px;height:52px}}
+  </style>
 </head>
-
 <body>
-<header>
-  <h1>ALA EXPRESS</h1>
-  <p>خدمات التوصيل السريع والآمن 🚚</p>
-  <p>نوصلولك وين ما تكون</p>
-</header>
+  <header class="topbar">
+    <div class="brand">
+      <img class="portrait" src="owner_portrait.jpg" alt="صورة صاحب ALA EXPRESS">
+      <div>
+        <h1>ALA EXPRESS</h1>
+        <p>التوصيل • المتاجر • فرص العمل • التضامن</p>
+      </div>
+    </div>
+  </header>
 
-<main class="container">
+  <main>
+    <section class="hero">
+      <h2>مرحبا بكم في ALA EXPRESS</h2>
+      <p>منصة تجمع خدمات التوصيل، المحلات، فرص العمل والمبادرات الخيرية في مكان واحد.</p>
+      <div class="actions">
+        <a class="btn" href="#services">اكتشف الخدمات</a>
+        <a class="btn secondary" href="#work">ابحث عن عمل</a>
+      </div>
+    </section>
 
-<section class="card">
-<h2>🚚 خدماتنا</h2>
-<div class="service">📦 توصيل الطلبيات والطرود</div>
-<div class="service">🛍️ شراء المنتجات من المحلات والأسواق وتوصيلها</div>
-<div class="service">🤝 خدمة التوصيل للتجار والأفراد</div>
-<div class="service">⚡ السرعة والأمان والمعاملة الموثوقة</div>
-<p><strong>🕒 الخدمة متوفرة 24 ساعة لاستقبال الطلبات.</strong></p>
-</section>
+    <h2 class="section-title" id="services">خدمات ALA EXPRESS</h2>
+    <section class="grid">
+      <a class="tile" href="#delivery"><span class="emoji">🚚</span><strong>طلب توصيل خاص</strong><small>إرسال طرد أو غرض من مكان إلى آخر</small></a>
+      <a class="tile" href="#shops"><span class="emoji">🛍️</span><strong>المتاجر والمنتجات</strong><small>اكتشف المحلات والعروض والمنتجات</small></a>
+      <a class="tile" href="#delivery"><span class="emoji">🍕</span><strong>طلب شراء أو طعام</strong><small>اطلب من محل أو مطعم</small></a>
+      <a class="tile" href="#work"><span class="emoji">💼</span><strong>البحث عن عمل</strong><small>فرص للباحثين وأصحاب المحلات</small></a>
+      <a class="tile" href="#team"><span class="emoji">🛵</span><strong>انضم لفريق التوصيل</strong><small>قدّم طلبك للانضمام إلى الفريق</small></a>
+      <a class="tile" href="#charity"><span class="emoji">🎁</span><strong>الهدايا والتضامن</strong><small>عروض ومبادرات للمحتاجين والأيتام</small></a>
+    </section>
 
-<section class="card">
-<h2>📍 مناطق التوصيل</h2>
-<label for="zone">اختر منطقة التوصيل *</label>
-<select id="zone" required>
-<option value="">-- اختر المنطقة --</option>
-<option>تمالوس</option>
-<option>القل وجميع القرى والمداشر</option>
-<option>كركرة</option>
-<option>بين الويدان</option>
-<option>حروش</option>
-<option>مزغيش</option>
-<option>أم الطوب</option>
-<option>عين قشرة</option>
-<option>الجمالة</option>
-<option>بارون</option>
-<option>البياطة</option>
-<option>المراية</option>
-<option>الطاحونة</option>
-<option>الدمنية</option>
-<option>19 و21</option>
-<option>منطقة أخرى</option>
-</select>
-</section>
+    <section class="panel" id="delivery">
+      <h3>🚚 طلب توصيل أو شراء</h3>
+      <p>هذه الواجهة التعريفية تعرض أنواع الخدمات. سنربط نموذج الطلب بقاعدة البيانات الجديدة بعد تجهيز الجداول والصلاحيات واختبار الإرسال.</p>
+      <div class="actions"><a class="btn secondary" href="#services">العودة للخدمات</a></div>
+    </section>
 
-<section class="card">
-<h2>📝 اطلب خدمة التوصيل</h2>
+    <section class="panel" id="shops">
+      <h3>🛍️ المتاجر والمنتجات</h3>
+      <p>سيتم عرض المحلات والمنتجات والأسعار والعروض بعد إضافة بياناتها ومراجعتها من الإدارة.</p>
+    </section>
 
-<form id="orderForm">
+    <section class="panel" id="work">
+      <h3>💼 فرص العمل</h3>
+      <p>قسم مخصص لمن يبحث عن عمل، ولأصحاب المحلات الذين يبحثون عن عامل أو عاملة. سيتم تفعيل إرسال الطلبات بعد إعداد قاعدة البيانات.</p>
+    </section>
 
-<label for="name">الاسم الكامل *</label>
-<input id="name" type="text" required maxlength="100" placeholder="اكتب اسمك الكامل">
+    <section class="panel" id="team">
+      <h3>🛵 الانضمام إلى فريق التوصيل</h3>
+      <p>يمكن للراغبين في العمل بالتوصيل تقديم طلب انضمام، وتقوم الإدارة بمراجعته قبل القبول.</p>
+    </section>
 
-<label for="phone">رقم الهاتف *</label>
-<input id="phone" type="tel" required maxlength="20" placeholder="05 أو 06 أو 07">
+    <section class="panel" id="charity">
+      <h3>🎁 الهدايا والمبادرات الخيرية</h3>
+      <p>مساحة للعروض المجانية والمبادرات التضامنية. ستُحفظ بيانات المستفيدين بسرية ولن تُعرض معلوماتهم الشخصية للعامة.</p>
+    </section>
 
-<label for="service">نوع الخدمة *</label>
-<select id="service" required>
-<option value="">-- اختر الخدمة --</option>
-<option>توصيل طرد</option>
-<option>شراء منتج من محل أو سوق</option>
-<option>توصيل طلبية</option>
-<option>خدمة للتجار</option>
-<option>خدمة أخرى</option>
-</select>
+    <p class="note">نسخة أولية للواجهة فقط: الأزرار والأقسام التعريفية لا ترسل طلبات ولا تنشئ حسابات بعد. سيتم تفعيل الحسابات والمنشورات والرسائل والطلبات ولوحة الإدارة تدريجياً بعد إعداد الخلفية وقواعد الأمان.</p>
+  </main>
 
-<label for="pickup">مكان الاستلام أو الشراء *</label>
-<input id="pickup" type="text" required maxlength="200" placeholder="اسم المحل أو عنوان الاستلام">
-
-<label for="address">عنوان التوصيل بالتفصيل *</label>
-<textarea id="address" required maxlength="1000" placeholder="البلدية، الحي، الشارع، وأي علامة مميزة"></textarea>
-
-<label for="details">تفاصيل إضافية</label>
-<textarea id="details" maxlength="1500" placeholder="وصف الطرد أو المنتج أو أي معلومات أخرى"></textarea>
-
-<button id="submitButton" type="submit">إرسال طلب التوصيل</button>
-</form>
-
-<div id="result" class="result" role="status"></div>
-
-<p class="notice">
-⚠️ يرجى التأكد من صحة رقم الهاتف والعنوان.
-إرسال الطلب لا يعني تأكيد التوصيل؛ سيتم تأكيده بعد مراجعة الطلب.
-</p>
-</section>
-
-</main>
-
-<footer>
-<p>ALA EXPRESS 🚚</p>
-<p>خدمات التوصيل السريع والآمن</p>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://iqwabjdyshtvhnukylta.supabase.co";
-const SUPABASE_KEY = "sb_publishable_pdCkpWQBZyrK_0loE6T7kw_80dH0SzB";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const form = document.getElementById("orderForm");
-const button = document.getElementById("submitButton");
-const result = document.getElementById("result");
-
-form.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const name = document.getElementById("name").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const zone = document.getElementById("zone").value;
-  const service = document.getElementById("service").value;
-  const pickup = document.getElementById("pickup").value.trim();
-  const address = document.getElementById("address").value.trim();
-  const details = document.getElementById("details").value.trim();
-
-  if (!zone) {
-    alert("يرجى اختيار منطقة التوصيل.");
-    return;
-  }
-
-  if (!name || !phone || !service || !pickup || !address) {
-    alert("يرجى ملء جميع الخانات المطلوبة.");
-    return;
-  }
-
-  const phonePattern = /^[0-9+\s()-]{8,20}$/;
-
-  if (!phonePattern.test(phone)) {
-    alert("يرجى إدخال رقم هاتف صحيح.");
-    return;
-  }
-
-  const orderDescription =
-    "نوع الخدمة: " + service +
-    " | المنطقة: " + zone +
-    " | مكان الاستلام: " + pickup +
-    " | التفاصيل: " + (details || "لا توجد");
-
-  button.disabled = true;
-  button.textContent = "جارٍ إرسال الطلب...";
-  result.style.display = "block";
-  result.textContent = "يرجى الانتظار، يتم إرسال طلبك.";
-
-  try {
-    const { error } = await db
-      .from("commandes")
-      .insert([{
-        nom_client: name,
-        telephone: phone,
-        adresse: "المنطقة: " + zone + " | " + address,
-        produit: orderDescription,
-        statut: "جديد"
-      }]);
-
-    if (error) {
-      console.error("Supabase error:", error);
-      throw new Error(error.message);
-    }
-
-    result.textContent =
-      "✅ تم إرسال طلبك بنجاح!\n\n" +
-      "الاسم: " + name + "\n" +
-      "الهاتف: " + phone + "\n" +
-      "المنطقة: " + zone + "\n" +
-      "الخدمة: " + service + "\n\n" +
-      "سيتم تأكيد الطلب بعد مراجعته.";
-
-    form.reset();
-
-  } catch (error) {
-    console.error("Order submission error:", error);
-
-    result.textContent =
-      "تعذر إرسال الطلب إلى قاعدة البيانات حاليًا.\n\n" +
-      "لم يتم تأكيد حفظ طلبك؛ يرجى المحاولة لاحقًا.";
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "إرسال طلب التوصيل";
-  }
-});
-</script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js")
-      .then(function() {
-        console.log("ALA EXPRESS Service Worker registered");
-      })
-      .catch(function(error) {
-        console.error("Service Worker error:", error);
-      });
-  });
-}
-</script>
-
+  <footer>
+    <strong style="color:var(--gold2)">ALA EXPRESS</strong><br>
+    خدمات التوصيل والمتاجر وفرص العمل والتضامن
+  </footer>
 </body>
 </html>
