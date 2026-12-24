@@ -50,7 +50,6 @@ small{color:var(--muted)}.hidden{display:none!important}
   </div>
  </div>
 </header>
-
 <main class="wrap">
 <section id="home" class="page active">
  <div class="card" id="authCard">
@@ -60,10 +59,7 @@ small{color:var(--muted)}.hidden{display:none!important}
    <input class="field" id="authName" placeholder="اسمك الظاهر (للتسجيل فقط)">
    <input class="field" id="authEmail" type="email" placeholder="البريد الإلكتروني">
    <input class="field" id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
-   <div class="row">
-    <button class="goldbtn" onclick="signUp()">إنشاء حساب</button>
-    <button class="softbtn" onclick="signIn()">تسجيل الدخول</button>
-   </div>
+   <div class="row"><button class="goldbtn" onclick="signUp()">إنشاء حساب</button><button class="softbtn" onclick="signIn()">تسجيل الدخول</button></div>
   </div>
   <button class="softbtn hidden" id="signOutBtn" onclick="signOut()">تسجيل الخروج</button>
   <small>التسجيل الحالي بالبريد الإلكتروني وكلمة المرور. تسجيل الهاتف وSMS غير مفعّل بعد.</small>
@@ -80,49 +76,22 @@ small{color:var(--muted)}.hidden{display:none!important}
   <div class="create"><div class="avatar brand-avatar">N</div><input id="postInput" placeholder="بم تفكر؟ شارك منشوراً..."><button class="goldbtn" onclick="publishPost()">نشر</button></div>
   <small>النشر هنا يتطلب تسجيل الدخول، والمنشورات النصية تُحفظ في قاعدة البيانات.</small>
  </div>
- <div id="posts">
-  <article class="card" id="samplePost">
-   <div class="post-head"><div class="avatar brand-avatar">N</div><div><b>مجتمع NEXORA</b><div class="muted">منشور تجريبي • منذ قليل</div></div></div>
-   <div class="post-body">مرحباً بكم في NEXORA 🌟 منصة تجمع الناس والتواصل والخدمات والفرص في مكان واحد.</div>
-   <div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>
-  </article>
- </div>
+ <div id="posts"><article class="card" id="samplePost"><div class="post-head"><div class="avatar brand-avatar">N</div><div><b>مجتمع NEXORA</b><div class="muted">منشور تجريبي • منذ قليل</div></div></div><div class="post-body">مرحباً بكم في NEXORA 🌟 منصة تجمع الناس والتواصل والخدمات والفرص في مكان واحد.</div><div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div></article></div>
 </section>
-
-<section id="videos" class="page">
- <div class="card"><h2>🎬 الفيديوهات القصيرة</h2><p class="muted">قسم مستقل لمشاهدة الفيديوهات القصيرة.</p><div class="video-placeholder">▶</div><p>لا توجد فيديوهات منشورة بعد.</p><small>رفع الفيديوهات ومشاركتها يحتاج ربط التخزين والحسابات.</small></div>
-</section>
-
+<section id="videos" class="page"><div class="card"><h2>🎬 الفيديوهات القصيرة</h2><p class="muted">قسم مستقل لمشاهدة الفيديوهات القصيرة.</p><div class="video-placeholder">▶</div><p>لا توجد فيديوهات منشورة بعد.</p><small>رفع الفيديوهات ومشاركتها يحتاج ربط التخزين والحسابات.</small></div></section>
 <section id="market" class="page">
  <div class="card"><h2>🛍️ السوق والخدمات</h2><div class="grid2">
-  <button class="tile" onclick="demo('المتاجر')">🏪<b>المتاجر والمنتجات</b></button>
-  <button class="tile" onclick="demo('التوصيل')">🛵<b>خدمات التوصيل</b></button>
-  <button class="tile" onclick="demo('الطعام والشراء')">🍔<b>الطعام والشراء</b></button>
-  <button class="tile" onclick="demo('البحث عن عمل')">💼<b>البحث عن عمل</b></button>
-  <button class="tile" onclick="demo('فريق التوصيل')">🚴<b>انضم لفريق التوصيل</b></button>
-  <button class="tile" onclick="demo('الهدايا والتضامن')">🎁<b>الهدايا والتضامن</b></button>
+  <button class="tile" onclick="demo('المتاجر')">🏪<b>المتاجر والمنتجات</b></button><button class="tile" onclick="demo('التوصيل')">🛵<b>خدمات التوصيل</b></button><button class="tile" onclick="demo('الطعام والشراء')">🍔<b>الطعام والشراء</b></button><button class="tile" onclick="demo('البحث عن عمل')">💼<b>البحث عن عمل</b></button><button class="tile" onclick="demo('فريق التوصيل')">🚴<b>انضم لفريق التوصيل</b></button><button class="tile" onclick="demo('الهدايا والتضامن')">🎁<b>الهدايا والتضامن</b></button>
  </div></div>
  <div class="card"><h3>البحث عن عمل</h3><button class="softbtn" onclick="demo('أنا أبحث عن عمل')">أنا أبحث عن عمل</button> <button class="softbtn" onclick="demo('صاحب محل يبحث عن عامل/عاملة')">أنا صاحب محل وأبحث عن عامل/عاملة</button></div>
 </section>
-
-<section id="friends" class="page">
- <div class="card"><h2>👥 طلبات الصداقة</h2>
-  <div class="item"><div class="row"><div class="avatar">👩</div><div><b>عضو تجريبي 1</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
-  <div class="item"><div class="row"><div class="avatar">👨</div><div><b>عضو تجريبي 2</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
-  <small>هذه طلبات توضيحية وليست طلبات حقيقية من مستخدمين.</small>
- </div>
-</section>
-
-<section id="notifications" class="page"><div class="card"><h2>🔔 الإشعارات</h2>
- <div class="notice">👍 تفاعل عضو مع منشورك <small>• تجريبي</small></div><div class="notice">💬 لديك تعليق جديد <small>• تجريبي</small></div><div class="notice">👥 لديك طلب صداقة <small>• تجريبي</small></div>
- <small>الإشعارات الحقيقية ستظهر بعد ربط النظام بالخادم.</small></div></section>
-
-<section id="messages" class="page"><div class="card"><h2>💬 الرسائل الخاصة</h2>
- <div class="item"><div class="row"><div class="avatar">👤</div><div><b>محادثة تجريبية</b><div class="muted">أهلاً بك في NEXORA</div></div></div><button class="softbtn" onclick="demo('المحادثة')">فتح</button></div>
- <small>المحادثات هنا نموذج عرض فقط. لن تُرسل رسائل حقيقية قبل ربط الحسابات وقاعدة البيانات.</small></div></section>
-
+<section id="friends" class="page"><div class="card"><h2>👥 طلبات الصداقة</h2>
+ <div class="item"><div class="row"><div class="avatar">👩</div><div><b>عضو تجريبي 1</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
+ <div class="item"><div class="row"><div class="avatar">👨</div><div><b>عضو تجريبي 2</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div><small>هذه طلبات توضيحية وليست طلبات حقيقية من مستخدمين.</small>
+</div></section>
+<section id="notifications" class="page"><div class="card"><h2>🔔 الإشعارات</h2><div class="notice">👍 تفاعل عضو مع منشورك <small>• تجريبي</small></div><div class="notice">💬 لديك تعليق جديد <small>• تجريبي</small></div><div class="notice">👥 لديك طلب صداقة <small>• تجريبي</small></div><small>الإشعارات الحقيقية ستظهر بعد ربط النظام بالخادم.</small></div></section>
+<section id="messages" class="page"><div class="card"><h2>💬 الرسائل الخاصة</h2><div class="item"><div class="row"><div class="avatar">👤</div><div><b>محادثة تجريبية</b><div class="muted">أهلاً بك في NEXORA</div></div></div><button class="softbtn" onclick="demo('المحادثة')">فتح</button></div><small>المحادثات هنا نموذج عرض فقط. لن تُرسل رسائل حقيقية قبل ربط الحسابات وقاعدة البيانات.</small></div></section>
 <section id="search" class="page"><div class="card"><h2>🔍 البحث</h2><input class="field" placeholder="ابحث عن أشخاص أو محلات أو منشورات"><button class="goldbtn" onclick="demo('البحث')">بحث</button></div></section>
-
 <section id="account" class="page">
  <div class="card"><div class="row"><div class="avatar brand-avatar" style="width:65px;height:65px;font-size:30px">N</div><div><h2 style="margin:0">حسابي</h2><div class="muted">صفحتك الشخصية في NEXORA</div></div></div></div>
  <div class="card"><h3>صفحتي الشخصية</h3><div class="muted">الصورة • الاسم • منشوراتك</div><button class="softbtn" onclick="demo('صفحتي الشخصية')">عرض الصفحة</button></div>
@@ -131,27 +100,21 @@ small{color:var(--muted)}.hidden{display:none!important}
  <div class="card"><h3>🌗 المظهر</h3><button class="softbtn" onclick="toggleTheme()">تبديل الوضع العادي / الداكن</button></div>
  <div class="card"><h3>🌍 اللغة</h3><div class="langs"><button class="softbtn selected" onclick="setLang('ar',this)">العربية</button><button class="softbtn" onclick="setLang('fr',this)">Français</button><button class="softbtn" onclick="setLang('en',this)">English</button></div><small>سيتم تغيير النصوص الأساسية واتجاه الصفحة؛ الترجمة الكاملة تحتاج استكمال بقية الشاشات.</small></div>
  <div class="card"><h3>🛡️ الخصوصية والأمان</h3><button class="softbtn" onclick="demo('الخصوصية والأمان')">الإعدادات</button></div>
- <div class="card"><h3>⭐ تقييم التطبيق</h3><div id="stars"> <button class="plain" onclick="rate(1)">☆</button><button class="plain" onclick="rate(2)">☆</button><button class="plain" onclick="rate(3)">☆</button><button class="plain" onclick="rate(4)">☆</button><button class="plain" onclick="rate(5)">☆</button></div></div>
- <div class="card"><h3>❓ المساعدة والاتصال بنا</h3><button class="softbtn" onclick="demo('المساعدة والاتصال')">فتح المساعدة</button></div>
- <div class="card"><h3>حول NEXORA</h3><p class="muted">تواصل • شارك • اكتشف</p></div>
+ <div class="card"><h3>⭐ تقييم التطبيق</h3><div id="stars"><button class="plain" onclick="rate(1)">☆</button><button class="plain" onclick="rate(2)">☆</button><button class="plain" onclick="rate(3)">☆</button><button class="plain" onclick="rate(4)">☆</button><button class="plain" onclick="rate(5)">☆</button></div></div>
+ <div class="card"><h3>❓ المساعدة والاتصال بنا</h3><button class="softbtn" onclick="demo('المساعدة والاتصال')">فتح المساعدة</button></div><div class="card"><h3>حول NEXORA</h3><p class="muted">تواصل • شارك • اكتشف</p></div>
 </section>
 </main>
-
 <footer class="bottom"><nav class="nav">
- <button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button>
- <button data-page="videos" onclick="showPage('videos',this)"><span>🎬</span>الفيديو</button>
- <button data-page="market" onclick="showPage('market',this)"><span>🛍️</span>السوق والخدمات</button>
- <button data-page="messages" onclick="showPage('messages',this)"><span>💬</span>الرسائل</button>
- <button data-page="account" onclick="showPage('account',this)"><span>👤</span>حسابي</button>
+ <button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button><button data-page="videos" onclick="showPage('videos',this)"><span>🎬</span>الفيديو</button><button data-page="market" onclick="showPage('market',this)"><span>🛍️</span>السوق والخدمات</button><button data-page="messages" onclick="showPage('messages',this)"><span>💬</span>الرسائل</button><button data-page="account" onclick="showPage('account',this)"><span>👤</span>حسابي</button>
 </nav></footer>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://axobukkkzamsejlemzhn.supabase.co";
-/* المفتاح العام الصحيح المنسوخ من Supabase > API Keys > Publishable key */
-const SUPABASE_ANON_KEY = "sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
+/* المفتاح العام anon public من Supabase */
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4b2J1a2tremFtc2VqbGVtemhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMjA3MzIsImV4cCI6MjExMzY5NjczMn0.QTbqiB_rphY7mOKBoE4ggQC1yKF5x13ATvMyCxAWoYI";
 if (!window.supabase) {
  alert('تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد فتح NEXORA.');
+ throw new Error('Supabase library did not load');
 }
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
@@ -241,7 +204,6 @@ async function publishPost(){
  input.value='';
  await loadPosts();
 }
-
 function likePost(btn){btn.textContent=btn.textContent.includes('♥')?'♡ إعجاب':'♥ أعجبني';}
 function commentPost(){const c=prompt('اكتب تعليقك:');if(c) alert('تم عرض التعليق محلياً في هذا النموذج فقط.');}
 function sharePost(){if(navigator.share){navigator.share({title:'NEXORA',text:'شاهد NEXORA'}).catch(()=>{});}else alert('يمكنك مشاركة رابط التطبيق مع أصدقائك.');}
@@ -257,7 +219,7 @@ function setLang(lang,btn){
  document.querySelector('[data-i18n="addStory"]').textContent=lang==='ar'?'أضف قصة':translations[lang].addStory;
  if(lang!=='ar')alert('تم تغيير اللغة للعناصر الأساسية. بقية الترجمة ستُستكمل في النسخة القادمة.');
 }
-refreshAuth().catch(error=>{console.error(error);alert('تعذر الاتصال بـ Supabase. تحقق من مفتاح API واتصال الإنترنت.');});
+refreshAuth().catch(error=>{console.error(error);alert('تعذر الاتصال بـ Supabase: '+error.message);});
 </script>
 </body>
 </html>
