@@ -3,35 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101010">
-<meta name="description" content="ALA EXPRESS - مجتمعك وخدماتك وفرصك">
+<meta name="theme-color" content="#17152b">
+<meta name="description" content="NEXORA - تواصل • شارك • اكتشف">
 <link rel="manifest" href="manifest.json">
-<title>ALA EXPRESS</title>
+<title>NEXORA</title>
 <style>
-:root{--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--text:#f7f4ed;--muted:#aaa49a;--gold:#d7ad55;--line:#37332b;--green:#087f5b;--danger:#e34b4b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif;padding-bottom:76px}body.light{--bg:#f5f3ee;--panel:#fff;--panel2:#eeeae1;--text:#211f1a;--muted:#716b60;--line:#ddd5c7}
+:root{--bg:#11101c;--panel:#1b1a2b;--panel2:#27253a;--text:#f8f7ff;--muted:#aaa8bd;--gold:#9b8cff;--line:#393650;--green:#087f5b;--danger:#e34b4b;--accent2:#e36bc5;--gradient:linear-gradient(115deg,#4d8dff,#9564f5 58%,#e36bc5)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif;padding-bottom:76px}body.light{--bg:#f5f3fb;--panel:#fff;--panel2:#eeebf7;--text:#211f2d;--muted:#716b80;--line:#ddd7eb}
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
 .top{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px}
 .toprow{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{font-weight:900;letter-spacing:.5px;color:var(--gold);font-size:20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:1px;color:var(--text);font-size:21px}
+.brandmark{width:34px;height:34px;border-radius:11px;background:var(--gradient);display:grid;place-items:center;color:white;font-size:22px;font-weight:900;box-shadow:0 3px 15px #8b68ff55}
 .top-actions{display:flex;gap:7px}.iconbtn{position:relative;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;min-width:40px;height:40px;font-size:19px}
 .dot{position:absolute;top:-5px;left:-4px;background:var(--danger);color:white;border-radius:20px;min-width:17px;height:17px;font-size:11px;display:grid;place-items:center;padding:0 4px}
 .wrap{max-width:760px;margin:14px auto;padding:0 12px}.page{display:none}.page.active{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font-size:18px;margin:0 0 12px;color:var(--gold)}h3{font-size:15px;margin:0 0 8px}
 .muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px solid var(--gold)}
-.stories{display:flex;gap:10px;overflow:auto;padding:5px 0 12px}.story{min-width:68px;text-align:center;font-size:12px}.story img,.story .plus{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;display:grid;place-items:center;margin:auto auto 5px;background:var(--panel2);font-size:24px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px solid #9b8cff;display:grid;place-items:center;color:white;font-weight:900}
+.brand-avatar{background:var(--gradient);border:0;font-size:21px}
+.stories{display:flex;gap:10px;overflow:auto;padding:5px 0 12px}.story{min-width:68px;text-align:center;font-size:12px}.story .story-icon,.story .plus{width:58px;height:58px;border-radius:50%;border:2px solid #a58aff;display:grid;place-items:center;margin:auto auto 5px;background:var(--panel2);font-size:24px}.story .brand-avatar{background:var(--gradient);color:#fff}
 .create{display:flex;gap:9px;align-items:center}.create input{flex:1;min-width:0;border:1px solid var(--line);border-radius:24px;padding:12px;background:var(--panel2);color:var(--text)}
-.post-head{display:flex;align-items:center;gap:9px}.post-body{line-height:1.7;margin:12px 0}.post-actions{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px}.plain{background:transparent;color:var(--muted);padding:7px}.goldbtn{background:var(--gold);color:#17130b;border-radius:10px;padding:9px 13px;font-weight:bold}.softbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.post-head{display:flex;align-items:center;gap:9px}.post-body{line-height:1.7;margin:12px 0}.post-actions{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px}.plain{background:transparent;color:var(--muted);padding:7px}.goldbtn{background:var(--gradient);color:white;border-radius:10px;padding:9px 13px;font-weight:bold}.softbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:center;color:var(--text);min-height:86px}.tile b{display:block;margin-top:6px}
 .bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 3px calc(6px + env(safe-area-inset-bottom))}
-.nav{width:100%;max-width:760px;display:flex;justify-content:space-around;gap:3px}.nav button{background:transparent;color:var(--muted);font-size:11px;padding:5px 4px;min-width:55px}.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--gold);font-weight:bold}
+.nav{width:100%;max-width:760px;display:flex;justify-content:space-around;gap:3px}.nav button{background:transparent;color:var(--muted);font-size:11px;padding:5px 4px;min-width:55px}.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:#b6a7ff;font-weight:bold}
 .field{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);margin:6px 0 12px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
 .notice{background:var(--panel2);border-radius:12px;padding:11px;margin:8px 0}
-.video-placeholder{height:190px;border-radius:13px;background:linear-gradient(135deg,#262018,#080808);display:grid;place-items:center;font-size:45px;color:var(--gold)}
-.langs{display:flex;gap:8px;flex-wrap:wrap}.langs button.selected{outline:2px solid var(--gold)}
+.video-placeholder{height:190px;border-radius:13px;background:linear-gradient(135deg,#292344,#090812);display:grid;place-items:center;font-size:45px;color:#b6a7ff}
+.langs{display:flex;gap:8px;flex-wrap:wrap}.langs button.selected{outline:2px solid #a58aff}
 small{color:var(--muted)}.hidden{display:none!important}
 @media(min-width:600px){.grid2{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -39,7 +41,7 @@ small{color:var(--muted)}.hidden{display:none!important}
 <body>
 <header class="top">
  <div class="toprow">
-  <div class="brand">ALA EXPRESS</div>
+  <div class="brand"><span class="brandmark">N</span><span>NEXORA</span></div>
   <div class="top-actions">
    <button class="iconbtn" onclick="showPage('friends')" title="طلبات الصداقة">👥<span class="dot" id="friendBadge">2</span></button>
    <button class="iconbtn" onclick="showPage('notifications')" title="الإشعارات">🔔<span class="dot" id="noticeBadge">3</span></button>
@@ -52,21 +54,21 @@ small{color:var(--muted)}.hidden{display:none!important}
 <main class="wrap">
 <section id="home" class="page active">
  <div class="card">
-  <div class="row between"><h2 data-i18n="homeTitle">الرئيسية</h2><span class="muted">مجتمعك • خدماتك • فرصك</span></div>
+  <div class="row between"><h2 data-i18n="homeTitle">الرئيسية</h2><span class="muted">تواصل • شارك • اكتشف</span></div>
   <div class="stories">
    <div class="story"><div class="plus">＋</div><span data-i18n="addStory">أضف قصة</span></div>
-   <div class="story"><img src="owner_portrait.jpg" onerror="this.style.visibility='hidden'"><span>قصتي</span></div>
+   <div class="story"><div class="story-icon brand-avatar">N</div><span>قصتي</span></div>
    <div class="story"><div class="plus">🌸</div><span>صديق 1</span></div>
    <div class="story"><div class="plus">🧑</div><span>صديق 2</span></div>
    <div class="story"><div class="plus">🏪</div><span>متجر</span></div>
   </div>
-  <div class="create"><img class="avatar" src="owner_portrait.jpg" alt="صورة صاحب ALA EXPRESS" onerror="this.style.display='none'"><input id="postInput" placeholder="بم تفكر؟ شارك منشوراً..."><button class="goldbtn" onclick="publishPost()">نشر</button></div>
+  <div class="create"><div class="avatar brand-avatar">N</div><input id="postInput" placeholder="بم تفكر؟ شارك منشوراً..."><button class="goldbtn" onclick="publishPost()">نشر</button></div>
   <small>النشر هنا تجريبي على هذا الجهاز فقط، ولم يُربط بعد بحسابات المستخدمين.</small>
  </div>
  <div id="posts">
   <article class="card">
-   <div class="post-head"><div class="avatar" style="display:grid;place-items:center">👤</div><div><b>عضو في ALA EXPRESS</b><div class="muted">منشور تجريبي • منذ قليل</div></div></div>
-   <div class="post-body">مرحباً بكم في ALA EXPRESS 🌟 مجتمع يجمع الناس والخدمات والفرص في مكان واحد.</div>
+   <div class="post-head"><div class="avatar brand-avatar">N</div><div><b>مجتمع NEXORA</b><div class="muted">منشور تجريبي • منذ قليل</div></div></div>
+   <div class="post-body">مرحباً بكم في NEXORA 🌟 منصة تجمع الناس والتواصل والخدمات والفرص في مكان واحد.</div>
    <div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>
   </article>
  </div>
@@ -90,8 +92,8 @@ small{color:var(--muted)}.hidden{display:none!important}
 
 <section id="friends" class="page">
  <div class="card"><h2>👥 طلبات الصداقة</h2>
-  <div class="item"><div class="row"><div class="avatar" style="display:grid;place-items:center">👩</div><div><b>عضو تجريبي 1</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
-  <div class="item"><div class="row"><div class="avatar" style="display:grid;place-items:center">👨</div><div><b>عضو تجريبي 2</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
+  <div class="item"><div class="row"><div class="avatar">👩</div><div><b>عضو تجريبي 1</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
+  <div class="item"><div class="row"><div class="avatar">👨</div><div><b>عضو تجريبي 2</b><div class="muted">يريد إضافتك صديقاً</div></div></div><div><button class="goldbtn" onclick="friendAction(this)">قبول</button> <button class="softbtn" onclick="friendAction(this)">رفض</button></div></div>
   <small>هذه طلبات توضيحية وليست طلبات حقيقية من مستخدمين.</small>
  </div>
 </section>
@@ -101,13 +103,13 @@ small{color:var(--muted)}.hidden{display:none!important}
  <small>الإشعارات الحقيقية ستظهر بعد ربط النظام بالخادم.</small></div></section>
 
 <section id="messages" class="page"><div class="card"><h2>💬 الرسائل الخاصة</h2>
- <div class="item"><div class="row"><div class="avatar" style="display:grid;place-items:center">👤</div><div><b>محادثة تجريبية</b><div class="muted">أهلاً بك في ALA EXPRESS</div></div></div><button class="softbtn" onclick="demo('المحادثة')">فتح</button></div>
+ <div class="item"><div class="row"><div class="avatar">👤</div><div><b>محادثة تجريبية</b><div class="muted">أهلاً بك في NEXORA</div></div></div><button class="softbtn" onclick="demo('المحادثة')">فتح</button></div>
  <small>المحادثات هنا نموذج عرض فقط. لن تُرسل رسائل حقيقية قبل ربط الحسابات وقاعدة البيانات.</small></div></section>
 
 <section id="search" class="page"><div class="card"><h2>🔍 البحث</h2><input class="field" placeholder="ابحث عن أشخاص أو محلات أو منشورات"><button class="goldbtn" onclick="demo('البحث')">بحث</button></div></section>
 
 <section id="account" class="page">
- <div class="card"><div class="row"><img class="avatar" style="width:65px;height:65px" src="owner_portrait.jpg" alt="صورة صاحب ALA EXPRESS" onerror="this.style.display='none'"><div><h2 style="margin:0">حسابي</h2><div class="muted">صفحتك الشخصية في ALA EXPRESS</div></div></div></div>
+ <div class="card"><div class="row"><div class="avatar brand-avatar" style="width:65px;height:65px;font-size:30px">N</div><div><h2 style="margin:0">حسابي</h2><div class="muted">صفحتك الشخصية في NEXORA</div></div></div></div>
  <div class="card"><h3>صفحتي الشخصية</h3><div class="muted">الصورة • الاسم • منشوراتك</div><button class="softbtn" onclick="demo('صفحتي الشخصية')">عرض الصفحة</button></div>
  <div class="card"><h3>تعديل الملف الشخصي</h3><input class="field" placeholder="الاسم"><textarea class="field" placeholder="نبذة عنك"></textarea><button class="goldbtn" onclick="demo('حفظ الملف الشخصي')">حفظ التعديلات</button></div>
  <div class="card"><h3>إعدادات الحساب</h3><div class="item">📱 رقم الهاتف <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🔐 كلمة المرور <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🚪 تسجيل الخروج <button class="softbtn" onclick="demo('تسجيل الخروج')">خروج</button></div></div>
@@ -116,7 +118,7 @@ small{color:var(--muted)}.hidden{display:none!important}
  <div class="card"><h3>🛡️ الخصوصية والأمان</h3><button class="softbtn" onclick="demo('الخصوصية والأمان')">الإعدادات</button></div>
  <div class="card"><h3>⭐ تقييم التطبيق</h3><div id="stars"> <button class="plain" onclick="rate(1)">☆</button><button class="plain" onclick="rate(2)">☆</button><button class="plain" onclick="rate(3)">☆</button><button class="plain" onclick="rate(4)">☆</button><button class="plain" onclick="rate(5)">☆</button></div></div>
  <div class="card"><h3>❓ المساعدة والاتصال بنا</h3><button class="softbtn" onclick="demo('المساعدة والاتصال')">فتح المساعدة</button></div>
- <div class="card"><h3>حول ALA EXPRESS</h3><p class="muted">مجتمعك • خدماتك • فرصك</p></div>
+ <div class="card"><h3>حول NEXORA</h3><p class="muted">تواصل • شارك • اكتشف</p></div>
 </section>
 </main>
 
@@ -139,18 +141,15 @@ function showPage(id,btn){
  if(id==='messages') document.getElementById('messageBadge').classList.add('hidden');
 }
 function demo(name){alert('قسم «'+name+'» في نسخة تجريبية. يلزم ربطه بقاعدة البيانات ليعمل فعلياً.');}
-function publishPost(){const input=document.getElementById('postInput');if(!input.value.trim()){alert('اكتب شيئاً أولاً');return;}const article=document.createElement('article');article.className='card';const p=document.createElement('div');p.className='post-body';p.textContent=input.value;article.innerHTML='<div class="post-head"><div class="avatar" style="display:grid;place-items:center">👤</div><div><b>منشورك</b><div class="muted">على هذا الجهاز • الآن</div></div></div>';article.appendChild(p);article.insertAdjacentHTML('beforeend','<div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>');document.getElementById('posts').prepend(article);input.value='';}
+function publishPost(){const input=document.getElementById('postInput');if(!input.value.trim()){alert('اكتب شيئاً أولاً');return;}const article=document.createElement('article');article.className='card';const p=document.createElement('div');p.className='post-body';p.textContent=input.value;article.innerHTML='<div class="post-head"><div class="avatar brand-avatar">N</div><div><b>منشورك</b><div class="muted">على هذا الجهاز • الآن</div></div></div>';article.appendChild(p);article.insertAdjacentHTML('beforeend','<div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>');document.getElementById('posts').prepend(article);input.value='';}
 function likePost(btn){btn.textContent=btn.textContent.includes('♥')?'♡ إعجاب':'♥ أعجبني';}
 function commentPost(){const c=prompt('اكتب تعليقك:');if(c) alert('تم عرض التعليق محلياً في هذا النموذج فقط.');}
-function sharePost(){if(navigator.share){navigator.share({title:'ALA EXPRESS',text:'شاهد ALA EXPRESS'}).catch(()=>{});}else alert('يمكنك مشاركة رابط التطبيق مع أصدقائك.');}
+function sharePost(){if(navigator.share){navigator.share({title:'NEXORA',text:'شاهد NEXORA'}).catch(()=>{});}else alert('يمكنك مشاركة رابط التطبيق مع أصدقائك.');}
 function friendAction(btn){btn.closest('.item').remove();alert('تم تنفيذ الاختيار في العرض التجريبي فقط.');}
-function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('ala-theme',document.body.classList.contains('light')?'light':'dark');}
-if(localStorage.getItem('ala-theme')==='light')document.body.classList.add('light');
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('nexora-theme',document.body.classList.contains('light')?'light':'dark');}
+if(localStorage.getItem('nexora-theme')==='light')document.body.classList.add('light');
 function rate(n){document.querySelectorAll('#stars button').forEach((b,i)=>b.textContent=i<n?'★':'☆');alert('شكراً لتقييمك. التقييم غير مرسل إلى الخادم في هذه النسخة.');}
-const translations={
- fr:{homeTitle:'Accueil',addStory:'Ajouter une story'},
- en:{homeTitle:'Home',addStory:'Add story'}
-};
+const translations={fr:{homeTitle:'Accueil',addStory:'Ajouter une story'},en:{homeTitle:'Home',addStory:'Add story'}};
 function setLang(lang,btn){
  document.querySelectorAll('.langs button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
