@@ -53,6 +53,21 @@ small{color:var(--muted)}.hidden{display:none!important}
 
 <main class="wrap">
 <section id="home" class="page active">
+ <div class="card" id="authCard">
+  <h2>حساب NEXORA</h2>
+  <p class="muted" id="authStatus">أنشئ حساباً أو سجّل الدخول للبدء.</p>
+  <div id="authForm">
+   <input class="field" id="authName" placeholder="اسمك الظاهر (للتسجيل فقط)">
+   <input class="field" id="authEmail" type="email" placeholder="البريد الإلكتروني">
+   <input class="field" id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+   <div class="row">
+    <button class="goldbtn" onclick="signUp()">إنشاء حساب</button>
+    <button class="softbtn" onclick="signIn()">تسجيل الدخول</button>
+   </div>
+  </div>
+  <button class="softbtn hidden" id="signOutBtn" onclick="signOut()">تسجيل الخروج</button>
+  <small>التسجيل الحالي بالبريد الإلكتروني وكلمة المرور. تسجيل الهاتف وSMS غير مفعّل بعد.</small>
+ </div>
  <div class="card">
   <div class="row between"><h2 data-i18n="homeTitle">الرئيسية</h2><span class="muted">تواصل • شارك • اكتشف</span></div>
   <div class="stories">
@@ -66,7 +81,7 @@ small{color:var(--muted)}.hidden{display:none!important}
   <small>النشر هنا تجريبي على هذا الجهاز فقط، ولم يُربط بعد بحسابات المستخدمين.</small>
  </div>
  <div id="posts">
-  <article class="card">
+  <article class="card" id="samplePost">
    <div class="post-head"><div class="avatar brand-avatar">N</div><div><b>مجتمع NEXORA</b><div class="muted">منشور تجريبي • منذ قليل</div></div></div>
    <div class="post-body">مرحباً بكم في NEXORA 🌟 منصة تجمع الناس والتواصل والخدمات والفرص في مكان واحد.</div>
    <div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>
@@ -130,7 +145,76 @@ small{color:var(--muted)}.hidden{display:none!important}
  <button data-page="account" onclick="showPage('account',this)"><span>👤</span>حسابي</button>
 </nav></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://axobukkkzamsejlemzhn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_jUWlfOTgM22C-GUyQGXj5w_A7P7YKjS";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+
+async function refreshAuth(){
+ const {data:{session}}=await db.auth.getSession();
+ currentUser=session?.user||null;
+ const status=document.getElementById('authStatus');
+ const form=document.getElementById('authForm');
+ const out=document.getElementById('signOutBtn');
+ if(currentUser){
+  status.textContent='تم تسجيل الدخول: '+(currentUser.email||'حسابك');
+  form.classList.add('hidden');out.classList.remove('hidden');
+  const displayName=(document.getElementById('authName').value||currentUser.user_metadata?.display_name||'عضو NEXORA').trim();
+  await db.from('profiles').upsert({id:currentUser.id,display_name:displayName},{onConflict:'id'});
+  await loadPosts();
+ }else{
+  status.textContent='أنشئ حساباً أو سجّل الدخول للبدء.';
+  form.classList.remove('hidden');out.classList.add('hidden');
+ }
+}
+async function signUp(){
+ const name=document.getElementById('authName').value.trim();
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!name||!email||password.length<6){alert('أدخل الاسم والبريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل.');return;}
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});
+ if(error){alert('تعذر إنشاء الحساب: '+error.message);return;}
+ if(data.session){currentUser=data.user;await refreshAuth();alert('تم إنشاء الحساب وتسجيل الدخول.');}
+ else{alert('تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة وأكّد الحساب، ثم سجّل الدخول.');}
+}
+async function signIn(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||!password){alert('أدخل البريد الإلكتروني وكلمة المرور.');return;}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){alert('تعذر تسجيل الدخول: '+error.message);return;}
+ await refreshAuth();
+}
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error){alert('تعذر تسجيل الخروج: '+error.message);return;}
+ currentUser=null;await refreshAuth();
+}
+async function loadPosts(){
+ if(!currentUser)return;
+ const container=document.getElementById('posts');
+ const {data,error}=await db.from('posts').select('*').order('created_at',{ascending:false}).limit(30);
+ if(error){console.warn(error);return;}
+ container.innerHTML='';
+ if(!data||data.length===0){
+  container.innerHTML='<div class="card muted">لا توجد منشورات بعد. كن أول من ينشر في NEXORA.</div>';
+  return;
+ }
+ for(const post of data){
+  const article=document.createElement('article');article.className='card';
+  const head=document.createElement('div');head.className='post-head';
+  head.innerHTML='<div class="avatar brand-avatar">N</div><div><b></b><div class="muted">NEXORA • '+new Date(post.created_at).toLocaleString()+'</div></div>';
+  head.querySelector('b').textContent=post.user_id===currentUser.id?'منشورك':'عضو في NEXORA';
+  const body=document.createElement('div');body.className='post-body';body.textContent=post.content||'';
+  article.append(head,body);
+  const actions=document.createElement('div');actions.className='post-actions';
+  actions.innerHTML='<button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button>';
+  article.appendChild(actions);container.appendChild(article);
+ }
+}
+db.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0);});
 function showPage(id,btn){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  const page=document.getElementById(id); if(page) page.classList.add('active');
@@ -141,7 +225,17 @@ function showPage(id,btn){
  if(id==='messages') document.getElementById('messageBadge').classList.add('hidden');
 }
 function demo(name){alert('قسم «'+name+'» في نسخة تجريبية. يلزم ربطه بقاعدة البيانات ليعمل فعلياً.');}
-function publishPost(){const input=document.getElementById('postInput');if(!input.value.trim()){alert('اكتب شيئاً أولاً');return;}const article=document.createElement('article');article.className='card';const p=document.createElement('div');p.className='post-body';p.textContent=input.value;article.innerHTML='<div class="post-head"><div class="avatar brand-avatar">N</div><div><b>منشورك</b><div class="muted">على هذا الجهاز • الآن</div></div></div>';article.appendChild(p);article.insertAdjacentHTML('beforeend','<div class="post-actions"><button class="plain" onclick="likePost(this)">♡ إعجاب</button><button class="plain" onclick="commentPost()">💬 تعليق</button><button class="plain" onclick="sharePost()">↗ مشاركة</button></div>');document.getElementById('posts').prepend(article);input.value='';}
+async function publishPost(){
+ if(!currentUser){alert('سجّل الدخول أولاً لنشر منشور.');return;}
+ const input=document.getElementById('postInput');
+ const content=input.value.trim();
+ if(!content){alert('اكتب شيئاً أولاً');return;}
+ const {error}=await db.from('posts').insert({user_id:currentUser.id,content,media_type:'text'});
+ if(error){alert('تعذر نشر المنشور: '+error.message);return;}
+ input.value='';
+ await loadPosts();
+}
+
 function likePost(btn){btn.textContent=btn.textContent.includes('♥')?'♡ إعجاب':'♥ أعجبني';}
 function commentPost(){const c=prompt('اكتب تعليقك:');if(c) alert('تم عرض التعليق محلياً في هذا النموذج فقط.');}
 function sharePost(){if(navigator.share){navigator.share({title:'NEXORA',text:'شاهد NEXORA'}).catch(()=>{});}else alert('يمكنك مشاركة رابط التطبيق مع أصدقائك.');}
