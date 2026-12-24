@@ -78,7 +78,7 @@ small{color:var(--muted)}.hidden{display:none!important}
    <div class="story"><div class="plus">🏪</div><span>متجر</span></div>
   </div>
   <div class="create"><div class="avatar brand-avatar">N</div><input id="postInput" placeholder="بم تفكر؟ شارك منشوراً..."><button class="goldbtn" onclick="publishPost()">نشر</button></div>
-  <small>النشر هنا تجريبي على هذا الجهاز فقط، ولم يُربط بعد بحسابات المستخدمين.</small>
+  <small>النشر هنا يتطلب تسجيل الدخول، والمنشورات النصية تُحفظ في قاعدة البيانات.</small>
  </div>
  <div id="posts">
   <article class="card" id="samplePost">
@@ -127,7 +127,7 @@ small{color:var(--muted)}.hidden{display:none!important}
  <div class="card"><div class="row"><div class="avatar brand-avatar" style="width:65px;height:65px;font-size:30px">N</div><div><h2 style="margin:0">حسابي</h2><div class="muted">صفحتك الشخصية في NEXORA</div></div></div></div>
  <div class="card"><h3>صفحتي الشخصية</h3><div class="muted">الصورة • الاسم • منشوراتك</div><button class="softbtn" onclick="demo('صفحتي الشخصية')">عرض الصفحة</button></div>
  <div class="card"><h3>تعديل الملف الشخصي</h3><input class="field" placeholder="الاسم"><textarea class="field" placeholder="نبذة عنك"></textarea><button class="goldbtn" onclick="demo('حفظ الملف الشخصي')">حفظ التعديلات</button></div>
- <div class="card"><h3>إعدادات الحساب</h3><div class="item">📱 رقم الهاتف <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🔐 كلمة المرور <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🚪 تسجيل الخروج <button class="softbtn" onclick="demo('تسجيل الخروج')">خروج</button></div></div>
+ <div class="card"><h3>إعدادات الحساب</h3><div class="item">📱 رقم الهاتف <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🔐 كلمة المرور <span class="muted">يتطلب ربط الحساب</span></div><div class="item">🚪 تسجيل الخروج <button class="softbtn" onclick="signOut()">خروج</button></div></div>
  <div class="card"><h3>🌗 المظهر</h3><button class="softbtn" onclick="toggleTheme()">تبديل الوضع العادي / الداكن</button></div>
  <div class="card"><h3>🌍 اللغة</h3><div class="langs"><button class="softbtn selected" onclick="setLang('ar',this)">العربية</button><button class="softbtn" onclick="setLang('fr',this)">Français</button><button class="softbtn" onclick="setLang('en',this)">English</button></div><small>سيتم تغيير النصوص الأساسية واتجاه الصفحة؛ الترجمة الكاملة تحتاج استكمال بقية الشاشات.</small></div>
  <div class="card"><h3>🛡️ الخصوصية والأمان</h3><button class="softbtn" onclick="demo('الخصوصية والأمان')">الإعدادات</button></div>
@@ -148,12 +148,17 @@ small{color:var(--muted)}.hidden{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://axobukkkzamsejlemzhn.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_jUWlfOTgM22C-GUyQGXj5w_A7P7YKjS";
+/* المفتاح العام الصحيح المنسوخ من Supabase > API Keys > Publishable key */
+const SUPABASE_ANON_KEY = "sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
+if (!window.supabase) {
+ alert('تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد فتح NEXORA.');
+}
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
 
 async function refreshAuth(){
- const {data:{session}}=await db.auth.getSession();
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError){console.error(sessionError);return;}
  currentUser=session?.user||null;
  const status=document.getElementById('authStatus');
  const form=document.getElementById('authForm');
@@ -162,7 +167,8 @@ async function refreshAuth(){
   status.textContent='تم تسجيل الدخول: '+(currentUser.email||'حسابك');
   form.classList.add('hidden');out.classList.remove('hidden');
   const displayName=(document.getElementById('authName').value||currentUser.user_metadata?.display_name||'عضو NEXORA').trim();
-  await db.from('profiles').upsert({id:currentUser.id,display_name:displayName},{onConflict:'id'});
+  const {error:profileError}=await db.from('profiles').upsert({id:currentUser.id,display_name:displayName},{onConflict:'id'});
+  if(profileError) console.warn('Profile save:',profileError.message);
   await loadPosts();
  }else{
   status.textContent='أنشئ حساباً أو سجّل الدخول للبدء.';
@@ -251,6 +257,7 @@ function setLang(lang,btn){
  document.querySelector('[data-i18n="addStory"]').textContent=lang==='ar'?'أضف قصة':translations[lang].addStory;
  if(lang!=='ar')alert('تم تغيير اللغة للعناصر الأساسية. بقية الترجمة ستُستكمل في النسخة القادمة.');
 }
+refreshAuth().catch(error=>{console.error(error);alert('تعذر الاتصال بـ Supabase. تحقق من مفتاح API واتصال الإنترنت.');});
 </script>
 </body>
 </html>
