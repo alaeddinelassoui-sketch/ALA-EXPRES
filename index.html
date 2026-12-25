@@ -1,583 +1,119 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1877f2">
-<title>NEXORA</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1877f2"><title>NEXORA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--blue:#1877f2;--purple:#7655df;--bg:#f0f2f5;--card:#fff;--text:#202124;--muted:#65676b;--line:#e4e6eb}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}
-body.dark{--bg:#18191a;--card:#242526;--text:#e4e6eb;--muted:#b0b3b8;--line:#3e4042}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0}
-.hidden{display:none!important}
-header{background:var(--card);position:sticky;top:0;z-index:10;box-shadow:0 1px 4px #0001}
-.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px}
-.brand{font-size:27px;font-weight:900;color:var(--blue)}
-.brand span,.logo span{color:var(--purple)}
-.search{width:min(40%,300px);background:var(--bg);color:var(--text);border:0;border-radius:25px;padding:12px;outline:none}
-.circle{width:42px;height:42px;border-radius:50%;background:var(--bg);color:var(--text);font-size:21px}
-.top-actions{display:flex;gap:8px}
-.nav{display:flex;max-width:900px;margin:auto;border-top:1px solid var(--line);overflow-x:auto}
-.nav button{flex:1;min-width:45px;background:var(--card);color:var(--muted);padding:12px 3px;font-size:20px;border-bottom:3px solid transparent}
-.nav button.active{color:var(--blue);border-color:var(--blue)}
-main{max-width:700px;margin:17px auto;padding:0 11px 85px}
-.card{background:var(--card);border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
-.welcome{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:23px;border-radius:15px;margin-bottom:14px}
-.welcome h2{margin:0 0 8px}
-.section-title{font-size:19px;font-weight:bold;margin-bottom:13px}
-.field{width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none}
-.primary{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
-.secondary{background:#e7f3ff;color:#1877f2;padding:9px 12px;border-radius:9px}
-.danger{background:#ffebe9;color:#c62828;padding:9px 12px;border-radius:9px}
-.muted{font-size:13px;color:var(--muted);margin-top:4px}
-.message{font-size:14px;text-align:center;margin-top:12px;color:#d93025;white-space:pre-wrap}
-.empty{text-align:center;color:var(--muted);padding:25px;line-height:1.8}
-.avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;display:grid;place-items:center;font-weight:bold;flex-shrink:0;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.composer-head,.post-head{display:flex;align-items:center;gap:10px}
-#postText{min-height:85px;resize:vertical}
-.file-label{display:inline-block;background:#e7f3ff;color:var(--blue);padding:10px 13px;border-radius:9px;cursor:pointer}
-.composer-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-.preview{max-width:100%;max-height:300px;border-radius:10px;margin-top:10px}
-.post-content{white-space:pre-wrap;line-height:1.8;margin:15px 0}
-.post-media{width:100%;max-height:520px;object-fit:contain;border-radius:10px;background:#eee;margin-top:8px}
-.post-actions{display:flex;gap:5px;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}
-.post-actions button{flex:1;min-width:75px;background:var(--card);color:var(--muted);padding:10px 2px;border-radius:8px}
-.post-actions button.liked{color:var(--blue);font-weight:bold}
-.comment{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}
-.comment-child{margin-right:22px;border-right:3px solid #7699df}
-.comment-tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px}
-.comment-tools button{background:transparent;color:var(--blue);font-size:12px;padding:3px}
-.profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#eee}
-.profile-center{text-align:center}
-.stats{display:flex;justify-content:space-around;gap:8px;margin:15px 0}
-.stat{background:var(--bg);padding:12px 5px;border-radius:10px;flex:1;text-align:center}
-.stat strong{display:block;font-size:20px;color:var(--blue)}
-.stat span{font-size:12px;color:var(--muted)}
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.setting-row input{width:20px;height:20px;accent-color:var(--blue)}
-#authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.auth-card{background:var(--card);width:100%;max-width:420px;padding:27px;border-radius:18px;box-shadow:0 5px 25px #0001}
-.logo{font-size:38px;font-weight:900;text-align:center;color:var(--blue)}
-.tag{text-align:center;color:var(--muted);margin:8px 0 25px}
-.auth-card h2{text-align:center}
-.auth-card .primary{width:100%;margin-top:10px}
-.switch{text-align:center;color:var(--blue);margin-top:18px;cursor:pointer}
-.drawer-overlay{position:fixed;inset:0;background:#0008;z-index:30;opacity:0;visibility:hidden;transition:.25s}
-.drawer-overlay.open{opacity:1;visibility:visible}
-.drawer{position:fixed;top:0;right:0;width:min(330px,86vw);height:100dvh;background:var(--card);z-index:31;transform:translateX(105%);transition:transform .25s;overflow-y:auto;padding:16px;box-shadow:-5px 0 25px #0002}
-.drawer.open{transform:translateX(0)}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
-.drawer-brand{font-size:25px;font-weight:900;color:var(--blue)}
-.drawer-close{width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--text);font-size:22px}
-.drawer-user{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:13px;margin-bottom:15px}
-.drawer-menu{display:flex;flex-direction:column;gap:5px}
-.drawer-menu button{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:13px 12px;border-radius:10px;background:transparent;color:var(--text);font-size:15px}
-.drawer-menu button:hover{background:var(--bg)}
-.drawer-icon{width:27px;text-align:center;font-size:20px}
-.drawer-divider{height:1px;background:var(--line);margin:10px 0}
-.bottom{display:none}
-@media(max-width:600px){
- .search{width:32%;font-size:12px}
- .nav{display:none}
- main{margin:10px auto}
- .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:15;justify-content:space-around;padding:7px 0}
- .bottom button{background:var(--card);color:var(--muted);font-size:21px;padding:5px 12px}
- .bottom button.active{color:var(--blue)}
-}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}body.dark{--bg:#18191a;--card:#242526;--text:#e4e6eb;--muted:#b0b3b8;--line:#3e4042}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+header{background:var(--card);position:sticky;top:0;z-index:10;box-shadow:0 1px 4px #0001}.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px}.brand,.drawer-brand{font-size:27px;font-weight:900;color:var(--blue)}.brand span,.logo span,.drawer-brand span{color:var(--purple)}.search{width:min(40%,300px);background:var(--bg);color:var(--text);border:0;border-radius:25px;padding:12px;outline:none}.circle{width:42px;height:42px;border-radius:50%;background:var(--bg);color:var(--text);font-size:21px}.top-actions{display:flex;gap:8px}
+.nav{display:flex;max-width:900px;margin:auto;border-top:1px solid var(--line);overflow-x:auto}.nav button{flex:1;min-width:45px;background:var(--card);color:var(--muted);padding:12px 3px;font-size:20px;border-bottom:3px solid transparent}.nav button.active{color:var(--blue);border-color:var(--blue)}
+main{max-width:760px;margin:17px auto;padding:0 11px 90px}.card{background:var(--card);border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 1px 3px #0001}.welcome{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:20px;border-radius:15px;margin-bottom:14px}.welcome h2{margin:0 0 8px}.section-title{font-size:19px;font-weight:bold;margin:4px 0 13px}.field{width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none}.primary{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:12px 18px;border-radius:10px;font-weight:bold}.secondary{background:#e7f3ff;color:#1877f2;padding:9px 12px;border-radius:9px}.danger{background:#ffebe9;color:#c62828;padding:9px 12px;border-radius:9px}.muted{font-size:13px;color:var(--muted);margin-top:4px}.message{font-size:14px;text-align:center;margin-top:12px;color:#d93025;white-space:pre-wrap}.empty{text-align:center;color:var(--muted);padding:22px;line-height:1.8}
+.avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;display:grid;place-items:center;font-weight:bold;flex-shrink:0;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.composer-head,.post-head{display:flex;align-items:center;gap:10px}#postText{min-height:85px;resize:vertical}.file-label{display:inline-block;background:#e7f3ff;color:var(--blue);padding:10px 13px;border-radius:9px;cursor:pointer}.composer-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.preview{max-width:100%;max-height:300px;border-radius:10px;margin-top:10px}.post-content{white-space:pre-wrap;line-height:1.8;margin:15px 0}.post-media{width:100%;max-height:520px;object-fit:contain;border-radius:10px;background:#eee;margin-top:8px}.post-actions{display:flex;gap:5px;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}.post-actions button{flex:1;min-width:75px;background:var(--card);color:var(--muted);padding:10px 2px;border-radius:8px}.post-actions button.liked{color:var(--blue);font-weight:bold}
+.comment{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}.comment-child{margin-right:22px;border-right:3px solid #7699df}.comment-tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px}.comment-tools button{background:transparent;color:var(--blue);font-size:12px;padding:3px}
+.profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#eee}.profile-center{text-align:center}.stats{display:flex;justify-content:space-around;gap:8px;margin:15px 0}.stat{background:var(--bg);padding:12px 5px;border-radius:10px;flex:1;text-align:center}.stat strong{display:block;font-size:20px;color:var(--blue)}.stat span{font-size:12px;color:var(--muted)}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.setting-row input{width:20px;height:20px;accent-color:var(--blue)}
+#authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}.auth-card{background:var(--card);width:100%;max-width:420px;padding:27px;border-radius:18px;box-shadow:0 5px 25px #0001}.logo{font-size:38px;font-weight:900;text-align:center;color:var(--blue)}.tag{text-align:center;color:var(--muted);margin:8px 0 25px}.auth-card h2{text-align:center}.auth-card .primary{width:100%;margin-top:10px}.switch{text-align:center;color:var(--blue);margin-top:18px;cursor:pointer}
+.quick-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 14px}.quick{background:var(--card);border-radius:13px;padding:12px 4px;text-align:center;color:var(--text);box-shadow:0 1px 3px #0001;min-width:0}.quick b{display:block;font-size:24px;margin-bottom:5px}.quick span{font-size:12px}.count{display:inline-block;background:#e53935;color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;margin-right:3px}
+.story-row{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px}.story{min-width:105px;height:150px;border-radius:13px;background:linear-gradient(145deg,#1877f2,#7655df);color:white;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:13px}.story.add{background:var(--bg);color:var(--blue);border:1px dashed var(--blue);justify-content:center;align-items:center;text-align:center}.live-banner{background:linear-gradient(100deg,#b42335,#ef4444);color:#fff;border-radius:13px;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}.live-banner button{background:#fff;color:#b42335;border-radius:9px;padding:10px;font-weight:bold}
+.drawer-overlay{position:fixed;inset:0;background:#0008;z-index:30;opacity:0;visibility:hidden;transition:.25s}.drawer-overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;top:0;right:0;width:min(330px,86vw);height:100dvh;background:var(--card);z-index:31;transform:translateX(105%);transition:transform .25s;overflow-y:auto;padding:16px;box-shadow:-5px 0 25px #0002}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.drawer-close{width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--text);font-size:22px}.drawer-user{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:13px;margin-bottom:15px}.drawer-menu{display:flex;flex-direction:column;gap:5px}.drawer-menu button{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:13px 12px;border-radius:10px;background:transparent;color:var(--text);font-size:15px}.drawer-menu button:hover{background:var(--bg)}.drawer-icon{width:27px;text-align:center;font-size:20px}.drawer-divider{height:1px;background:var(--line);margin:10px 0}
+.bottom{display:none}@media(max-width:600px){.search{width:32%;font-size:12px}.nav{display:none}main{margin:10px auto}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:15;justify-content:space-around;padding:7px 0}.bottom button{background:var(--card);color:var(--muted);font-size:21px;padding:5px 12px}.bottom button.active{color:var(--blue)}.quick-grid{gap:5px}.quick{padding:9px 2px}.quick b{font-size:21px}.quick span{font-size:10px}}
 </style>
 </head>
 <body>
-
-<section id="authScreen">
- <div class="auth-card">
-  <div class="logo">NEX<span>ORA</span></div>
-  <div class="tag">تواصل • شارك • اكتشف</div>
-  <div id="loginForm">
-   <h2>تسجيل الدخول</h2>
-   <input id="loginEmail" class="field" type="email" placeholder="البريد الإلكتروني">
-   <input id="loginPassword" class="field" type="password" placeholder="كلمة المرور">
-   <button id="loginBtn" class="primary">دخول</button>
-   <div class="switch" onclick="showSignup()">إنشاء حساب جديد</div>
-  </div>
-  <div id="signupForm" class="hidden">
-   <h2>إنشاء حساب</h2>
-   <input id="signupName" class="field" placeholder="الاسم الكامل">
-   <input id="signupEmail" class="field" type="email" placeholder="البريد الإلكتروني">
-   <input id="signupPassword" class="field" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
-   <button id="signupBtn" class="primary">إنشاء الحساب</button>
-   <div class="switch" onclick="showLogin()">لديك حساب؟ تسجيل الدخول</div>
-  </div>
-  <div id="authMessage" class="message"></div>
- </div>
-</section>
-
+<section id="authScreen"><div class="auth-card">
+<div class="logo">NEX<span>ORA</span></div><div class="tag">تواصل • شارك • اكتشف</div>
+<div id="loginForm"><h2>تسجيل الدخول</h2><input id="loginEmail" class="field" type="email" placeholder="البريد الإلكتروني"><input id="loginPassword" class="field" type="password" placeholder="كلمة المرور"><button id="loginBtn" class="primary">دخول</button><div class="switch" onclick="showSignup()">إنشاء حساب جديد</div></div>
+<div id="signupForm" class="hidden"><h2>إنشاء حساب</h2><input id="signupName" class="field" placeholder="الاسم الكامل"><input id="signupEmail" class="field" type="email" placeholder="البريد الإلكتروني"><input id="signupPassword" class="field" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل"><button id="signupBtn" class="primary">إنشاء الحساب</button><div class="switch" onclick="showLogin()">لديك حساب؟ تسجيل الدخول</div></div><div id="authMessage" class="message"></div>
+</div></section>
 <div id="app" class="hidden">
-<header>
- <div class="top">
-  <div class="brand">NEX<span>ORA</span></div>
-  <input id="searchInput" class="search" placeholder="بحث في المنشورات">
-  <div class="top-actions">
-   <button class="circle" onclick="showPage('notifications')" aria-label="الإشعارات">♧</button>
-   <button class="circle" onclick="toggleDrawer()" aria-label="القائمة">☰</button>
-  </div>
- </div>
- <nav class="nav">
-  <button data-page="home" class="active" onclick="showPage('home')">⌂</button>
-  <button data-page="videos" onclick="showPage('videos')">▣</button>
-  <button data-page="friends" onclick="showPage('friends')">♧</button>
-  <button data-page="messages" onclick="showPage('messages')">✉</button>
-  <button data-page="jobs" onclick="showPage('jobs')">💼</button>
-  <button data-page="delivery" onclick="showPage('delivery')">🚚</button>
-  <button data-page="profile" onclick="showPage('profile')">●</button>
- </nav>
-</header>
-
+<header><div class="top"><div class="brand">NEX<span>ORA</span></div><input id="searchInput" class="search" placeholder="بحث في المنشورات"><div class="top-actions"><button class="circle" onclick="showPage('notifications')">♧</button><button class="circle" onclick="toggleDrawer()">☰</button></div></div>
+<nav class="nav"><button data-page="home" class="active" onclick="showPage('home')">⌂</button><button data-page="videos" onclick="showPage('videos')">▣</button><button data-page="friends" onclick="showPage('friends')">♧</button><button data-page="messages" onclick="showPage('messages')">✉</button><button data-page="jobs" onclick="showPage('jobs')">💼</button><button data-page="delivery" onclick="showPage('delivery')">🚚</button><button data-page="profile" onclick="showPage('profile')">●</button></nav></header>
 <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
-<aside id="sideDrawer" class="drawer">
- <div class="drawer-head">
-  <div class="drawer-brand">NEX<span style="color:var(--purple)">ORA</span></div>
-  <button class="drawer-close" onclick="closeDrawer()">×</button>
- </div>
- <div class="drawer-user">
-  <div class="avatar" id="drawerAvatar">N</div>
-  <div><strong id="drawerName">حسابي</strong><div class="muted">تواصل • شارك • اكتشف</div></div>
- </div>
- <div class="drawer-menu">
-  <button onclick="drawerGo('profile')"><span class="drawer-icon">👤</span>الملف الشخصي</button>
-  <button onclick="drawerGo('friends')"><span class="drawer-icon">👥</span>الأصدقاء والمتابعون</button>
-  <button onclick="drawerGo('messages')"><span class="drawer-icon">✉️</span>الرسائل</button>
-  <button onclick="drawerGo('notifications')"><span class="drawer-icon">🔔</span>الإشعارات</button>
-  <div class="drawer-divider"></div>
-  <button onclick="drawerGo('jobs')"><span class="drawer-icon">💼</span>NEXORA Jobs</button>
-  <button onclick="drawerGo('delivery')"><span class="drawer-icon">🚚</span>NEXORA Delivery</button>
-  <div class="drawer-divider"></div>
-  <button onclick="drawerGo('settings')"><span class="drawer-icon">⚙️</span>الإعدادات</button>
-  <button onclick="drawerGo('privacy')"><span class="drawer-icon">🔒</span>الخصوصية</button>
-  <button onclick="drawerGo('help')"><span class="drawer-icon">❓</span>المساعدة والدعم</button>
-  <button onclick="toggleDarkMode()"><span class="drawer-icon">🌙</span><span id="darkLabel">الوضع الليلي</span></button>
-  <div class="drawer-divider"></div>
-  <button onclick="logout()" style="color:#d93025"><span class="drawer-icon">↪</span>تسجيل الخروج</button>
- </div>
-</aside>
-
+<aside id="sideDrawer" class="drawer"><div class="drawer-head"><div class="drawer-brand">NEX<span>ORA</span></div><button class="drawer-close" onclick="closeDrawer()">×</button></div>
+<div class="drawer-user"><div class="avatar" id="drawerAvatar">N</div><div><strong id="drawerName">حسابي</strong><div class="muted">تواصل • شارك • اكتشف</div></div></div>
+<div class="drawer-menu">
+<button onclick="drawerGo('profile')">👤 الملف الشخصي</button><button onclick="drawerGo('friends')">👥 الأصدقاء وطلبات الصداقة</button><button onclick="drawerGo('messages')">✉️ الرسائل والمجموعات</button><button onclick="drawerGo('notifications')">🔔 الإشعارات</button><div class="drawer-divider"></div>
+<button onclick="drawerGo('videos')">🎬 Reels ومقاطع الفيديو</button><button onclick="drawerGo('stories')">⭕ القصص</button><button onclick="drawerGo('pages')">📄 الصفحات</button><div class="drawer-divider"></div>
+<button onclick="drawerGo('jobs')">💼 NEXORA Jobs</button><button onclick="drawerGo('delivery')">🚚 NEXORA Delivery</button><div class="drawer-divider"></div>
+<button onclick="drawerGo('settings')">⚙️ الإعدادات</button><button onclick="drawerGo('privacy')">🔒 الخصوصية</button><button onclick="drawerGo('help')">❓ المساعدة والدعم</button><button onclick="toggleDarkMode()">🌙 <span id="darkLabel">الوضع الليلي</span></button><div class="drawer-divider"></div><button onclick="logout()" style="color:#d93025">↪ تسجيل الخروج</button>
+</div></aside>
 <main>
- <section id="homePage">
-  <div class="welcome">
-   <h2>مرحباً بك في NEXORA</h2>
-   <div>تواصل • شارك • اكتشف</div>
-  </div>
-  <div class="card">
-   <div class="section-title">إنشاء منشور</div>
-   <div class="composer-head">
-    <div class="avatar" id="avatar">N</div>
-    <strong id="displayName">حسابي</strong>
-   </div>
-   <textarea id="postText" class="field" placeholder="بم تفكر؟"></textarea>
-   <label class="file-label">📷 صورة أو فيديو
-    <input id="postFile" type="file" accept="image/*,video/*" hidden>
-   </label>
-   <div id="postPreview"></div>
-   <div class="composer-row">
-    <label><input type="checkbox" id="allowSharing"> السماح بمشاركة المنشور</label>
-    <button id="publishBtn" class="primary">نشر</button>
-   </div>
-   <div id="postMessage" class="message"></div>
-  </div>
-  <div class="section-title">آخر المنشورات</div>
-  <div id="postsList"><div class="card empty">جارٍ تحميل المنشورات...</div></div>
-  <button class="secondary" onclick="loadPosts()">تحديث المنشورات</button>
- </section>
-
- <section id="profilePage" class="hidden">
-  <div class="card profile-center">
-   <div class="section-title">ملفي الشخصي</div>
-   <img id="profilePhoto" class="profile-photo" alt="الصورة الشخصية">
-   <p><strong id="profileName"></strong></p>
-   <div class="stats">
-    <div class="stat"><strong id="postsCount">—</strong><span>منشوراتي</span></div>
-    <div class="stat"><strong id="followersCount">—</strong><span>المتابعون</span></div>
-    <div class="stat"><strong>—</strong><span>الأصدقاء</span></div>
-   </div>
-   <label class="file-label">تغيير الصورة
-    <input id="avatarFile" type="file" accept="image/*" hidden>
-   </label>
-   <input id="profileDisplayName" class="field" placeholder="الاسم الكامل">
-   <input id="profileUsername" class="field" placeholder="اسم المستخدم">
-   <textarea id="profileBio" class="field" placeholder="نبذة تعريفية"></textarea>
-   <input id="birthYear" class="field" type="number" min="1900" max="2026" placeholder="سنة الميلاد">
-   <input id="occupation" class="field" placeholder="المهنة أو العمل">
-   <select id="maritalStatus" class="field">
-    <option value="">الحالة الاجتماعية (اختياري)</option>
-    <option value="أعزب">أعزب</option>
-    <option value="متزوج">متزوج</option>
-   </select>
-   <p class="muted">بيانات الميلاد والعمل والحالة الاجتماعية محفوظة في بيانات حسابك الخاصة.</p>
-   <button class="primary" id="saveProfileBtn">حفظ الملف الشخصي</button>
-   <div id="profileMessage" class="message"></div>
-  </div>
- </section>
-
- <section id="privacyPage" class="hidden">
-  <div class="card">
-   <div class="section-title">إعدادات الخصوصية</div>
-   <div class="setting-row"><span>إخفاء قائمة الأصدقاء</span><input id="hideFriends" type="checkbox"></div>
-   <div class="setting-row"><span>إخفاء قائمة المتابعين</span><input id="hideFollowers" type="checkbox"></div>
-   <p class="muted">هذه الخيارات تحفظ تفضيلاتك في ملفك الشخصي. تطبيق الإخفاء على جميع طرق الوصول إلى البيانات يتطلب أيضاً ضبط سياسات قاعدة البيانات.</p>
-   <button class="primary" id="savePrivacyBtn">حفظ الخصوصية</button>
-   <div id="privacyMessage" class="message"></div>
-  </div>
- </section>
-
- <section id="settingsPage" class="hidden">
-  <div class="card">
-   <div class="section-title">الإعدادات</div>
-   <div class="setting-row"><span>الوضع الليلي</span><input id="darkToggle" type="checkbox" onchange="setDarkMode(this.checked)"></div>
-   <p class="muted">يمكنك تغيير مظهر التطبيق من هنا أو من القائمة الجانبية.</p>
-  </div>
- </section>
-
- <section id="otherPage" class="hidden">
-  <div class="card">
-   <div class="section-title" id="otherTitle"></div>
-   <div class="empty" id="otherText"></div>
-  </div>
- </section>
+<section id="homePage">
+<div class="welcome"><h2>مرحباً بك في NEXORA</h2><div>تواصل • شارك • اكتشف</div></div>
+<div class="quick-grid">
+<button class="quick" onclick="showPage('messages')"><b>✉️</b><span>الرسائل</span><small id="messageBadge"></small></button>
+<button class="quick" onclick="showPage('friends')"><b>👥</b><span>طلبات الصداقة</span><small id="friendBadge"></small></button>
+<button class="quick" onclick="showPage('notifications')"><b>🔔</b><span>الإشعارات</span><small id="notificationBadge"></small></button>
+<button class="quick" onclick="showPage('videos')"><b>🎬</b><span>Reels</span></button>
+<button class="quick" onclick="showPage('delivery')"><b>🚚</b><span>طلب توصيل</span></button>
+</div>
+<div class="card"><div class="section-title">القصص · 24 ساعة</div><div class="story-row"><button class="story add" onclick="storyNotice()">＋<br>إضافة قصة</button><div class="story">⭕<br>قصص الأصدقاء</div><div class="story">🎵<br>قصص الموسيقى</div><div class="story">✨<br>قصتي</div></div><div class="muted">واجهة القصص ظاهرة؛ النشر والحذف التلقائي يحتاجان إعداد جدول القصص وسياسة التخزين.</div></div>
+<div class="card"><div class="live-banner"><div><strong>🔴 البث المباشر</strong><div class="muted" style="color:#ffe1e1">ابدأ التواصل مع متابعيك مباشرة</div></div><button onclick="liveNotice()">بدء بث مباشر</button></div></div>
+<div class="card"><div class="section-title">إنشاء منشور</div><div class="composer-head"><div class="avatar" id="avatar">N</div><strong id="displayName">حسابي</strong></div><textarea id="postText" class="field" placeholder="بم تفكر؟"></textarea><label class="file-label">📷 صورة أو فيديو<input id="postFile" type="file" accept="image/*,video/*" hidden></label><div id="postPreview"></div><div class="composer-row"><label><input type="checkbox" id="allowSharing"> السماح بمشاركة المنشور</label><button id="publishBtn" class="primary">نشر</button></div><div id="postMessage" class="message"></div></div>
+<div class="section-title">آخر المنشورات</div><div id="postsList"><div class="card empty">جارٍ تحميل المنشورات...</div></div><button class="secondary" onclick="loadPosts()">تحديث المنشورات</button>
+</section>
+<section id="profilePage" class="hidden"><div class="card profile-center"><div class="section-title">ملفي الشخصي</div><img id="profilePhoto" class="profile-photo" alt="الصورة الشخصية"><p><strong id="profileName"></strong></p><div class="stats"><div class="stat"><strong id="postsCount">—</strong><span>منشوراتي</span></div><div class="stat"><strong id="followersCount">—</strong><span>المتابعون</span></div><div class="stat"><strong>—</strong><span>الأصدقاء</span></div></div><label class="file-label">تغيير الصورة<input id="avatarFile" type="file" accept="image/*" hidden></label><input id="profileDisplayName" class="field" placeholder="الاسم الكامل"><input id="profileUsername" class="field" placeholder="اسم المستخدم"><textarea id="profileBio" class="field" placeholder="نبذة تعريفية"></textarea><input id="birthYear" class="field" type="number" min="1900" max="2026" placeholder="سنة الميلاد"><input id="occupation" class="field" placeholder="المهنة أو العمل"><select id="maritalStatus" class="field"><option value="">الحالة الاجتماعية (اختياري)</option><option value="أعزب">أعزب</option><option value="متزوج">متزوج</option></select><p class="muted">بيانات الميلاد والعمل والحالة الاجتماعية محفوظة في بيانات حسابك الخاصة.</p><button class="primary" id="saveProfileBtn">حفظ الملف الشخصي</button><div id="profileMessage" class="message"></div></div></section>
+<section id="privacyPage" class="hidden"><div class="card"><div class="section-title">إعدادات الخصوصية</div><div class="setting-row"><span>إخفاء قائمة الأصدقاء</span><input id="hideFriends" type="checkbox"></div><div class="setting-row"><span>إخفاء قائمة المتابعين</span><input id="hideFollowers" type="checkbox"></div><button class="primary" id="savePrivacyBtn">حفظ الخصوصية</button><div id="privacyMessage" class="message"></div></div></section>
+<section id="settingsPage" class="hidden"><div class="card"><div class="section-title">الإعدادات</div><div class="setting-row"><span>الوضع الليلي</span><input id="darkToggle" type="checkbox" onchange="setDarkMode(this.checked)"></div></div></section>
+<section id="otherPage" class="hidden"><div class="card"><div class="section-title" id="otherTitle"></div><div id="otherContent" class="empty"></div></div></section>
 </main>
-
-<div class="bottom">
- <button data-page="home" class="active" onclick="showPage('home')">⌂</button>
- <button data-page="videos" onclick="showPage('videos')">▣</button>
- <button data-page="friends" onclick="showPage('friends')">♧</button>
- <button data-page="messages" onclick="showPage('messages')">✉</button>
- <button data-page="profile" onclick="showPage('profile')">●</button>
+<div class="bottom"><button data-page="home" class="active" onclick="showPage('home')">⌂</button><button data-page="videos" onclick="showPage('videos')">🎬</button><button data-page="friends" onclick="showPage('friends')">👥</button><button data-page="messages" onclick="showPage('messages')">✉</button><button data-page="profile" onclick="showPage('profile')">●</button></div>
 </div>
-</div>
-
 <script>
 const SUPABASE_URL="https://axobukkkzamsejlemzhn.supabase.co";
 const SUPABASE_KEY="sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
- auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
-let currentUser=null,selectedPostFile=null,selectedAvatarFile=null,currentProfile={};
-const el=id=>document.getElementById(id);
-const safeName=()=>currentProfile.display_name||currentUser?.user_metadata?.full_name||currentUser?.email?.split("@")[0]||"عضو";
-
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentUser=null,selectedPostFile=null,selectedAvatarFile=null,currentProfile={},activeMessageUser=null;
+const el=id=>document.getElementById(id),safeName=()=>currentProfile.display_name||currentUser?.user_metadata?.full_name||currentUser?.email?.split("@")[0]||"عضو";
 function showLogin(){el("loginForm").classList.remove("hidden");el("signupForm").classList.add("hidden");el("authMessage").textContent=""}
 function showSignup(){el("loginForm").classList.add("hidden");el("signupForm").classList.remove("hidden");el("authMessage").textContent=""}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-
 function toggleDrawer(){el("sideDrawer").classList.toggle("open");el("drawerOverlay").classList.toggle("open")}
 function closeDrawer(){el("sideDrawer").classList.remove("open");el("drawerOverlay").classList.remove("open")}
-function drawerGo(page){closeDrawer();showPage(page)}
-function setDarkMode(enabled){
- document.body.classList.toggle("dark",enabled);
- el("darkToggle").checked=enabled;
- el("darkLabel").textContent=enabled?"الوضع العادي":"الوضع الليلي";
- try{localStorage.setItem("nexora-dark",enabled?"1":"0")}catch(e){}
-}
+function drawerGo(p){closeDrawer();showPage(p)}
+function setDarkMode(on){document.body.classList.toggle("dark",on);if(el("darkToggle"))el("darkToggle").checked=on;if(el("darkLabel"))el("darkLabel").textContent=on?"الوضع العادي":"الوضع الليلي";try{localStorage.setItem("nexora-dark",on?"1":"0")}catch(e){}}
 function toggleDarkMode(){setDarkMode(!document.body.classList.contains("dark"))}
 try{setDarkMode(localStorage.getItem("nexora-dark")==="1")}catch(e){}
-
-el("loginBtn").onclick=async()=>{
- const email=el("loginEmail").value.trim(),password=el("loginPassword").value;
- if(!email||!password){el("authMessage").textContent="أدخل البريد وكلمة المرور.";return}
- el("loginBtn").disabled=true;el("authMessage").textContent="جارٍ تسجيل الدخول...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- el("loginBtn").disabled=false;
- if(error){el("authMessage").textContent="تعذر الدخول: "+error.message;return}
- await enterApp(data.user);
-};
-
-el("signupBtn").onclick=async()=>{
- const name=el("signupName").value.trim(),email=el("signupEmail").value.trim(),password=el("signupPassword").value;
- if(!name||!email||password.length<6){el("authMessage").textContent="أدخل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل.";return}
- el("signupBtn").disabled=true;el("authMessage").textContent="جارٍ إنشاء الحساب...";
- const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:"https://alaeddinelassoui-sketch.github.io/ALA-EXPRES/"}});
- el("signupBtn").disabled=false;
- if(error){el("authMessage").textContent=error.message;return}
- if(data.session)await enterApp(data.user);
- else el("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول.";
-};
-
-async function enterApp(user){
- currentUser=user;
- el("authScreen").classList.add("hidden");el("app").classList.remove("hidden");
- await loadProfile();await loadPosts();await loadStats();
-}
-async function logout(){
- await db.auth.signOut();currentUser=null;
- closeDrawer();el("app").classList.add("hidden");el("authScreen").classList.remove("hidden");showLogin();
-}
-
-async function uploadFile(file,folder){
- if(!file)return null;
- if(file.size>50*1024*1024)throw new Error("حجم الملف أكبر من 50 ميغابايت.");
- const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");
- const path=currentUser.id+"/"+folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
- const {error}=await db.storage.from("public-media").upload(path,file,{upsert:false,contentType:file.type});
- if(error)throw error;
- return db.storage.from("public-media").getPublicUrl(path).data.publicUrl;
-}
-
-el("postFile").onchange=()=>{
- selectedPostFile=el("postFile").files[0]||null;el("postPreview").innerHTML="";
- if(!selectedPostFile)return;
- const url=URL.createObjectURL(selectedPostFile);
- const preview=document.createElement(selectedPostFile.type.startsWith("video/")?"video":"img");
- preview.src=url;preview.className="preview";
- if(preview.tagName==="VIDEO")preview.controls=true;
- el("postPreview").append(preview);
-};
-
-async function loadPosts(){
- if(!currentUser)return;
- const list=el("postsList");list.innerHTML='<div class="card empty">جارٍ تحميل المنشورات...</div>';
- const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
- if(error){list.innerHTML='<div class="card empty">تعذر تحميل المنشورات: '+escapeHTML(error.message)+'</div>';return}
- if(!data?.length){list.innerHTML='<div class="card empty">لا توجد منشورات بعد. كن أول من ينشر!</div>';return}
- list.innerHTML="";
- for(const post of data)await renderPost(post,list);
-}
-
-async function renderPost(post,list){
- const card=document.createElement("article");card.className="card";
- const head=document.createElement("div");head.className="post-head";
- const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="N";
- const info=document.createElement("div");
- const name=document.createElement("div");name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";
- const date=document.createElement("div");date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"منشور";
- info.append(name,date);head.append(avatar,info);card.append(head);
- if(post.content){const content=document.createElement("div");content.className="post-content";content.textContent=post.content;card.append(content)}
- if(post.media_url){
-  const media=document.createElement(post.media_type==="video"?"video":"img");
-  media.src=post.media_url;media.className="post-media";
-  if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true}else media.alt="صورة المنشور";
-  card.append(media);
- }
- const [likes,comments,myLike]=await Promise.all([
-  db.from("likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),
-  db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),
-  db.from("likes").select("id").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()
- ]);
- const actions=document.createElement("div");actions.className="post-actions";
- const like=document.createElement("button");like.className=myLike.data?"liked":"";
- like.textContent=(myLike.data?"👍 أعجبني":"👍 إعجاب")+" ("+(likes.count||0)+")";
- like.onclick=()=>toggleLike(post.id);
- const commentBtn=document.createElement("button");commentBtn.textContent="💬 تعليق ("+(comments.count||0)+")";
- const commentArea=document.createElement("div");commentArea.className="hidden";
- commentBtn.onclick=()=>{commentArea.classList.toggle("hidden");if(!commentArea.classList.contains("hidden"))loadComments(post.id,commentsList,post)};
- actions.append(like,commentBtn);
- if(post.user_id===currentUser.id){
-  const share=document.createElement("button");share.textContent=post.allow_sharing?"🔓 منع المشاركة":"🔒 السماح بالمشاركة";
-  share.onclick=()=>toggleSharing(post);actions.append(share);
-  const del=document.createElement("button");del.textContent="🗑 حذف";del.onclick=()=>deletePost(post.id);actions.append(del);
- }else if(post.allow_sharing){
-  const share=document.createElement("button");share.textContent="↗ مشاركة";share.onclick=()=>sharePost(post);actions.append(share);
- }
- card.append(actions);
- const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";
- const send=document.createElement("button");send.className="secondary";send.textContent="إرسال التعليق";
- const commentsList=document.createElement("div");
- send.onclick=async()=>{
-  const text=input.value.trim();if(!text)return;
-  send.disabled=true;
-  const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:text});
-  send.disabled=false;
-  if(error){alert("تعذر إضافة التعليق: "+error.message);return}
-  input.value="";await loadComments(post.id,commentsList,post);
- };
- commentArea.append(input,send,commentsList);card.append(commentArea);list.append(card);
-}
-
-async function toggleLike(postId){
- const {data,error}=await db.from("likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
- if(error){alert("تعذر فحص الإعجاب: "+error.message);return}
- const result=data?await db.from("likes").delete().eq("id",data.id):await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
- if(result.error){alert("تعذر تحديث الإعجاب: "+result.error.message);return}
- await loadPosts();
-}
-
-async function loadComments(postId,container,post){
- container.innerHTML='<div class="muted">جارٍ تحميل التعليقات...</div>';
- const {data,error}=await db.from("comments").select("*").eq("post_id",postId).order("created_at",{ascending:true});
- if(error){container.textContent="تعذر تحميل التعليقات: "+error.message;return}
- container.innerHTML="";
- if(!data?.length){container.textContent="لا توجد تعليقات بعد.";return}
- for(const comment of data.filter(c=>!c.parent_id))container.append(makeComment(comment,data,post));
-}
-
-function makeComment(comment,all,post){
- const box=document.createElement("div");box.className="comment";
- const author=document.createElement("div");author.className="muted";author.textContent=comment.user_id===currentUser.id?"أنت":"عضو في NEXORA";
- const text=document.createElement("div");text.textContent=comment.content;box.append(author,text);
- const tools=document.createElement("div");tools.className="comment-tools";
- const reply=document.createElement("button");reply.textContent="رد";
- reply.onclick=()=>{
-  if(box.querySelector(".reply-input"))return;
-  const input=document.createElement("input");input.className="field reply-input";input.placeholder="اكتب ردك...";
-  const send=document.createElement("button");send.className="secondary";send.textContent="إرسال";
-  send.onclick=async()=>{
-   if(!input.value.trim())return;
-   send.disabled=true;
-   const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:input.value.trim(),parent_id:comment.id});
-   if(error){alert("تعذر إرسال الرد: "+error.message);send.disabled=false;return}
-   await loadComments(post.id,box.parentElement,post);
-  };
-  box.append(input,send);
- };
- tools.append(reply);
- if(comment.user_id===currentUser.id||post.user_id===currentUser.id){
-  const del=document.createElement("button");del.textContent="حذف";
-  del.onclick=async()=>{
-   if(!confirm("هل تريد حذف هذا التعليق؟"))return;
-   const {error}=await db.from("comments").delete().eq("id",comment.id);
-   if(error){alert("تعذر حذف التعليق: "+error.message);return}
-   await loadComments(post.id,box.parentElement,post);
-  };
-  tools.append(del);
- }
- box.append(tools);
- for(const child of all.filter(c=>c.parent_id===comment.id)){
-  const childBox=makeComment(child,all,post);childBox.classList.add("comment-child");box.append(childBox);
- }
- return box;
-}
-
-async function toggleSharing(post){
- const {error}=await db.from("posts").update({allow_sharing:!post.allow_sharing}).eq("id",post.id).eq("user_id",currentUser.id);
- if(error){alert("تعذر تغيير المشاركة: "+error.message);return}await loadPosts();
-}
-async function deletePost(id){
- if(!confirm("هل تريد حذف هذا المنشور؟"))return;
- const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);
- if(error){alert("تعذر حذف المنشور: "+error.message);return}await loadPosts();await loadStats();
-}
-async function sharePost(post){
- const url=location.href,text=(post.content||"منشور على NEXORA")+"\n"+url;
- if(navigator.share){try{await navigator.share({title:"NEXORA",text,url})}catch(e){}}
- else{try{await navigator.clipboard.writeText(text);alert("تم نسخ رابط التطبيق.")}catch(e){alert("لا يمكن نسخ الرابط.")}}
-}
-
-el("publishBtn").onclick=async()=>{
- const content=el("postText").value.trim(),file=selectedPostFile;
- if(!content&&!file){el("postMessage").textContent="اكتب منشوراً أو اختر صورة أو فيديو.";return}
- el("publishBtn").disabled=true;el("postMessage").textContent="جارٍ نشر المنشور...";
- try{
-  let mediaUrl=null,mediaType="text";
-  if(file){mediaUrl=await uploadFile(file,"posts");mediaType=file.type.startsWith("video/")?"video":"image"}
-  const {error}=await db.from("posts").insert({user_id:currentUser.id,content,media_url:mediaUrl,media_type:mediaType,allow_sharing:el("allowSharing").checked});
-  if(error)throw error;
-  el("postText").value="";el("postFile").value="";el("postPreview").innerHTML="";el("allowSharing").checked=false;selectedPostFile=null;
-  el("postMessage").textContent="تم نشر المنشور.";await loadPosts();await loadStats();
- }catch(error){el("postMessage").textContent="تعذر النشر: "+error.message}
- el("publishBtn").disabled=false;
-};
-
-el("avatarFile").onchange=()=>{
- selectedAvatarFile=el("avatarFile").files[0]||null;
- if(selectedAvatarFile)el("profilePhoto").src=URL.createObjectURL(selectedAvatarFile);
-};
-
-async function loadProfile(){
- const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
- if(error)console.warn("Profile read:",error.message);
- currentProfile=data||{};
- const meta=currentUser.user_metadata||{};
- el("profileDisplayName").value=currentProfile.display_name||meta.full_name||"";
- el("profileUsername").value=currentProfile.username||"";
- el("profileBio").value=currentProfile.bio||"";
- el("profileName").textContent=el("profileDisplayName").value;
- el("profilePhoto").src=currentProfile.avatar_url||"";
- el("birthYear").value=meta.birth_year||"";
- el("occupation").value=meta.occupation||"";
- el("maritalStatus").value=meta.marital_status||"";
- el("hideFriends").checked=!!currentProfile.hide_friends;
- el("hideFollowers").checked=!!currentProfile.hide_followers;
- const avatar=currentProfile.avatar_url?'<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">':escapeHTML(safeName().charAt(0));
- el("avatar").innerHTML=avatar;el("drawerAvatar").innerHTML=avatar;
- el("displayName").textContent=safeName();el("drawerName").textContent=safeName();
-}
-async function loadStats(){
- if(!currentUser)return;
- const [posts,followers]=await Promise.all([
-  db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",currentUser.id),
-  db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id)
- ]);
- el("postsCount").textContent=posts.error?"—":posts.count||0;
- el("followersCount").textContent=followers.error?"—":followers.count||0;
-}
-
-el("saveProfileBtn").onclick=async()=>{
- const displayName=el("profileDisplayName").value.trim(),username=el("profileUsername").value.trim(),bio=el("profileBio").value.trim();
- const birthYear=el("birthYear").value,occupation=el("occupation").value.trim(),maritalStatus=el("maritalStatus").value;
- if(!displayName){el("profileMessage").textContent="أدخل الاسم الكامل.";return}
- el("saveProfileBtn").disabled=true;el("profileMessage").textContent="جارٍ الحفظ...";
- try{
-  let avatarUrl=currentProfile.avatar_url||null;
-  if(selectedAvatarFile)avatarUrl=await uploadFile(selectedAvatarFile,"avatars");
-  const profile={id:currentUser.id,display_name:displayName,username:username||null,bio:bio||null,avatar_url:avatarUrl};
-  const {error}=await db.from("profiles").upsert(profile,{onConflict:"id"});if(error)throw error;
-  const {error:metaError}=await db.auth.updateUser({data:{full_name:displayName,birth_year:birthYear||null,occupation:occupation||null,marital_status:maritalStatus||null}});
-  if(metaError)throw metaError;
-  const {data:{user}}=await db.auth.getUser();currentUser=user;currentProfile={...currentProfile,...profile};
-  selectedAvatarFile=null;el("profileMessage").textContent="تم حفظ الملف الشخصي.";await loadProfile();
- }catch(error){el("profileMessage").textContent="تعذر الحفظ: "+error.message}
- el("saveProfileBtn").disabled=false;
-};
-
-el("savePrivacyBtn").onclick=async()=>{
- el("savePrivacyBtn").disabled=true;el("privacyMessage").textContent="جارٍ حفظ إعدادات الخصوصية...";
- const {error}=await db.from("profiles").update({
-  hide_friends:el("hideFriends").checked,
-  hide_followers:el("hideFollowers").checked
- }).eq("id",currentUser.id);
- el("savePrivacyBtn").disabled=false;
- el("privacyMessage").textContent=error?"تعذر الحفظ: "+error.message:"تم حفظ تفضيلات الخصوصية.";
- if(!error)await loadProfile();
-};
-
-const pages={
- videos:["الفيديوهات","الفيديوهات المنشورة تظهر حالياً ضمن آخر المنشورات. صفحة فيديوهات مستقلة قيد التطوير."],
- friends:["الأصدقاء والمتابعون","إدارة الأصدقاء وطلبات الصداقة تحتاج استكمال الربط بقاعدة البيانات."],
- messages:["الرسائل","نظام الرسائل الخاصة لم يُربط بعد."],
- jobs:["NEXORA Jobs","قسم فرص العمل وإعلانات التوظيف قيد التطوير."],
- delivery:["NEXORA Delivery","خدمة طلب التوصيل ولوحة إدارة الطلبات قيد التطوير."],
- notifications:["الإشعارات","نظام الإشعارات قيد التطوير."],
- help:["المساعدة والدعم","سيتم إضافة مركز المساعدة والدعم لاحقاً."]
-};
-
-function showPage(page){
- const sections=["homePage","profilePage","privacyPage","settingsPage","otherPage"];
- sections.forEach(id=>el(id).classList.add("hidden"));
- const target={home:"homePage",profile:"profilePage",privacy:"privacyPage",settings:"settingsPage"}[page];
- if(target)el(target).classList.remove("hidden");
- else{
-  el("otherPage").classList.remove("hidden");
-  el("otherTitle").textContent=pages[page]?.[0]||"NEXORA";
-  el("otherText").textContent=pages[page]?.[1]||"";
- }
- document.querySelectorAll(".nav button,.bottom button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- if(page==="profile"){loadProfile();loadStats()}
- if(page==="privacy")loadProfile();
- if(page==="settings")el("darkToggle").checked=document.body.classList.contains("dark");
-}
-
-el("searchInput").oninput=()=>{
- const term=el("searchInput").value.trim().toLowerCase();
- document.querySelectorAll("#postsList article").forEach(card=>card.classList.toggle("hidden",term&&!card.textContent.toLowerCase().includes(term)));
-};
-
-(async()=>{
- const {data:{session}}=await db.auth.getSession();
- if(session)await enterApp(session.user);
-})();
-</script>
-</body>
-</html>
+function storyNotice(){alert("واجهة القصص جاهزة. ربط النشر لمدة 24 ساعة ومكتبة الموسيقى يحتاج تنفيذ قاعدة بيانات وتخزين القصص أولاً.")}
+function liveNotice(){alert("البث المباشر يحتاج ربط مزود بث مثل LiveKit أو Agora ومفاتيح آمنة من الخادم. لم يتم تفعيل بث وهمي داخل التطبيق.")}
+el("loginBtn").onclick=async()=>{const email=el("loginEmail").value.trim(),password=el("loginPassword").value;if(!email||!password){el("authMessage").textContent="أدخل البريد وكلمة المرور.";return}el("loginBtn").disabled=true;el("authMessage").textContent="جارٍ تسجيل الدخول...";const {data,error}=await db.auth.signInWithPassword({email,password});el("loginBtn").disabled=false;if(error){el("authMessage").textContent="تعذر الدخول: "+error.message;return}await enterApp(data.user)};
+el("signupBtn").onclick=async()=>{const name=el("signupName").value.trim(),email=el("signupEmail").value.trim(),password=el("signupPassword").value;if(!name||!email||password.length<6){el("authMessage").textContent="أدخل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل.";return}el("signupBtn").disabled=true;const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:"https://alaeddinelassoui-sketch.github.io/ALA-EXPRES/"}});el("signupBtn").disabled=false;if(error){el("authMessage").textContent=error.message;return}if(data.session)await enterApp(data.user);else el("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول."};
+async function enterApp(user){currentUser=user;el("authScreen").classList.add("hidden");el("app").classList.remove("hidden");await loadProfile();await loadPosts();await loadStats();await loadBadges()}
+async function logout(){await db.auth.signOut();currentUser=null;closeDrawer();el("app").classList.add("hidden");el("authScreen").classList.remove("hidden");showLogin()}
+async function uploadFile(file,folder){if(!file)return null;if(file.size>50*1024*1024)throw new Error("حجم الملف أكبر من 50 ميغابايت.");const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");const path=currentUser.id+"/"+folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error}=await db.storage.from("public-media").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return db.storage.from("public-media").getPublicUrl(path).data.publicUrl}
+el("postFile").onchange=()=>{selectedPostFile=el("postFile").files[0]||null;el("postPreview").innerHTML="";if(!selectedPostFile)return;const u=URL.createObjectURL(selectedPostFile),p=document.createElement(selectedPostFile.type.startsWith("video/")?"video":"img");p.src=u;p.className="preview";if(p.tagName==="VIDEO")p.controls=true;el("postPreview").append(p)};
+async function loadPosts(){if(!currentUser)return;const list=el("postsList");list.innerHTML='<div class="card empty">جارٍ تحميل المنشورات...</div>';const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);if(error){list.innerHTML='<div class="card empty">تعذر تحميل المنشورات: '+escapeHTML(error.message)+'</div>';return}if(!data?.length){list.innerHTML='<div class="card empty">لا توجد منشورات بعد. كن أول من ينشر!</div>';return}list.innerHTML="";for(const p of data)await renderPost(p,list)}
+async function renderPost(post,list){const card=document.createElement("article");card.className="card";const head=document.createElement("div");head.className="post-head";const av=document.createElement("div");av.className="avatar";av.textContent="N";const info=document.createElement("div"),name=document.createElement("div"),date=document.createElement("div");name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"منشور";info.append(name,date);head.append(av,info);card.append(head);if(post.content){const c=document.createElement("div");c.className="post-content";c.textContent=post.content;card.append(c)}if(post.media_url){const m=document.createElement(post.media_type==="video"?"video":"img");m.src=post.media_url;m.className="post-media";if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true}else m.alt="صورة المنشور";card.append(m)}
+const [likes,comments,myLike]=await Promise.all([db.from("likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("likes").select("id").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);
+const actions=document.createElement("div");actions.className="post-actions";const like=document.createElement("button");like.className=myLike.data?"liked":"";like.textContent=(myLike.data?"👍 أعجبني":"👍 إعجاب")+" ("+(likes.count||0)+")";like.onclick=()=>toggleLike(post.id);
+const cb=document.createElement("button");cb.textContent="💬 تعليق ("+(comments.count||0)+")";const area=document.createElement("div");area.className="hidden";const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";const send=document.createElement("button");send.className="secondary";send.textContent="إرسال التعليق";const cl=document.createElement("div");cb.onclick=()=>{area.classList.toggle("hidden");if(!area.classList.contains("hidden"))loadComments(post.id,cl,post)};send.onclick=async()=>{const t=input.value.trim();if(!t)return;send.disabled=true;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:t});send.disabled=false;if(error){alert("تعذر إضافة التعليق: "+error.message);return}input.value="";await loadComments(post.id,cl,post)};
+actions.append(like,cb);if(post.user_id===currentUser.id){const share=document.createElement("button");share.textContent=post.allow_sharing?"🔓 منع المشاركة":"🔒 السماح بالمشاركة";share.onclick=()=>toggleSharing(post);const del=document.createElement("button");del.textContent="🗑 حذف";del.onclick=()=>deletePost(post.id);actions.append(share,del)}else if(post.allow_sharing){const share=document.createElement("button");share.textContent="↗ مشاركة";share.onclick=()=>sharePost(post);actions.append(share)}
+area.append(input,send,cl);card.append(actions,area);list.append(card)}
+async function toggleLike(id){const {data,error}=await db.from("likes").select("id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(error){alert(error.message);return}const r=data?await db.from("likes").delete().eq("id",data.id):await db.from("likes").insert({post_id:id,user_id:currentUser.id});if(r.error){alert(r.error.message);return}await loadPosts()}
+async function loadComments(id,box,post){box.innerHTML="جارٍ تحميل التعليقات...";const {data,error}=await db.from("comments").select("*").eq("post_id",id).order("created_at",{ascending:true});if(error){box.textContent=error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد تعليقات بعد.";return}for(const c of data.filter(x=>!x.parent_id))box.append(makeComment(c,data,post))}
+function makeComment(c,all,post){const box=document.createElement("div");box.className="comment";const a=document.createElement("div");a.className="muted";a.textContent=c.user_id===currentUser.id?"أنت":"عضو في NEXORA";const t=document.createElement("div");t.textContent=c.content;box.append(a,t);const tools=document.createElement("div");tools.className="comment-tools";const reply=document.createElement("button");reply.textContent="رد";reply.onclick=()=>{if(box.querySelector(".reply-input"))return;const i=document.createElement("input");i.className="field reply-input";i.placeholder="اكتب ردك...";const s=document.createElement("button");s.className="secondary";s.textContent="إرسال";s.onclick=async()=>{if(!i.value.trim())return;s.disabled=true;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:i.value.trim(),parent_id:c.id});if(error){alert(error.message);s.disabled=false;return}await loadComments(post.id,box.parentElement,post)};box.append(i,s)};tools.append(reply);if(c.user_id===currentUser.id||post.user_id===currentUser.id){const d=document.createElement("button");d.textContent="حذف";d.onclick=async()=>{if(!confirm("حذف التعليق؟"))return;const {error}=await db.from("comments").delete().eq("id",c.id);if(error){alert(error.message);return}await loadComments(post.id,box.parentElement,post)};tools.append(d)}box.append(tools);for(const child of all.filter(x=>x.parent_id===c.id)){const ch=makeComment(child,all,post);ch.classList.add("comment-child");box.append(ch)}return box}
+async function toggleSharing(p){const {error}=await db.from("posts").update({allow_sharing:!p.allow_sharing}).eq("id",p.id).eq("user_id",currentUser.id);if(error){alert(error.message);return}await loadPosts()}
+async function deletePost(id){if(!confirm("هل تريد حذف هذا المنشور؟"))return;const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error){alert(error.message);return}await loadPosts();await loadStats()}
+async function sharePost(p){const url=location.href,text=(p.content||"منشور على NEXORA")+"\n"+url;if(navigator.share){try{await navigator.share({title:"NEXORA",text,url})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert("تم نسخ رابط التطبيق.")}catch(e){alert("تعذر النسخ.")}}}
+el("publishBtn").onclick=async()=>{const content=el("postText").value.trim(),file=selectedPostFile;if(!content&&!file){el("postMessage").textContent="اكتب منشوراً أو اختر ملفاً.";return}el("publishBtn").disabled=true;el("postMessage").textContent="جارٍ النشر...";try{let media_url=null,media_type="text";if(file){media_url=await uploadFile(file,"posts");media_type=file.type.startsWith("video/")?"video":"image"}const {error}=await db.from("posts").insert({user_id:currentUser.id,content,media_url,media_type,allow_sharing:el("allowSharing").checked});if(error)throw error;el("postText").value="";el("postFile").value="";el("postPreview").innerHTML="";selectedPostFile=null;el("allowSharing").checked=false;el("postMessage").textContent="تم نشر المنشور.";await loadPosts();await loadStats()}catch(e){el("postMessage").textContent="تعذر النشر: "+e.message}el("publishBtn").disabled=false};
+el("avatarFile").onchange=()=>{selectedAvatarFile=el("avatarFile").files[0]||null;if(selectedAvatarFile)el("profilePhoto").src=URL.createObjectURL(selectedAvatarFile)};
+async function loadProfile(){const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();if(error)console.warn(error.message);currentProfile=data||{};const meta=currentUser.user_metadata||{};el("profileDisplayName").value=currentProfile.display_name||meta.full_name||"";el("profileUsername").value=currentProfile.username||"";el("profileBio").value=currentProfile.bio||"";el("profileName").textContent=el("profileDisplayName").value;el("profilePhoto").src=currentProfile.avatar_url||"";el("birthYear").value=meta.birth_year||"";el("occupation").value=meta.occupation||"";el("maritalStatus").value=meta.marital_status||"";el("hideFriends").checked=!!currentProfile.hide_friends;el("hideFollowers").checked=!!currentProfile.hide_followers;const av=currentProfile.avatar_url?'<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">':escapeHTML(safeName().charAt(0));el("avatar").innerHTML=av;el("drawerAvatar").innerHTML=av;el("displayName").textContent=safeName();el("drawerName").textContent=safeName()}
+async function loadStats(){const [p,f]=await Promise.all([db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",currentUser.id),db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id)]);el("postsCount").textContent=p.error?"—":p.count||0;el("followersCount").textContent=f.error?"—":f.count||0}
+el("saveProfileBtn").onclick=async()=>{const display_name=el("profileDisplayName").value.trim(),username=el("profileUsername").value.trim(),bio=el("profileBio").value.trim();if(!display_name){el("profileMessage").textContent="أدخل الاسم الكامل.";return}el("saveProfileBtn").disabled=true;try{let avatar_url=currentProfile.avatar_url||null;if(selectedAvatarFile)avatar_url=await uploadFile(selectedAvatarFile,"avatars");const profile={id:currentUser.id,display_name,username:username||null,bio:bio||null,avatar_url};const {error}=await db.from("profiles").upsert(profile,{onConflict:"id"});if(error)throw error;const {error:me}=await db.auth.updateUser({data:{full_name:display_name,birth_year:el("birthYear").value||null,occupation:el("occupation").value.trim()||null,marital_status:el("maritalStatus").value||null}});if(me)throw me;const {data:{user}}=await db.auth.getUser();currentUser=user;currentProfile={...currentProfile,...profile};selectedAvatarFile=null;el("profileMessage").textContent="تم الحفظ.";await loadProfile()}catch(e){el("profileMessage").textContent="تعذر الحفظ: "+e.message}el("saveProfileBtn").disabled=false};
+el("savePrivacyBtn").onclick=async()=>{el("savePrivacyBtn").disabled=true;const {error}=await db.from("profiles").update({hide_friends:el("hideFriends").checked,hide_followers:el("hideFollowers").checked}).eq("id",currentUser.id);el("savePrivacyBtn").disabled=false;el("privacyMessage").textContent=error?"تعذر الحفظ: "+error.message:"تم حفظ تفضيلات الخصوصية.";if(!error)await loadProfile()};
+async function loadBadges(){const [m,f,n]=await Promise.all([db.from("messages").select("id",{count:"exact",head:true}).eq("receiver_id",currentUser.id).is("read_at",null),db.from("friend_requests").select("id",{count:"exact",head:true}).eq("receiver_id",currentUser.id).eq("status","pending"),db.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",currentUser.id).eq("is_read",false)]);badge("messageBadge",m);badge("friendBadge",f);badge("notificationBadge",n)}
+function badge(id,r){el(id).textContent=r.error?"":(r.count?` ${r.count}`:"");if(r.count)el(id).className="count"}
+const pageNames={videos:"مقاطع الفيديو وReels",friends:"طلبات الصداقة",messages:"الرسائل",notifications:"الإشعارات",jobs:"NEXORA Jobs",delivery:"NEXORA Delivery",help:"المساعدة والدعم",stories:"القصص",pages:"الصفحات"};
+async function showOther(p){const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
+if(p==="videos"){const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(40);if(error){box.textContent="تعذر تحميل الفيديوهات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد مقاطع فيديو بعد.";return}for(const post of data){const wrap=document.createElement("div");wrap.className="card";if(post.content){const t=document.createElement("p");t.textContent=post.content;wrap.append(t)}const v=document.createElement("video");v.src=post.media_url;v.controls=true;v.playsInline=true;v.className="post-media";wrap.append(v);box.append(wrap)}return}
+if(p==="friends"){const {data,error}=await db.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد طلبات صداقة واردة حالياً.";return}for(const r of data){const row=document.createElement("div");row.className="card";row.textContent="طلب صداقة جديد";const accept=document.createElement("button");accept.className="primary";accept.textContent="قبول";accept.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"accepted"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";reject.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};row.append(accept,reject);box.append(row)}return}
+if(p==="notifications"){const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error){box.textContent="تعذر تحميل الإشعارات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد إشعارات.";return}for(const n of data){const row=document.createElement("div");row.className="card";row.textContent=n.content||"إشعار جديد";if(!n.is_read){const b=document.createElement("button");b.className="secondary";b.textContent="تحديد كمقروء";b.onclick=async()=>{const {error}=await db.from("notifications").update({is_read:true}).eq("id",n.id);if(error)alert(error.message);else showOther("notifications")};row.append(b)}box.append(row)}await loadBadges();return}
+if(p==="messages"){box.innerHTML='<p class="muted">أدخل اسم مستخدم أو UUID للمستلم، ثم ابدأ محادثة.</p><input id="recipientId" class="field" placeholder="معرّف المستخدم UUID"><button id="openChat" class="primary">فتح المحادثة</button><div id="chatArea"></div>';el("openChat").onclick=()=>openChat(el("recipientId").value.trim());return}
+const texts={jobs:"قسم الوظائف يحتاج جداول الإعلانات وطلبات الترشح ومراجعة المالك قبل تفعيل النشر.",delivery:"خدمة التوصيل تحتاج تأكيد أعمدة جدول commandes وإعداد صلاحيات العميل والمالك قبل تفعيل الطلبات.",stories:"واجهة القصص جاهزة بصرياً؛ نحتاج جدول stories وحقول الوسائط والانتهاء والصلاحيات قبل النشر.",pages:"الصفحات العامة تحتاج جداول الصفحات والمسؤولين والمتابعين والمنشورات المرتبطة بها.",help:"سيتم إضافة مركز المساعدة والدعم."};box.textContent=texts[p]||"هذه الميزة قيد الإعداد."}
+async function openChat(other){if(!other||other===currentUser.id){alert("أدخل UUID صحيحاً لمستخدم آخر.");return}const area=el("chatArea");area.innerHTML='<div class="muted">جارٍ تحميل الرسائل...</div>';const {data,error}=await db.from("messages").select("*").or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${currentUser.id})`).order("created_at",{ascending:true}).limit(100);if(error){area.textContent="تعذر تحميل الرسائل: "+error.message;return}area.innerHTML="";const list=document.createElement("div");for(const m of data||[]){const d=document.createElement("div");d.className="comment";d.textContent=(m.sender_id===currentUser.id?"أنت: ":"هو: ")+(m.content||"");list.append(d);if(m.receiver_id===currentUser.id&&!m.read_at)await db.from("messages").update({read_at:new Date().toISOString()}).eq("id",m.id)}const input=document.createElement("textarea");input.className="field";input.placeholder="اكتب رسالتك...";const send=document.createElement("button");send.className="primary";send.textContent="إرسال";send.onclick=async()=>{if(!input.value.trim())return;send.disabled=true;const {error}=await db.from("messages").insert({sender_id:currentUser.id,receiver_id:other,content:input.value.trim()});send.disabled=false;if(error){alert("تعذر إرسال الرسالة: "+error.message);return}input.value="";await openChat(other)};area.append(list,input,send);await loadBadges()}
+function showPage(p){["homePage","profilePage","privacyPage","settingsPage","otherPage"].forEach(id=>el(id).classList.add("hidden"));const target={home:"homePage",profile:"profilePage",privacy:"privacyPage",settings:"settingsPage"}[p];if(target)el(target).classList.remove("hidden");else{el("otherPage").classList.remove("hidden");showOther(p)}document.querySelectorAll(".nav button,.bottom button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="profile"){loadProfile();loadStats()}if(p==="privacy")loadProfile();if(p==="settings")el("darkToggle").checked=document.body.classList.contains("dark")}
+el("searchInput").oninput=()=>{const term=el("searchInput").value.trim().toLowerCase();document.querySelectorAll("#postsList article").forEach(c=>c.classList.toggle("hidden",term&&!c.textContent.toLowerCase().includes(term)))};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await enterApp(session.user)})();
+</script></body></html>
