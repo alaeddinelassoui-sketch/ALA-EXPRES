@@ -4,129 +4,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17152b">
+<meta name="theme-color" content="#1877f2">
 <meta name="description" content="NEXORA - تواصل • شارك • اكتشف">
 <title>NEXORA</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
---bg:#11101c;--panel:#1b1930;--text:#f5f3ff;
---muted:#aaa6c5;--line:#34314f;
---blue:#5488ff;--good:#37c98b;--bad:#ff6b81
+--blue:#1877f2;--purple:#7856df;--bg:#f3f6fc;
+--white:#fff;--text:#202638;--muted:#718096;
+--line:#e4eaf3;--green:#16a36a;--red:#dc4258
 }
 *{box-sizing:border-box}
-body{
-margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,Tahoma,sans-serif;min-height:100vh
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-.wrap{width:min(980px,100%);margin:auto;padding:18px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 22px}
+.wrap{max-width:1050px;margin:auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 0 18px;gap:12px}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{
-width:46px;height:46px;border-radius:15px;
-background:linear-gradient(135deg,#438cff,#8957ff 55%,#ec58c9);
-display:grid;place-items:center;font-size:27px;font-weight:900
-}
-h1{font-size:23px;margin:0}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1877f2,#7856df,#dc58c8);display:grid;place-items:center;color:white;font-size:29px;font-weight:bold}
+h1{font-size:24px;margin:0}
 .tag{font-size:12px;color:var(--muted);margin-top:4px}
-.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
-.hero{
-padding:24px;border:1px solid #4a3d70;border-radius:24px;
-background:linear-gradient(120deg,#272047,#19172d);margin-bottom:18px
-}
-.hero h2{font-size:25px;margin:0 0 8px}
-.hero p{color:var(--muted);line-height:1.7;margin:0}
-.layout{display:grid;grid-template-columns:290px 1fr;gap:18px;align-items:start}
-.panel{
-background:var(--panel);border:1px solid var(--line);
-border-radius:18px;padding:18px;margin-bottom:16px
-}
-.panel h3{margin:0 0 14px;font-size:17px}
-.field{margin:11px 0}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
-input,textarea{
-width:100%;border:1px solid var(--line);background:#11101c;
-color:var(--text);border-radius:12px;padding:12px;outline:none
-}
+.pill{border:1px solid var(--line);background:white;border-radius:30px;padding:9px 13px;font-size:12px;color:var(--muted)}
+.hero{padding:24px;border-radius:22px;color:white;background:linear-gradient(120deg,#1877f2,#7856df);margin-bottom:17px}
+.hero h2{margin:0 0 8px;font-size:25px}
+.hero p{margin:0;line-height:1.7}
+.layout{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 3px 14px #253b5b08}
+.panel h3{font-size:17px;margin:0 0 14px}
+.field{margin:12px 0}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+input,textarea{width:100%;border:1px solid var(--line);background:#fbfcff;border-radius:11px;padding:12px;outline:none;color:var(--text)}
 input:focus,textarea:focus{border-color:var(--blue)}
-textarea{min-height:95px;resize:vertical}
+textarea{min-height:100px;resize:vertical}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{
-border:0;border-radius:12px;padding:11px 15px;color:white;
-background:linear-gradient(110deg,var(--blue),#8957ff);font-weight:bold
-}
-.btn.secondary{background:#302c4c;border:1px solid #494366;color:var(--text)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.status{font-size:13px;line-height:1.7;margin-top:10px;color:var(--muted);min-height:20px}
-.status.good{color:var(--good)}
-.status.bad{color:var(--bad)}
-.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
-.nav button{background:#211e38;color:#ddd8f5;border:1px solid var(--line);border-radius:12px;padding:11px 5px}
-.nav button.active{background:#3a3264;border-color:#8170d8}
-.post{border-bottom:1px solid var(--line);padding:14px 0}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(110deg,var(--blue),var(--purple));color:white;font-weight:bold}
+.btn.secondary{background:#edf2fb;color:#34415b;border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.status{font-size:13px;line-height:1.7;margin-top:10px;min-height:20px;color:var(--muted)}
+.good{color:var(--green)}.bad{color:var(--red)}
+.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.nav button{padding:11px 5px;border:1px solid var(--line);border-radius:10px;background:#f5f8fe;color:#34415b}
+.nav button.active{background:#e6efff;border-color:#8bb7ff;color:#1264d6;font-weight:bold}
+.post{padding:14px 0;border-bottom:1px solid var(--line)}
 .post:last-child{border:0}
-.post p{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+.post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .meta{font-size:12px;color:var(--muted)}
-.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.empty{text-align:center;color:var(--muted);padding:23px 8px}
 .hidden{display:none!important}
-footer{text-align:center;color:#77728f;font-size:12px;padding:20px}
-@media(max-width:720px){
-.layout{grid-template-columns:1fr}
-.wrap{padding:13px}
-.hero{padding:19px}
-.hero h2{font-size:21px}
-}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.wrap{padding:11px}.hero{padding:19px}.hero h2{font-size:21px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
 <header>
 <div class="brand">
 <div class="logo">N</div>
-<div>
-<h1>NEXORA</h1>
-<div class="tag">تواصل • شارك • اكتشف</div>
-</div>
+<div><h1>NEXORA</h1><div class="tag">تواصل • شارك • اكتشف</div></div>
 </div>
 <div class="pill" id="connectionState">جاري الاتصال...</div>
 </header>
 
 <section class="hero">
 <h2>مرحباً بك في نكسورا</h2>
-<p>مساحة للتواصل ومشاركة المنشورات واكتشاف المحتوى.</p>
+<p>تواصل مع الآخرين، شارك أفكارك واكتشف محتوى جديداً.</p>
 </section>
 
 <main class="layout">
 <aside>
-
 <section class="panel" id="authPanel">
 <h3 id="authTitle">إنشاء حساب جديد</h3>
-
 <div class="field" id="nameField">
 <label for="fullName">الاسم</label>
-<input id="fullName" type="text" maxlength="60" placeholder="اكتب اسمك">
+<input id="fullName" maxlength="60" placeholder="اكتب اسمك">
 </div>
-
 <div class="field">
 <label for="email">البريد الإلكتروني</label>
 <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
 </div>
-
 <div class="field">
 <label for="password">كلمة المرور</label>
 <input id="password" type="password" minlength="6" placeholder="6 أحرف على الأقل" autocomplete="current-password">
 </div>
-
 <div class="actions">
 <button class="btn" id="signupBtn" type="button">إنشاء حساب</button>
 <button class="btn secondary" id="loginBtn" type="button">دخول</button>
 </div>
-
 <div class="status" id="authStatus"></div>
-
 <div class="actions hidden" id="logoutArea">
 <button class="btn secondary" id="logoutBtn" type="button">تسجيل الخروج</button>
 </div>
@@ -135,128 +99,79 @@ footer{text-align:center;color:#77728f;font-size:12px;padding:20px}
 <section class="panel">
 <h3>أقسام NEXORA</h3>
 <nav class="nav">
-<button class="active" type="button" data-section="home">الرئيسية</button>
-<button type="button" data-section="videos">الفيديوهات</button>
-<button type="button" data-section="market">السوق</button>
-<button type="button" data-section="friends">الأصدقاء</button>
-<button type="button" data-section="messages">الرسائل</button>
-<button type="button" data-section="profile">حسابي</button>
+<button class="active" data-section="home" type="button">الرئيسية</button>
+<button data-section="videos" type="button">الفيديوهات</button>
+<button data-section="market" type="button">السوق</button>
+<button data-section="friends" type="button">الأصدقاء</button>
+<button data-section="messages" type="button">الرسائل</button>
+<button data-section="profile" type="button">حسابي</button>
+<button data-section="stories" type="button">القصص</button>
+<button data-section="settings" type="button">الإعدادات</button>
 </nav>
-<div class="meta">بعض الأقسام تجريبية ولم تكتمل بعد.</div>
+<p class="meta">الأقسام التي لم تكتمل برمجتها ستظهر كأقسام تجريبية.</p>
 </section>
-
 </aside>
 
 <section>
 <section class="panel" id="homeSection">
 <h3>شارك منشوراً</h3>
-<textarea id="postText" placeholder="ماذا تريد أن تشارك؟" maxlength="3000"></textarea>
+<textarea id="postText" maxlength="3000" placeholder="ماذا تريد أن تشارك؟"></textarea>
 <div class="actions">
 <button class="btn" id="publishBtn" type="button">نشر</button>
 <button class="btn secondary" id="refreshBtn" type="button">تحديث المنشورات</button>
 </div>
 <div class="status" id="postStatus"></div>
 </section>
-
 <section class="panel">
 <h3 id="feedTitle">آخر المنشورات</h3>
-<div id="feed">
-<div class="empty">سجّل الدخول لعرض المنشورات.</div>
-</div>
+<div id="feed"><div class="empty">سجّل الدخول لعرض المنشورات.</div></div>
 </section>
-
 <section class="panel hidden" id="demoSection">
-<h3 id="demoTitle">هذا القسم تجريبي</h3>
-<p class="meta">لم يتم ربط هذا القسم بقاعدة البيانات بعد.</p>
+<h3 id="demoTitle">قسم تجريبي</h3>
+<p class="meta" id="demoDescription">هذا القسم يحتاج إلى ربط وبرمجة إضافية.</p>
 </section>
 </section>
 </main>
-
 <footer>NEXORA © 2026</footer>
 </div>
 
 <script type="module">
-import { createClient } from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL =
-"https://axobukkkzamsejlemzhn.supabase.co";
+const SUPABASE_URL="https://axobukkkzamsejlemzhn.supabase.co";
+const SUPABASE_KEY="sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
+const REDIRECT_URL="https://alaeddinelassoui-sketch.github.io/ALA-EXPRES/";
 
-const SUPABASE_KEY =
-"sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
+auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
 
-const REDIRECT_URL =
-"https://alaeddinelassoui-sketch.github.io/ALA-EXPRES/";
+const $=id=>document.getElementById(id);
+let currentSession=null;
 
-const supabase = createClient(
-SUPABASE_URL,
-SUPABASE_KEY,
-{
-auth:{
-persistSession:true,
-autoRefreshToken:true,
-detectSessionInUrl:true
+function status(id,message,type=""){
+const el=$(id);el.textContent=message;el.className="status "+type;
 }
-}
-);
-
-const $ = id => document.getElementById(id);
-
-let currentSession = null;
-
-function showStatus(id,message,type=""){
-const el=$(id);
-el.textContent=message;
-el.className="status "+type;
+function errorText(message){
+if(message?.includes("Invalid login credentials"))return "البريد أو كلمة المرور غير صحيحة.";
+if(message?.includes("Email not confirmed"))return "يرجى تأكيد البريد الإلكتروني أولاً.";
+if(message?.includes("User already registered"))return "هذا البريد مسجل مسبقاً. حاول الدخول.";
+return "حدث خطأ: "+(message||"يرجى المحاولة لاحقاً.");
 }
 
-function translateError(message){
-if(!message)return "حدث خطأ غير معروف.";
-const m=message.toLowerCase();
-
-if(m.includes("invalid login credentials"))
-return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-
-if(m.includes("email not confirmed"))
-return "يجب تأكيد بريدك الإلكتروني أولاً.";
-
-if(m.includes("user already registered"))
-return "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.";
-
-if(m.includes("password"))
-return "كلمة المرور غير مقبولة. استخدم 6 أحرف على الأقل.";
-
-if(m.includes("rate limit"))
-return "طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.";
-
-if(m.includes("network"))
-return "تعذر الاتصال بالإنترنت. تحقق من الاتصال.";
-
-return "تعذر إتمام العملية: "+message;
-}
-
-function updateInterface(session){
+function updateUI(session){
 currentSession=session;
-
-$("connectionState").textContent =
-session ? "متصل" : "غير مسجل الدخول";
-
+$("connectionState").textContent=session?"متصل":"غير مسجل الدخول";
 $("logoutArea").classList.toggle("hidden",!session);
 $("nameField").classList.toggle("hidden",!!session);
-
 $("signupBtn").classList.toggle("hidden",!!session);
 $("loginBtn").classList.toggle("hidden",!!session);
-
-$("authTitle").textContent =
-session ? "حسابك في NEXORA" : "إنشاء حساب جديد";
-
+$("authTitle").textContent=session?"حسابك في NEXORA":"إنشاء حساب جديد";
 if(session){
-const name=session.user.user_metadata?.full_name || "مرحباً بك";
-showStatus("authStatus",name+"، أنت مسجل الدخول الآن.","good");
+status("authStatus","تم تسجيل الدخول بنجاح.","good");
 loadPosts();
 }else{
-$("feed").innerHTML =
-'<div class="empty">سجّل الدخول لعرض المنشورات.</div>';
+$("feed").innerHTML='<div class="empty">سجّل الدخول لعرض المنشورات.</div>';
 }
 }
 
@@ -264,178 +179,90 @@ async function signup(){
 const name=$("fullName").value.trim();
 const email=$("email").value.trim();
 const password=$("password").value;
-
-if(!name || !email || !password){
-showStatus("authStatus","يرجى ملء جميع الخانات.","bad");
-return;
-}
-
-if(password.length<6){
-showStatus("authStatus","كلمة المرور يجب أن تكون 6 أحرف على الأقل.","bad");
-return;
-}
-
+if(!name||!email||!password)return status("authStatus","املأ جميع الخانات.","bad");
+if(password.length<6)return status("authStatus","كلمة المرور يجب أن تكون 6 أحرف على الأقل.","bad");
 $("signupBtn").disabled=true;
-showStatus("authStatus","جارٍ إنشاء الحساب وإرسال رسالة التأكيد...");
-
+status("authStatus","جارٍ إنشاء الحساب وإرسال رسالة التأكيد...");
 try{
 const {data,error}=await supabase.auth.signUp({
-email,
-password,
-options:{
-data:{full_name:name},
-emailRedirectTo:REDIRECT_URL
-}
+email,password,
+options:{data:{full_name:name},emailRedirectTo:REDIRECT_URL}
 });
-
 if(error)throw error;
-
 if(data.session){
-showStatus("authStatus","تم إنشاء الحساب وتسجيل الدخول بنجاح.","good");
-updateInterface(data.session);
+updateUI(data.session);
 }else{
-showStatus(
-"authStatus",
-"تم إرسال طلب التسجيل. افتح أحدث رسالة تأكيد وصلتك إلى بريدك الإلكتروني، واضغط رابط التأكيد مرة واحدة. بعد التأكيد ارجع إلى التطبيق وسجّل الدخول.",
-"good"
-);
+status("authStatus","أرسلنا طلب التسجيل. افتح أحدث رسالة تأكيد في بريدك واضغط رابط التأكيد مرة واحدة، ثم ارجع وسجّل الدخول.","good");
 }
-}catch(error){
-showStatus("authStatus",translateError(error.message),"bad");
-}finally{
-$("signupBtn").disabled=false;
-}
+}catch(e){status("authStatus",errorText(e.message),"bad");}
+finally{$("signupBtn").disabled=false;}
 }
 
 async function login(){
-const email=$("email").value.trim();
-const password=$("password").value;
-
-if(!email || !password){
-showStatus("authStatus","أدخل البريد الإلكتروني وكلمة المرور.","bad");
-return;
-}
-
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password)return status("authStatus","أدخل البريد وكلمة المرور.","bad");
 $("loginBtn").disabled=true;
-showStatus("authStatus","جارٍ تسجيل الدخول...");
-
+status("authStatus","جارٍ تسجيل الدخول...");
 try{
-const {data,error}=await supabase.auth.signInWithPassword({
-email,password
-});
-
+const {data,error}=await supabase.auth.signInWithPassword({email,password});
 if(error)throw error;
-
-showStatus("authStatus","تم تسجيل الدخول بنجاح.","good");
-updateInterface(data.session);
-}catch(error){
-showStatus("authStatus",translateError(error.message),"bad");
-}finally{
-$("loginBtn").disabled=false;
-}
+updateUI(data.session);
+}catch(e){status("authStatus",errorText(e.message),"bad");}
+finally{$("loginBtn").disabled=false;}
 }
 
 async function logout(){
 const {error}=await supabase.auth.signOut();
-
-if(error){
-showStatus("authStatus",translateError(error.message),"bad");
-return;
-}
-
-updateInterface(null);
-showStatus("authStatus","تم تسجيل الخروج.","good");
+if(error)return status("authStatus",errorText(error.message),"bad");
+updateUI(null);
+status("authStatus","تم تسجيل الخروج.","good");
 }
 
 async function loadPosts(){
-if(!currentSession){
-$("feed").innerHTML =
-'<div class="empty">سجّل الدخول لعرض المنشورات.</div>';
-return;
-}
-
-$("feed").innerHTML =
-'<div class="empty">جارٍ تحميل المنشورات...</div>';
-
-const {data,error}=await supabase
-.from("posts")
-.select("*")
-.order("created_at",{ascending:false})
-.limit(50);
-
+if(!currentSession)return;
+$("feed").innerHTML='<div class="empty">جارٍ تحميل المنشورات...</div>';
+const {data,error}=await supabase.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
 if(error){
-$("feed").innerHTML =
-'<div class="empty">تعذر تحميل المنشورات. تحقق من إعدادات قاعدة البيانات.</div>';
+$("feed").innerHTML='<div class="empty">تعذر تحميل المنشورات. تحقق من إعدادات الجدول.</div>';
 return;
 }
-
-if(!data || data.length===0){
-$("feed").innerHTML =
-'<div class="empty">لا توجد منشورات حتى الآن. كن أول من ينشر!</div>';
+if(!data?.length){
+$("feed").innerHTML='<div class="empty">لا توجد منشورات بعد. كن أول من ينشر!</div>';
 return;
 }
-
 $("feed").innerHTML="";
-
 data.forEach(post=>{
 const article=document.createElement("article");
 article.className="post";
-
 const author=document.createElement("div");
 author.className="meta";
-author.textContent=
-post.user_id===currentSession.user.id
-? "أنت"
-: "عضو في NEXORA";
-
+author.textContent=post.user_id===currentSession.user.id?"أنت":"عضو في NEXORA";
 const content=document.createElement("p");
-content.textContent=post.content || "";
-
+content.textContent=post.content||"";
 const date=document.createElement("div");
 date.className="meta";
-
-if(post.created_at){
-date.textContent=new Date(post.created_at).toLocaleString("ar");
-}
-
+if(post.created_at)date.textContent=new Date(post.created_at).toLocaleString("ar");
 article.append(author,content,date);
-$("feed").appendChild(article);
+$("feed").append(article);
 });
 }
 
 async function publishPost(){
-if(!currentSession){
-showStatus("postStatus","سجّل الدخول أولاً.","bad");
-return;
-}
-
+if(!currentSession)return status("postStatus","سجّل الدخول أولاً.","bad");
 const content=$("postText").value.trim();
-
-if(!content){
-showStatus("postStatus","اكتب شيئاً قبل النشر.","bad");
-return;
-}
-
+if(!content)return status("postStatus","اكتب نص المنشور أولاً.","bad");
 $("publishBtn").disabled=true;
-showStatus("postStatus","جارٍ نشر المنشور...");
-
+status("postStatus","جارٍ النشر...");
 try{
 const {error}=await supabase.from("posts").insert({
-user_id:currentSession.user.id,
-content:content,
-media_type:"text"
+user_id:currentSession.user.id,content,media_type:"text"
 });
-
 if(error)throw error;
-
 $("postText").value="";
-showStatus("postStatus","تم نشر منشورك بنجاح.","good");
+status("postStatus","تم نشر المنشور.","good");
 await loadPosts();
-}catch(error){
-showStatus("postStatus",translateError(error.message),"bad");
-}finally{
-$("publishBtn").disabled=false;
-}
+}catch(e){status("postStatus",errorText(e.message),"bad");}
+finally{$("publishBtn").disabled=false;}
 }
 
 $("signupBtn").addEventListener("click",signup);
@@ -446,45 +273,32 @@ $("refreshBtn").addEventListener("click",loadPosts);
 
 document.querySelectorAll("[data-section]").forEach(button=>{
 button.addEventListener("click",()=>{
-document.querySelectorAll("[data-section]").forEach(b=>{
-b.classList.remove("active");
-});
+document.querySelectorAll("[data-section]").forEach(b=>b.classList.remove("active"));
 button.classList.add("active");
-
 const section=button.dataset.section;
-
-if(section==="home"){
-$("homeSection").classList.remove("hidden");
-$("demoSection").classList.add("hidden");
-}else{
-$("homeSection").classList.add("hidden");
-$("demoSection").classList.remove("hidden");
+$("homeSection").classList.toggle("hidden",section!=="home");
+$("demoSection").classList.toggle("hidden",section==="home");
+if(section!=="home"){
 $("demoTitle").textContent=button.textContent;
+$("demoDescription").textContent="هذا القسم واجهته موجودة، لكنه يحتاج إلى ربط وبرمجة إضافية قبل أن يعمل.";
 }
 });
 });
 
 supabase.auth.onAuthStateChange((event,session)=>{
-updateInterface(session);
-
-if(event==="PASSWORD_RECOVERY"){
-showStatus("authStatus","تم فتح رابط استعادة كلمة المرور.","good");
-}
+updateUI(session);
 });
 
-async function startApp(){
+async function start(){
 const {data,error}=await supabase.auth.getSession();
-
 if(error){
 $("connectionState").textContent="تعذر الاتصال";
-showStatus("authStatus","تعذر التحقق من الجلسة. أعد تحميل الصفحة.","bad");
+status("authStatus","تعذر التحقق من الجلسة. أعد تحميل الصفحة.","bad");
 return;
 }
-
-updateInterface(data.session);
+updateUI(data.session);
 }
-
-startApp();
+start();
 </script>
 </body>
 </html>
