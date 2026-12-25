@@ -11,55 +11,61 @@
 :root{--blue:#1877f2;--purple:#7655df;--bg:#f0f2f5;--white:#fff;--text:#202124;--muted:#65676b;--line:#e4e6eb}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif}
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
 #authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
 .auth-card{background:white;width:100%;max-width:420px;padding:27px;border-radius:18px;box-shadow:0 5px 25px #0001}
 .logo{font-size:38px;font-weight:900;text-align:center;color:var(--blue)}
-.logo span{color:var(--purple)}
+.logo span,.brand span{color:var(--purple)}
 .tag{text-align:center;color:var(--muted);margin:8px 0 25px}
 .auth-card h2{text-align:center}
-.field{width:100%;padding:14px;margin:7px 0;border:1px solid var(--line);border-radius:10px;outline:none}
+.field{width:100%;padding:13px;margin:7px 0;border:1px solid var(--line);border-radius:10px;outline:none;background:white}
 .field:focus{border-color:var(--blue)}
-.primary{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:13px 18px;border-radius:10px;font-weight:bold}
+.primary{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:12px 18px;border-radius:10px;font-weight:bold}
 .auth-card .primary{width:100%;margin-top:10px}
+.secondary{background:#e7f3ff;color:var(--blue);padding:9px 12px;border-radius:9px}
+.danger{background:#ffebe9;color:#c62828;padding:8px 12px;border-radius:8px}
 .switch{text-align:center;color:var(--blue);margin-top:18px;cursor:pointer}
-.message{font-size:14px;text-align:center;margin-top:12px;color:#d93025}
+.message{font-size:14px;text-align:center;margin-top:12px;color:#d93025;white-space:pre-wrap}
 header{background:white;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px #0001}
 .top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px}
 .brand{font-size:27px;font-weight:900;color:var(--blue)}
-.brand span{color:var(--purple)}
 .search{width:min(40%,300px);background:var(--bg);border:0;border-radius:25px;padding:12px;outline:none}
 .top-actions{display:flex;gap:8px}
 .circle{width:42px;height:42px;border-radius:50%;background:var(--bg);font-size:21px;color:#333}
-.nav{display:flex;max-width:850px;margin:auto;border-top:1px solid var(--line)}
-.nav button{flex:1;background:white;color:var(--muted);padding:12px 3px;font-size:21px;border-bottom:3px solid transparent}
+.nav{display:flex;max-width:900px;margin:auto;border-top:1px solid var(--line);overflow-x:auto}
+.nav button{flex:1;min-width:42px;background:white;color:var(--muted);padding:12px 3px;font-size:20px;border-bottom:3px solid transparent}
 .nav button.active{color:var(--blue);border-color:var(--blue)}
-main{max-width:680px;margin:17px auto;padding:0 11px 80px}
+main{max-width:700px;margin:17px auto;padding:0 11px 85px}
 .card{background:white;border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
 .welcome{background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:23px;border-radius:15px;margin-bottom:14px}
 .welcome h2{margin:0 0 8px}
-.avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
-.composer-head{display:flex;align-items:center;gap:10px}
+.avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;display:grid;place-items:center;font-weight:bold;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.composer-head,.post-head{display:flex;align-items:center;gap:10px}
 .composer textarea{width:100%;min-height:75px;resize:vertical;border:0;background:var(--bg);border-radius:15px;padding:13px;margin:13px 0;outline:none}
-.composer-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.composer-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .section-title{font-size:19px;font-weight:bold;margin-bottom:13px}
-.stories{display:flex;gap:10px;overflow-x:auto}
-.story{min-width:112px;height:165px;border-radius:13px;background:linear-gradient(150deg,#1877f2,#7655df);color:white;padding:12px;display:flex;align-items:end;font-weight:bold}
-.story.add{background:#e7f3ff;color:var(--blue);align-items:center;justify-content:center;text-align:center}
-.post-head{display:flex;align-items:center;gap:10px}
-.post-name{font-weight:bold}
 .muted{font-size:13px;color:var(--muted);margin-top:4px}
-.post-content{white-space:pre-wrap;line-height:1.8;margin:17px 0}
-.post-actions{display:flex;gap:5px;border-top:1px solid var(--line);padding-top:8px}
-.post-actions button{flex:1;background:white;color:var(--muted);padding:10px 2px;border-radius:8px}
+.post-content{white-space:pre-wrap;line-height:1.8;margin:15px 0}
+.post-media{width:100%;max-height:520px;object-fit:contain;border-radius:10px;background:#eee;margin-top:8px}
+.post-actions{display:flex;gap:5px;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}
+.post-actions button{flex:1;min-width:75px;background:white;color:var(--muted);padding:10px 2px;border-radius:8px}
 .post-actions button:hover{background:var(--bg)}
+.post-actions button.liked{color:var(--blue);font-weight:bold}
 .empty{text-align:center;color:var(--muted);padding:25px;line-height:1.8}
+.comment{background:#f0f2f5;border-radius:12px;padding:10px;margin:8px 0}
+.comment-child{margin-right:22px;border-right:3px solid #c9d9fa}
+.comment-tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px}
+.comment-tools button{background:transparent;color:var(--blue);font-size:12px;padding:3px}
+.profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;background:#eee}
+.profile-center{text-align:center}
+label.file-label{display:inline-block;background:#e7f3ff;color:var(--blue);padding:10px 13px;border-radius:9px;cursor:pointer}
 .bottom{display:none}
 @media(max-width:600px){
- .search{width:35%;font-size:12px}
- .nav button{font-size:18px}
+ .search{width:32%;font-size:12px}
+ .nav{display:none}
  main{margin:10px auto}
  .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:15;justify-content:space-around;padding:7px 0}
  .bottom button{background:white;color:var(--muted);font-size:21px;padding:5px 12px}
@@ -73,7 +79,6 @@ main{max-width:680px;margin:17px auto;padding:0 11px 80px}
  <div class="auth-card">
   <div class="logo">NEX<span>ORA</span></div>
   <div class="tag">تواصل • شارك • اكتشف</div>
-
   <div id="loginForm">
    <h2>تسجيل الدخول</h2>
    <input id="loginEmail" class="field" type="email" placeholder="البريد الإلكتروني">
@@ -81,7 +86,6 @@ main{max-width:680px;margin:17px auto;padding:0 11px 80px}
    <button id="loginBtn" class="primary">دخول</button>
    <div class="switch" onclick="showSignup()">إنشاء حساب جديد</div>
   </div>
-
   <div id="signupForm" class="hidden">
    <h2>إنشاء حساب</h2>
    <input id="signupName" class="field" placeholder="الاسم الكامل">
@@ -98,14 +102,14 @@ main{max-width:680px;margin:17px auto;padding:0 11px 80px}
 <header>
  <div class="top">
   <div class="brand">NEX<span>ORA</span></div>
-  <input class="search" placeholder="بحث">
+  <input id="searchInput" class="search" placeholder="بحث في المنشورات">
   <div class="top-actions">
    <button class="circle" onclick="showPage('notifications')">♧</button>
    <button class="circle" onclick="logout()">☰</button>
   </div>
  </div>
  <nav class="nav">
-  <button class="active" data-page="home" onclick="showPage('home')">⌂</button>
+  <button data-page="home" class="active" onclick="showPage('home')">⌂</button>
   <button data-page="videos" onclick="showPage('videos')">▣</button>
   <button data-page="friends" onclick="showPage('friends')">♧</button>
   <button data-page="messages" onclick="showPage('messages')">✉</button>
@@ -119,26 +123,22 @@ main{max-width:680px;margin:17px auto;padding:0 11px 80px}
  <section id="homePage">
   <div class="welcome">
    <h2>مرحباً بك في NEXORA</h2>
-   <div>تواصل مع الآخرين واكتشف ما يشاركونه.</div>
+   <div>تواصل • شارك • اكتشف</div>
   </div>
 
   <div class="card">
-   <div class="section-title">القصص</div>
-   <div class="stories">
-    <div class="story add">＋<br>إنشاء قصة</div>
-    <div class="story">قصص الأصدقاء</div>
-    <div class="story">اكتشف الجديد</div>
-   </div>
-  </div>
-
-  <div class="card">
+   <div class="section-title">إنشاء منشور</div>
    <div class="composer-head">
     <div class="avatar" id="avatar">N</div>
     <strong id="displayName">حسابي</strong>
    </div>
    <textarea id="postText" class="field" placeholder="بم تفكر؟"></textarea>
-   <div class="composer-row">
-    <span class="muted">🌄 الصور والفيديوهات</span>
+   <label class="file-label">📷 صورة أو فيديو
+    <input id="postFile" type="file" accept="image/*,video/*" hidden>
+   </label>
+   <div id="postPreview"></div>
+   <div class="composer-row" style="margin-top:12px">
+    <label><input type="checkbox" id="allowSharing"> السماح للآخرين بمشاركة المنشور</label>
     <button id="publishBtn" class="primary">نشر</button>
    </div>
    <div id="postMessage" class="message"></div>
@@ -146,7 +146,31 @@ main{max-width:680px;margin:17px auto;padding:0 11px 80px}
 
   <div class="section-title">آخر المنشورات</div>
   <div id="postsList"><div class="card empty">جارٍ تحميل المنشورات...</div></div>
-  <button class="primary" onclick="loadPosts()">تحديث المنشورات</button>
+  <button class="secondary" onclick="loadPosts()">تحديث المنشورات</button>
+ </section>
+
+ <section id="profilePage" class="hidden">
+  <div class="card profile-center">
+   <div class="section-title">ملفي الشخصي</div>
+   <img id="profilePhoto" class="profile-photo" src="" alt="الصورة الشخصية">
+   <p><strong id="profileName"></strong></p>
+   <label class="file-label">تغيير الصورة
+    <input id="avatarFile" type="file" accept="image/*" hidden>
+   </label>
+   <input id="profileDisplayName" class="field" placeholder="الاسم الكامل">
+   <input id="profileUsername" class="field" placeholder="اسم المستخدم">
+   <textarea id="profileBio" class="field" placeholder="نبذة تعريفية"></textarea>
+   <input id="birthYear" class="field" type="number" min="1900" max="2026" placeholder="سنة الميلاد">
+   <input id="occupation" class="field" placeholder="المهنة أو العمل">
+   <select id="maritalStatus" class="field">
+    <option value="">الحالة الاجتماعية (اختياري)</option>
+    <option value="أعزب">أعزب</option>
+    <option value="متزوج">متزوج</option>
+   </select>
+   <p class="muted">سنة الميلاد والعمل والحالة الاجتماعية تُحفظ في بيانات حسابك الخاصة، ولا نعرضها في المنشورات.</p>
+   <button class="primary" id="saveProfileBtn">حفظ الملف الشخصي</button>
+   <div id="profileMessage" class="message"></div>
+  </div>
  </section>
 
  <section id="otherPage" class="hidden">
@@ -158,11 +182,11 @@ main{max-width:680px;margin:17px auto;padding:0 11px 80px}
 </main>
 
 <div class="bottom">
- <button class="active" onclick="showPage('home')">⌂</button>
- <button onclick="showPage('videos')">▣</button>
- <button onclick="showPage('friends')">♧</button>
- <button onclick="showPage('messages')">✉</button>
- <button onclick="showPage('profile')">●</button>
+ <button data-page="home" class="active" onclick="showPage('home')">⌂</button>
+ <button data-page="videos" onclick="showPage('videos')">▣</button>
+ <button data-page="friends" onclick="showPage('friends')">♧</button>
+ <button data-page="messages" onclick="showPage('messages')">✉</button>
+ <button data-page="profile" onclick="showPage('profile')">●</button>
 </div>
 </div>
 
@@ -174,7 +198,11 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
 });
 
 let currentUser=null;
+let selectedPostFile=null;
+let selectedAvatarFile=null;
+let currentProfile={};
 const el=id=>document.getElementById(id);
+const safeName=()=>currentUser?.user_metadata?.full_name||currentUser?.email?.split("@")[0]||"عضو";
 
 function showLogin(){
  el("loginForm").classList.remove("hidden");
@@ -211,26 +239,21 @@ el("signupBtn").onclick=async()=>{
  el("authMessage").textContent="جارٍ إنشاء الحساب...";
  const {data,error}=await db.auth.signUp({
   email,password,
-  options:{
-   data:{full_name:name},
-   emailRedirectTo:"https://alaeddinelassoui-sketch.github.io/ALA-EXPRES/"
-  }
+  options:{data:{full_name:name},emailRedirectTo:"https://alaeddinelassoui-sketch.github.io/ALA-EXPRES/"}
  });
  el("signupBtn").disabled=false;
  if(error){el("authMessage").textContent=error.message;return}
  if(data.session){await enterApp(data.user)}
- else{
-  el("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول.";
- }
+ else{el("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول."}
 };
 
 async function enterApp(user){
  currentUser=user;
  el("authScreen").classList.add("hidden");
  el("app").classList.remove("hidden");
- const name=user.user_metadata?.full_name||user.email.split("@")[0];
- el("displayName").textContent=name;
- el("avatar").textContent=name.charAt(0).toUpperCase();
+ el("displayName").textContent=safeName();
+ el("avatar").textContent=safeName().charAt(0).toUpperCase();
+ await loadProfile();
  await loadPosts();
 }
 
@@ -242,105 +265,379 @@ async function logout(){
  showLogin();
 }
 
+async function uploadFile(file,folder){
+ if(!file) return null;
+ if(file.size>50*1024*1024) throw new Error("حجم الملف أكبر من 50 ميغابايت.");
+ const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");
+ const path=currentUser.id+"/"+folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const {error}=await db.storage.from("public-media").upload(path,file,{upsert:false,contentType:file.type});
+ if(error) throw error;
+ const {data}=db.storage.from("public-media").getPublicUrl(path);
+ return data.publicUrl;
+}
+
+el("postFile").onchange=()=>{
+ selectedPostFile=el("postFile").files[0]||null;
+ el("postPreview").innerHTML="";
+ if(!selectedPostFile)return;
+ const url=URL.createObjectURL(selectedPostFile);
+ const preview=selectedPostFile.type.startsWith("video/")
+  ? document.createElement("video"):document.createElement("img");
+ preview.src=url;
+ preview.className="preview";
+ if(preview.tagName==="VIDEO")preview.controls=true;
+ el("postPreview").append(preview);
+};
+
 async function loadPosts(){
+ if(!currentUser)return;
  const list=el("postsList");
  list.innerHTML='<div class="card empty">جارٍ تحميل المنشورات...</div>';
- const {data,error}=await db.from("posts")
-  .select("*").order("created_at",{ascending:false}).limit(50);
-
- if(error){
-  list.innerHTML='<div class="card empty">تعذر تحميل المنشورات. تحقق من صلاحيات قراءة جدول posts.</div>';
-  return;
- }
- if(!data||data.length===0){
-  list.innerHTML='<div class="card empty">لا توجد منشورات بعد. كن أول من ينشر!</div>';
-  return;
- }
-
+ const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){list.innerHTML='<div class="card empty">تعذر تحميل المنشورات: '+escapeHTML(error.message)+'</div>';return}
+ if(!data?.length){list.innerHTML='<div class="card empty">لا توجد منشورات بعد. كن أول من ينشر!</div>';return}
  list.innerHTML="";
- data.forEach(post=>{
-  const card=document.createElement("article");
-  card.className="card";
-  const head=document.createElement("div");
-  head.className="post-head";
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent="N";
-  const info=document.createElement("div");
-  const name=document.createElement("div");
-  name.className="post-name";
-  name.textContent=post.user_id===currentUser.id
-   ? (currentUser.user_metadata?.full_name||"أنت")
-   : "عضو في NEXORA";
-  const date=document.createElement("div");
-  date.className="muted";
-  date.textContent=post.created_at
-   ? new Date(post.created_at).toLocaleString("ar"):"منشور";
-  info.append(name,date);
-  head.append(avatar,info);
+ for(const post of data) await renderPost(post,list);
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function renderPost(post,list){
+ const card=document.createElement("article");
+ card.className="card";
+ const head=document.createElement("div");
+ head.className="post-head";
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent="N";
+ const info=document.createElement("div");
+ const name=document.createElement("div");
+ name.className="post-name";
+ name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";
+ const date=document.createElement("div");
+ date.className="muted";
+ date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"منشور";
+ info.append(name,date);
+ head.append(avatar,info);
+ card.append(head);
+
+ if(post.content){
   const content=document.createElement("div");
   content.className="post-content";
-  content.textContent=post.content||"";
-  const actions=document.createElement("div");
-  actions.className="post-actions";
-  ["👍 إعجاب","💬 تعليق","↗ مشاركة"].forEach(label=>{
-   const button=document.createElement("button");
-   button.textContent=label;
-   button.disabled=true;
-   button.title="سيتم تفعيل هذه الميزة في مرحلة ربط التفاعلات";
-   actions.append(button);
-  });
-  card.append(head,content,actions);
-  list.append(card);
- });
+  content.textContent=post.content;
+  card.append(content);
+ }
+
+ if(post.media_url){
+  const media=post.media_type==="video"?document.createElement("video"):document.createElement("img");
+  media.src=post.media_url;
+  media.className="post-media";
+  if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true}
+  else media.alt="صورة المنشور";
+  card.append(media);
+ }
+
+ const [likesResult,commentsResult,myLikeResult]=await Promise.all([
+  db.from("likes").select("id",{count:"exact",head:true}).eq("post_id",post.id),
+  db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),
+  db.from("likes").select("id").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()
+ ]);
+ const liked=!!myLikeResult.data;
+ const actions=document.createElement("div");
+ actions.className="post-actions";
+ const likeBtn=document.createElement("button");
+ likeBtn.className=liked?"liked":"";
+ likeBtn.textContent=(liked?"👍 أعجبني":"👍 إعجاب")+" ("+(likesResult.count||0)+")";
+ likeBtn.onclick=()=>toggleLike(post.id,likeBtn);
+ const commentBtn=document.createElement("button");
+ commentBtn.textContent="💬 تعليق ("+(commentsResult.count||0)+")";
+ commentBtn.onclick=()=>commentArea.classList.toggle("hidden");
+ actions.append(likeBtn,commentBtn);
+
+ if(post.user_id===currentUser.id){
+  const shareBtn=document.createElement("button");
+  shareBtn.textContent=post.allow_sharing?"🔓 منع المشاركة":"🔒 السماح بالمشاركة";
+  shareBtn.onclick=()=>toggleSharing(post,shareBtn);
+  actions.append(shareBtn);
+  const deleteBtn=document.createElement("button");
+  deleteBtn.textContent="🗑 حذف";
+  deleteBtn.onclick=()=>deletePost(post.id);
+  actions.append(deleteBtn);
+ }else if(post.allow_sharing){
+  const shareBtn=document.createElement("button");
+  shareBtn.textContent="↗ مشاركة";
+  shareBtn.onclick=()=>sharePost(post);
+  actions.append(shareBtn);
+ }
+ card.append(actions);
+
+ const commentArea=document.createElement("div");
+ commentArea.className="hidden";
+ const commentInput=document.createElement("input");
+ commentInput.className="field";
+ commentInput.placeholder="اكتب تعليقاً...";
+ const sendComment=document.createElement("button");
+ sendComment.className="secondary";
+ sendComment.textContent="إرسال التعليق";
+ const commentsList=document.createElement("div");
+ commentArea.append(commentInput,sendComment,commentsList);
+ sendComment.onclick=async()=>{
+  const text=commentInput.value.trim();
+  if(!text)return;
+  sendComment.disabled=true;
+  const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:text});
+  sendComment.disabled=false;
+  if(error){alert("تعذر إضافة التعليق: "+error.message);return}
+  commentInput.value="";
+  await loadComments(post.id,commentsList,post);
+ };
+ card.append(commentArea);
+ list.append(card);
+}
+
+async function toggleLike(postId,button){
+ button.disabled=true;
+ const {data,error}=await db.from("likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+ if(error){alert("تعذر فحص الإعجاب: "+error.message);button.disabled=false;return}
+ let result;
+ if(data)result=await db.from("likes").delete().eq("id",data.id);
+ else result=await db.from("likes").insert({post_id:postId,user_id:currentUser.id});
+ button.disabled=false;
+ if(result.error){alert("تعذر تحديث الإعجاب: "+result.error.message);return}
+ await loadPosts();
+}
+
+async function loadComments(postId,container,post){
+ container.innerHTML='<div class="muted">جارٍ تحميل التعليقات...</div>';
+ const {data,error}=await db.from("comments").select("*").eq("post_id",postId).order("created_at",{ascending:true});
+ if(error){container.textContent="تعذر تحميل التعليقات: "+error.message;return}
+ container.innerHTML="";
+ if(!data?.length){container.textContent="لا توجد تعليقات بعد.";return}
+ const roots=data.filter(c=>!c.parent_id);
+ for(const comment of roots){
+  const node=makeComment(comment,data,post);
+  container.append(node);
+ }
+}
+
+function makeComment(comment,all,post){
+ const box=document.createElement("div");
+ box.className="comment";
+ const text=document.createElement("div");
+ text.textContent=comment.content;
+ const author=document.createElement("div");
+ author.className="muted";
+ author.textContent=comment.user_id===currentUser.id?"أنت":"عضو في NEXORA";
+ box.append(author,text);
+ const tools=document.createElement("div");
+ tools.className="comment-tools";
+ const reply=document.createElement("button");
+ reply.textContent="رد";
+ reply.onclick=()=>{
+  let input=box.querySelector(".reply-input");
+  if(input){input.remove();return}
+  input=document.createElement("input");
+  input.className="field reply-input";
+  input.placeholder="اكتب ردك...";
+  const send=document.createElement("button");
+  send.className="secondary";
+  send.textContent="إرسال";
+  send.onclick=async()=>{
+   if(!input.value.trim())return;
+   send.disabled=true;
+   const {error}=await db.from("comments").insert({
+    post_id:post.id,user_id:currentUser.id,content:input.value.trim(),parent_id:comment.id
+   });
+   if(error){alert("تعذر إرسال الرد: "+error.message);send.disabled=false;return}
+   await loadComments(post.id,box.parentElement,post);
+  };
+  box.append(input,send);
+ };
+ tools.append(reply);
+ if(comment.user_id===currentUser.id||post.user_id===currentUser.id){
+  const del=document.createElement("button");
+  del.textContent="حذف";
+  del.onclick=async()=>{
+   if(!confirm("هل تريد حذف هذا التعليق؟"))return;
+   const {error}=await db.from("comments").delete().eq("id",comment.id);
+   if(error){alert("تعذر حذف التعليق: "+error.message);return}
+   await loadComments(post.id,box.parentElement,post);
+  };
+  tools.append(del);
+ }
+ box.append(tools);
+ const children=all.filter(c=>c.parent_id===comment.id);
+ for(const child of children){
+  const childBox=makeComment(child,all,post);
+  childBox.classList.add("comment-child");
+  box.append(childBox);
+ }
+ return box;
+}
+
+async function toggleSharing(post,button){
+ button.disabled=true;
+ const next=!post.allow_sharing;
+ const {error}=await db.from("posts").update({allow_sharing:next}).eq("id",post.id).eq("user_id",currentUser.id);
+ button.disabled=false;
+ if(error){alert("تعذر تغيير المشاركة: "+error.message);return}
+ await loadPosts();
+}
+
+async function deletePost(id){
+ if(!confirm("هل تريد حذف هذا المنشور؟"))return;
+ const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error){alert("تعذر حذف المنشور: "+error.message);return}
+ await loadPosts();
+}
+
+async function sharePost(post){
+ const url=location.href;
+ const text=(post.content||"منشور على NEXORA")+"\n"+url;
+ if(navigator.share){
+  try{await navigator.share({title:"NEXORA",text,url})}catch(e){}
+ }else{
+  try{await navigator.clipboard.writeText(text);alert("تم نسخ رابط التطبيق.")}
+  catch(e){alert("لا يمكن نسخ الرابط من هذا المتصفح.")}
+ }
 }
 
 el("publishBtn").onclick=async()=>{
  const content=el("postText").value.trim();
- if(!content){el("postMessage").textContent="اكتب منشوراً أولاً.";return}
- if(!currentUser){el("postMessage").textContent="سجّل الدخول أولاً.";return}
+ const file=selectedPostFile;
+ if(!content&&!file){el("postMessage").textContent="اكتب منشوراً أو اختر صورة أو فيديو.";return}
  el("publishBtn").disabled=true;
- el("postMessage").textContent="جارٍ النشر...";
- const {error}=await db.from("posts").insert({
-  user_id:currentUser.id,
-  content:content,
-  media_type:"text"
- });
- el("publishBtn").disabled=false;
- if(error){
+ el("postMessage").textContent="جارٍ نشر المنشور...";
+ try{
+  let mediaUrl=null,mediaType="text";
+  if(file){
+   mediaUrl=await uploadFile(file,"posts");
+   mediaType=file.type.startsWith("video/")?"video":"image";
+  }
+  const {error}=await db.from("posts").insert({
+   user_id:currentUser.id,
+   content:content,
+   media_url:mediaUrl,
+   media_type:mediaType,
+   allow_sharing:el("allowSharing").checked
+  });
+  if(error)throw error;
+  el("postText").value="";
+  el("postFile").value="";
+  el("postPreview").innerHTML="";
+  el("allowSharing").checked=false;
+  selectedPostFile=null;
+  el("postMessage").textContent="تم نشر المنشور.";
+  await loadPosts();
+ }catch(error){
   el("postMessage").textContent="تعذر النشر: "+error.message;
-  return;
  }
- el("postText").value="";
- el("postMessage").textContent="تم نشر المنشور.";
- await loadPosts();
+ el("publishBtn").disabled=false;
+};
+
+el("avatarFile").onchange=()=>{
+ selectedAvatarFile=el("avatarFile").files[0]||null;
+ if(selectedAvatarFile)el("profilePhoto").src=URL.createObjectURL(selectedAvatarFile);
+};
+
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(error)console.warn("Profile read:",error.message);
+ currentProfile=data||{};
+ const meta=currentUser.user_metadata||{};
+ el("profileDisplayName").value=currentProfile.display_name||meta.full_name||"";
+ el("profileUsername").value=currentProfile.username||"";
+ el("profileBio").value=currentProfile.bio||"";
+ el("profileName").textContent=el("profileDisplayName").value;
+ el("profilePhoto").src=currentProfile.avatar_url||"";
+ el("birthYear").value=meta.birth_year||"";
+ el("occupation").value=meta.occupation||"";
+ el("maritalStatus").value=meta.marital_status||"";
+ if(currentProfile.avatar_url){
+  el("avatar").innerHTML='<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">';
+ }
+}
+
+el("saveProfileBtn").onclick=async()=>{
+ const displayName=el("profileDisplayName").value.trim();
+ const username=el("profileUsername").value.trim();
+ const bio=el("profileBio").value.trim();
+ const birthYear=el("birthYear").value;
+ const occupation=el("occupation").value.trim();
+ const maritalStatus=el("maritalStatus").value;
+ if(!displayName){el("profileMessage").textContent="أدخل الاسم الكامل.";return}
+ el("saveProfileBtn").disabled=true;
+ el("profileMessage").textContent="جارٍ حفظ الملف الشخصي...";
+ try{
+  let avatarUrl=currentProfile.avatar_url||null;
+  if(selectedAvatarFile)avatarUrl=await uploadFile(selectedAvatarFile,"avatars");
+  const profile={
+   id:currentUser.id,
+   display_name:displayName,
+   username:username||null,
+   bio:bio||null,
+   avatar_url:avatarUrl
+  };
+  const {error}=await db.from("profiles").upsert(profile,{onConflict:"id"});
+  if(error)throw error;
+  const {error:metaError}=await db.auth.updateUser({
+   data:{
+    full_name:displayName,
+    birth_year:birthYear||null,
+    occupation:occupation||null,
+    marital_status:maritalStatus||null
+   }
+  });
+  if(metaError)throw metaError;
+  const {data:{user}}=await db.auth.getUser();
+  currentUser=user;
+  currentProfile=profile;
+  selectedAvatarFile=null;
+  el("profileName").textContent=displayName;
+  el("displayName").textContent=displayName;
+  el("avatar").innerHTML=avatarUrl?'<img src="'+escapeHTML(avatarUrl)+'" alt="">':escapeHTML(displayName.charAt(0));
+  el("profileMessage").textContent="تم حفظ الملف الشخصي.";
+ }catch(error){
+  el("profileMessage").textContent="تعذر الحفظ: "+error.message;
+ }
+ el("saveProfileBtn").disabled=false;
 };
 
 const pages={
- videos:["الفيديوهات","سيظهر هنا محتوى الفيديوهات بعد تجهيز رفع الفيديو والتشغيل."],
- friends:["الأصدقاء","سيظهر هنا البحث عن الأشخاص وطلبات الصداقة بعد ربطها."],
- messages:["الرسائل","ستظهر هنا المحادثات الخاصة بعد تفعيل نظام الرسائل."],
- jobs:["NEXORA Jobs","هنا سيستطيع المستخدم البحث عن عمل أو نشر إعلان لطلب عامل أو عاملة. سيتم تفعيل الإعلانات والطلبات بعد إعداد قاعدة البيانات."],
- delivery:["NEXORA Delivery","هنا يستطيع المستخدم طلب توصيل غرض إلى عنوانه، وتتابع أنت الطلبات من لوحة المالك بعد إعداد النظام والصلاحيات."],
- profile:["حسابي","ستظهر هنا بيانات الملف الشخصي ومنشورات المستخدم."],
- notifications:["الإشعارات","ستظهر هنا إشعارات الحساب والتفاعلات."]
+ videos:["الفيديوهات","ستظهر الفيديوهات المنشورة في الصفحة الرئيسية. قسم الفيديوهات المخصص يحتاج استكمال الربط."],
+ friends:["الأصدقاء","قسم الأصدقاء وطلبات الصداقة قيد التجهيز."],
+ messages:["الرسائل","نظام الرسائل الخاصة قيد التجهيز."],
+ jobs:["NEXORA Jobs","قسم فرص العمل وإعلانات التوظيف قيد التجهيز."],
+ delivery:["NEXORA Delivery","خدمة طلب التوصيل ولوحة المالك قيد التجهيز."],
+ notifications:["الإشعارات","قسم الإشعارات قيد التجهيز."]
 };
 
 function showPage(page){
  document.querySelectorAll(".nav button,.bottom button").forEach(b=>{
-  b.classList.toggle("active",b.getAttribute("data-page")===page);
+  b.classList.toggle("active",b.dataset.page===page);
  });
  el("homePage").classList.toggle("hidden",page!=="home");
- el("otherPage").classList.toggle("hidden",page==="home");
- if(page!=="home"){
+ el("profilePage").classList.toggle("hidden",page!=="profile");
+ el("otherPage").classList.toggle("hidden",page==="home"||page==="profile");
+ if(page==="profile")loadProfile();
+ if(page!=="home"&&page!=="profile"){
   el("otherTitle").textContent=pages[page]?.[0]||"NEXORA";
   el("otherText").textContent=pages[page]?.[1]||"";
  }
 }
 
+el("searchInput").oninput=async()=>{
+ const term=el("searchInput").value.trim().toLowerCase();
+ document.querySelectorAll("#postsList article").forEach(card=>{
+  card.classList.toggle("hidden",term&&!card.textContent.toLowerCase().includes(term));
+ });
+};
+
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
- if(session) await enterApp(session.user);
+ if(session)await enterApp(session.user);
 })();
 </script>
 </body>
