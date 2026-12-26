@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ALA EXPRESS",
-  "short_name": "ALA EXPRESS",
-  "description": "خدمات التوصيل السريع والآمن",
+  "name": "NEXORA",
+  "short_name": "NEXORA",
+  "description": "تواصل • شارك • اكتشف",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -10,5 +10,5 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#087f5b"
+  "theme_color": "#1877f2"
 }
