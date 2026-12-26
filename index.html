@@ -21,6 +21,47 @@ main{max-width:760px;margin:17px auto;padding:0 11px 90px}.card{background:var(-
 .drawer-overlay{position:fixed;inset:0;background:#0008;z-index:30;opacity:0;visibility:hidden;transition:.25s}.drawer-overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;top:0;right:0;width:min(330px,86vw);height:100dvh;background:var(--card);z-index:31;transform:translateX(105%);transition:transform .25s;overflow-y:auto;padding:16px;box-shadow:-5px 0 25px #0002}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.drawer-close{width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--text);font-size:22px}.drawer-user{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:13px;margin-bottom:15px}.drawer-menu{display:flex;flex-direction:column;gap:5px}.drawer-menu button{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:13px 12px;border-radius:10px;background:transparent;color:var(--text);font-size:15px}.drawer-menu button:hover{background:var(--bg)}.drawer-divider{height:1px;background:var(--line);margin:10px 0}
 .modal{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}.modal-card{width:min(700px,100%);max-height:94vh;overflow:auto;background:var(--card);color:var(--text);border-radius:16px;padding:15px}.story-editor{display:grid;grid-template-columns:1fr 58px;gap:12px}.story-stage{background:#111;border-radius:14px;min-height:390px;display:grid;place-items:center;position:relative;overflow:hidden}.story-stage img,.story-stage video{max-width:100%;max-height:68vh;object-fit:contain}.story-tools{display:flex;flex-direction:column;gap:9px}.story-tools button{background:var(--bg);border-radius:10px;padding:10px 3px;font-size:20px;color:var(--text)}.story-tools small{font-size:10px;display:block}.story-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.story-grid img,.story-grid video{width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:9px}.story-grid.single{grid-template-columns:1fr}.reaction-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}.reaction-row button{font-size:25px;background:var(--bg);border-radius:12px;padding:8px}.viewer-list{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.bottom{display:none}
 @media(max-width:600px){.search{width:32%;font-size:12px}.nav{display:none}main{margin:10px auto}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:15;justify-content:space-around;padding:7px 0}.bottom button{background:var(--card);color:var(--muted);font-size:21px;padding:5px 12px}.bottom button.active{color:var(--blue)}.quick-grid{gap:5px}.quick{padding:9px 2px}.quick b{font-size:21px}.quick span{font-size:10px}.story-editor{grid-template-columns:1fr 48px}.story-stage{min-height:330px}}
+/* NEXORA approved home layout */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;max-width:1100px}
+.top-actions{display:flex;align-items:center;gap:8px;justify-self:start;min-width:0}
+.brand-wrap{text-align:center;justify-self:center;line-height:1.1}
+.brand-wrap .brand{font-size:21px}
+.brand-tagline{font-size:10px;color:var(--muted);margin-top:3px}
+.menu-button{justify-self:end}
+.quick-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 14px;direction:rtl}
+.quick{position:relative;background:#fff;border:1px solid #edf0f5;border-radius:12px;padding:11px 3px 9px;min-width:0;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#28334a;box-shadow:0 2px 7px #1d3d6810}
+.quick b{display:grid;place-items:center;width:28px;height:28px;margin:0;color:#4267a5;font-size:0}
+.quick b svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quick span{font-size:11px;line-height:1.25;white-space:normal}
+.quick-messages{border-color:#d9e5ff;background:#f5f8ff}
+.quick-messages b{color:#426bd4}
+.quick-dot{position:absolute;top:8px;left:calc(50% - 21px);width:8px;height:8px;border-radius:50%;background:#e53935;border:1px solid white}
+.live-card{margin:0 0 14px}
+.live-start{width:100%;border-radius:12px;padding:14px;background:#e53935;color:#fff;font-weight:700;font-size:15px;box-shadow:0 3px 10px #e5393530}
+.live-pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-left:8px;box-shadow:0 0 0 4px #ffffff30}
+.composer-card{padding:14px}
+.composer-card #postText{min-height:68px;border:0;background:var(--bg);border-radius:12px}
+.composer-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.composer-tools .file-label{margin:0}
+.share-option{font-size:12px;color:var(--muted)}
+.suggested-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 3px 12px}
+.suggested-heading .section-title{margin:0}
+.suggested-all{background:#edf4ff;color:#2867c7;border-radius:9px;padding:8px 12px;font-weight:600}
+@media(max-width:600px){
+ .top{padding:8px 10px;gap:6px}
+ .top-actions{gap:5px}
+ .search{width:min(34vw,170px);padding:10px;font-size:11px}
+ .circle{width:36px;height:36px;font-size:17px}
+ .brand-wrap .brand{font-size:19px}
+ .brand-tagline{font-size:9px}
+ .quick-grid{gap:4px}
+ .quick{min-height:76px;padding:8px 1px}
+ .quick b{width:24px;height:24px}
+ .quick b svg{width:22px;height:22px}
+ .quick span{font-size:9px}
+ .quick-dot{left:calc(50% - 18px);top:6px}
+ .composer-tools{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -30,7 +71,7 @@ main{max-width:760px;margin:17px auto;padding:0 11px 90px}.card{background:var(-
 <div id="signupForm" class="hidden"><h2>إنشاء حساب</h2><input id="signupName" class="field" placeholder="الاسم الكامل"><input id="signupEmail" class="field" type="email" placeholder="البريد الإلكتروني"><input id="signupPassword" class="field" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل"><button id="signupBtn" class="primary">إنشاء الحساب</button><div class="switch" onclick="showLogin()">لديك حساب؟ تسجيل الدخول</div></div><div id="authMessage" class="message"></div>
 </div></section>
 <div id="app" class="hidden">
-<header><div class="top"><div class="brand">NEX<span>ORA</span></div><input id="searchInput" class="search" placeholder="بحث في المنشورات"><div style="display:flex;gap:8px"><button class="circle" onclick="showPage('notifications')">🔔</button><button class="circle" onclick="toggleDrawer()">☰</button></div></div>
+<header><div class="top"><div class="top-actions"><input id="searchInput" class="search" placeholder="بحث في المنشورات" aria-label="بحث في المنشورات"><button class="circle" onclick="showPage('notifications')" aria-label="الإشعارات">♧</button></div><div class="brand-wrap"><div class="brand">NEX<span>ORA</span></div><div class="brand-tagline">تواصل • شارك • اكتشف</div></div><button class="circle menu-button" onclick="toggleDrawer()" aria-label="القائمة">☰</button></div>
 <nav class="nav"><button data-page="home" class="active" onclick="showPage('home')">⌂</button><button data-page="videos" onclick="showPage('videos')">🎬</button><button data-page="friends" onclick="showPage('friends')">👥</button><button data-page="messages" onclick="showPage('messages')">✉</button><button data-page="jobs" onclick="showPage('jobs')">💼</button><button data-page="delivery" onclick="showPage('delivery')">🚚</button><button data-page="profile" onclick="showPage('profile')">●</button></nav></header>
 <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
 <aside id="sideDrawer" class="drawer"><div class="drawer-head"><div class="brand">NEX<span>ORA</span></div><button class="drawer-close" onclick="closeDrawer()">×</button></div>
