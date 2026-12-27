@@ -950,6 +950,7 @@ async function renderNexoraAds(box){
   </form>
  </div>
  <div class="card"><div class="section-title">طلباتي وحالة الحملات</div><div id="nxMyAds" class="empty">جارٍ تحميل طلباتك...</div></div>
+ <div id="nxAdAdmin" class="card ${nexoraIsOwner()?"":"hidden"}"></div>
  `;
  const form=el("nxAdForm");
  form.onsubmit=async e=>{
