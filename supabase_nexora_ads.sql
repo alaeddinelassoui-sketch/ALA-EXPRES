@@ -74,3 +74,20 @@ drop policy if exists "nexora_owner_saved_targets_delete" on public.nexora_owner
 create policy "nexora_owner_saved_targets_delete"
  on public.nexora_owner_saved_targets for delete to authenticated
  using (auth.uid() = '3ec455f7-810c-42db-a51c-534393ba2856'::uuid and owner_id = auth.uid());
+
+
+-- NEXORA chat: allow a sender to unsend only their own message.
+-- The message row is deleted for every participant in that conversation.
+drop policy if exists "nexora_messages_sender_unsend" on public.messages;
+create policy "nexora_messages_sender_unsend"
+on public.messages
+for delete to authenticated
+using (
+  sender_id = auth.uid()
+  and exists (
+    select 1
+    from public.conversation_members cm
+    where cm.conversation_id = messages.conversation_id
+      and cm.user_id = auth.uid()
+  )
+);
