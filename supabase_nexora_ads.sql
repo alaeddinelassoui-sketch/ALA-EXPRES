@@ -27,7 +27,7 @@ create index if not exists nexora_ad_campaigns_ends_at_idx on public.nexora_ad_c
 alter table public.nexora_ad_campaigns enable row level security;
 drop policy if exists "nexora_ads_read_own_admin_active" on public.nexora_ad_campaigns;
 create policy "nexora_ads_read_own_admin_active" on public.nexora_ad_campaigns for select to authenticated
- using (auth.uid()=user_id or auth.uid()='3ec455f7-810c-42db-a51c-534393ba2856'::uuid);
+ using (auth.uid()='3ec455f7-810c-42db-a51c-534393ba2856'::uuid);
 drop policy if exists "nexora_ads_insert_own_pending" on public.nexora_ad_campaigns;
 create policy "nexora_ads_insert_own_pending" on public.nexora_ad_campaigns for insert to authenticated
  with check (auth.uid()=user_id and payment_status='pending' and status='pending_review' and started_at is null and ends_at is null);
