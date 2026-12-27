@@ -168,6 +168,12 @@ body.dark .quick-dot{border-color:#202a3a}
 .post-reaction-picker button:active{transform:scale(1.12)}
 .reaction-control{position:relative}
 .reaction-control .post-reaction-picker{position:absolute;z-index:40;bottom:calc(100% + 8px);right:0}
+.post-detail-screen{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;color:var(--text)}
+.post-detail-head{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 4px #0001}
+.post-detail-head button{width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--text);font-size:23px}
+.post-detail-head strong{font-size:18px}
+.post-detail-body{flex:1;overflow-y:auto;padding:12px;max-width:780px;width:100%;margin:0 auto}
+.post-detail-body .card{margin-bottom:20px;cursor:default!important}
 .comments-screen{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;color:var(--text)}
 .comments-screen-head{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 4px #0001}
 .comments-screen-head button{width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--text);font-size:23px}
@@ -252,7 +258,7 @@ el("openPostComposer").onclick=()=>{el("postComposerBody").classList.remove("hid
 el("postFile").onchange=()=>{selectedPostFile=el("postFile").files[0]||null;el("postPreview").innerHTML="";if(!selectedPostFile)return;const u=URL.createObjectURL(selectedPostFile),p=document.createElement(selectedPostFile.type.startsWith("video/")?"video":"img");p.src=u;p.className="preview";if(p.tagName==="VIDEO"){p.controls=true;p.playsInline=true}el("postPreview").append(p)};
 el("publishBtn").onclick=async()=>{const content=el("postText").value.trim(),file=selectedPostFile;if(!content&&!file){el("postMessage").textContent="اكتب منشوراً أو اختر ملفاً.";return}el("publishBtn").disabled=true;el("postMessage").textContent="جارٍ النشر...";try{let media_url=null,media_type="text";if(file){media_url=await uploadPublicFile(file,"posts");media_type=file.type.startsWith("video/")?"video":"image"}const {error}=await db.from("posts").insert({user_id:currentUser.id,content,media_url,media_type,allow_sharing:el("sharePermission").value!=="private",share_permission:el("sharePermission").value});if(error)throw error;el("postText").value="";el("postFile").value="";el("postPreview").innerHTML="";selectedPostFile=null;el("sharePermission").value="private";el("postMessage").textContent="تم نشر المنشور.";el("postComposerBody").classList.add("hidden");await loadPosts();await loadStats()}catch(e){el("postMessage").textContent="تعذر النشر: "+e.message}el("publishBtn").disabled=false};
 async function loadPosts(){if(!currentUser)return;const list=el("postsList");list.innerHTML='<div class="card empty">جارٍ تحميل المنشورات...</div>';const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false});if(error){list.innerHTML='<div class="card empty">تعذر تحميل المنشورات: '+escapeHTML(error.message)+'</div>';return}if(!data?.length){list.innerHTML='<div class="card empty">لا توجد منشورات بعد. كن أول من ينشر!</div>';return}list.innerHTML="";for(const p of data)await renderPost(p,list)}
-async function renderPost(post,list){
+async function renderPost(post,list,isDetail=false){
  const card=document.createElement("article");card.className="card";
  const head=document.createElement("div");head.className="post-head";
  const av=document.createElement("div");av.className="avatar";av.textContent="N";
@@ -299,6 +305,23 @@ async function renderPost(post,list){
  cb.onclick=()=>openCommentsScreen(post,cb);
  actions.append(reactionControl,cb,shareBtn);
  card.append(reactionBar,actions);list.append(card);
+ if(!isDetail){
+  card.style.cursor="pointer";
+  card.addEventListener("click",e=>{
+   if(e.target.closest("button,input,textarea,select,a,video,.post-menu,.post-reaction-picker"))return;
+   openPostDetail(post);
+  });
+ }
+}
+function openPostDetail(post){
+ const screen=document.createElement("section");screen.className="post-detail-screen";
+ const head=document.createElement("div");head.className="post-detail-head";
+ const back=document.createElement("button");back.type="button";back.textContent="‹";back.setAttribute("aria-label","رجوع");back.onclick=()=>screen.remove();
+ const title=document.createElement("strong");title.textContent="المنشور";
+ head.append(back,title);
+ const body=document.createElement("div");body.className="post-detail-body";
+ screen.append(head,body);document.body.append(screen);
+ renderPost(post,body,true);
 }
 function openCommentsScreen(post,button){
  const screen=document.createElement("section");screen.className="comments-screen";
