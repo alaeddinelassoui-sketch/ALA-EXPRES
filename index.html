@@ -717,8 +717,9 @@ async function renderJamendoMusic(box,onSelect=null){
   const title=document.createElement("strong");title.textContent=track.title||track.name||"مقطع موسيقي";
   const artist=document.createElement("span");artist.textContent=track.artist||track.artist_name||"فنان غير معروف";info.append(title,artist);
   const audioUrl=track.audio_url||track.audio;
-  if(audioUrl){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=audioUrl;audio.addEventListener("play",()=>box.querySelectorAll("audio").forEach(a=>{if(a!==audio)a.pause()}));info.append(audio)}
-  if(typeof onSelect==="function"&&audioUrl){const choose=document.createElement("button");choose.type="button";choose.className="primary";choose.textContent="＋ استخدام في قصتي";choose.onclick=()=>{box.querySelectorAll("audio").forEach(a=>a.pause());onSelect({name:track.title||track.name||"مقطع موسيقي",artist:track.artist||track.artist_name||"",audio:audioUrl})};info.append(choose)}
+  const isVideoSource=!!(track.source_type==="video"||/\\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(audioUrl||""));
+  if(audioUrl){const player=document.createElement(isVideoSource?"video":"audio");player.controls=true;player.preload="none";player.src=audioUrl;if(isVideoSource){player.playsInline=true;player.style.width="100%";player.style.maxHeight="150px"}player.addEventListener("play",()=>box.querySelectorAll("audio,video").forEach(a=>{if(a!==player)a.pause()}));info.append(player)}
+  if(typeof onSelect==="function"&&audioUrl){const choose=document.createElement("button");choose.type="button";choose.className="primary";choose.textContent="＋ استخدام في قصتي";choose.onclick=()=>{box.querySelectorAll("audio,video").forEach(a=>a.pause());onSelect({name:track.title||track.name||"مقطع موسيقي",artist:track.artist||track.artist_name||"",audio:audioUrl})};info.append(choose)}
   if(local&&isAdmin){const tools=document.createElement("div");tools.className="nx-music-row";const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";edit.onclick=()=>editTrack(track);const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteTrack(track);tools.append(edit,del);info.append(tools)}
   card.append(cover,info);return card;
  }
@@ -787,18 +788,90 @@ async function renderJamendoMusic(box,onSelect=null){
  }
  if(isAdmin){
   const adminTitle=document.createElement("strong");adminTitle.textContent="لوحة إدارة مكتبة الموسيقى";
+  const add=document.createElement("button");add.className="primary";add.type="button";add.textContent="＋ إضافة أغنية إلى مكتبة NEXORA";
+  const sourcePanel=document.createElement("div");sourcePanel.className="nx-music-admin hidden";
+  const sourceHeading=document.createElement("strong");sourceHeading.textContent="اختر مصدر الأغنية";
+  const videoSource=document.createElement("button");videoSource.type="button";videoSource.className="secondary";videoSource.textContent="🎬 الاختيار من فيديوهات NEXORA";
+  const songSource=document.createElement("button");songSource.type="button";songSource.className="secondary";songSource.textContent="♫ الاختيار من الأغاني الموجودة (Jamendo)";
+  const sourceStatus=document.createElement("div");sourceStatus.className="muted";
+  const sourceResults=document.createElement("div");sourceResults.className="nx-music-results";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="إغلاق";
+  sourcePanel.append(sourceHeading,videoSource,songSource,sourceStatus,sourceResults,cancel);
+  const details=document.createElement("div");details.className="nx-music-admin hidden";
   const title=document.createElement("input");title.className="field";title.placeholder="اسم الأغنية";
   const artist=document.createElement("input");artist.className="field";artist.placeholder="اسم الفنان";
   const category=document.createElement("select");category.className="field";categories.slice(1).forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;category.append(o)});
   const state=document.createElement("select");state.className="field";[["new","جديد"],["trending","رائج"],["old","قديم"],["algerian","جزائري"],["arabic","عربي"],["global","عالمي"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;state.append(o)});
-  const audioFile=document.createElement("input");audioFile.className="field";audioFile.type="file";audioFile.accept="audio/*";
-  const audioUrl=document.createElement("input");audioUrl.className="field";audioUrl.placeholder="أو رابط مباشر لملف صوتي (اختياري)";
-  const coverFile=document.createElement("input");coverFile.className="field";coverFile.type="file";coverFile.accept="image/*";
-  const coverUrl=document.createElement("input");coverUrl.className="field";coverUrl.placeholder="أو رابط صورة الغلاف (اختياري)";
-  const add=document.createElement("button");add.className="primary";add.type="button";add.textContent="إضافة المقطع";
+  const coverUrl=document.createElement("input");coverUrl.className="field";coverUrl.placeholder="رابط صورة الغلاف (اختياري)";
+  const selectedSource=document.createElement("div");selectedSource.className="muted";
+  const save=document.createElement("button");save.className="primary";save.type="button";save.textContent="حفظ في مكتبة NEXORA";
+  const back=document.createElement("button");back.className="secondary";back.type="button";back.textContent="رجوع لاختيار المصدر";
   const adminStatus=document.createElement("div");adminStatus.className="muted";
-  add.onclick=async()=>{if(!title.value.trim()){adminStatus.textContent="أدخل اسم الأغنية.";return}add.disabled=true;adminStatus.textContent="جارٍ إضافة المقطع...";try{let audio=audioUrl.value.trim(),cover=coverUrl.value.trim();if(audioFile.files[0])audio=await uploadLibraryFile(audioFile.files[0],"audio");if(coverFile.files[0])cover=await uploadLibraryFile(coverFile.files[0],"covers");if(!audio||!/^https?:\/\//i.test(audio))throw new Error("أضف ملفاً صوتياً أو رابط HTTPS مباشر صالحاً.");if(cover&&!/^https?:\/\//i.test(cover))throw new Error("رابط الغلاف يجب أن يبدأ بـ HTTPS أو HTTP.");await saveTrack({title:title.value.trim(),artist:artist.value.trim(),category:category.value,status:state.value,audio_url:audio,cover_url:cover||null,is_active:true});title.value="";artist.value="";audioFile.value="";audioUrl.value="";coverFile.value="";coverUrl.value="";adminStatus.textContent="تمت إضافة المقطع بنجاح."}catch(e){adminStatus.textContent="تعذر الإضافة: "+e.message}finally{add.disabled=false}};
-  admin.append(adminTitle,title,artist,category,state,audioFile,audioUrl,coverFile,coverUrl,add,adminStatus);wrap.append(admin);
+  let chosenAudio="";
+  function chooseSource(item,kind){
+   chosenAudio=item.audio||item.media_url||"";
+   title.value=item.title||item.name||item.content||"مقطع من فيديوهات NEXORA";
+   artist.value=item.artist||item.artist_name||"";
+   coverUrl.value=item.cover_url||item.image||item.album_image||"";
+   selectedSource.textContent=kind==="video"?"المصدر: فيديو من NEXORA — سيتم استخدام مسار الفيديو وصوته.":"المصدر: أغنية متاحة عبر Jamendo.";
+   sourcePanel.classList.add("hidden");details.classList.remove("hidden");adminStatus.textContent="";
+  }
+  videoSource.onclick=async()=>{
+   sourceResults.innerHTML="";sourceStatus.textContent="جارٍ تحميل فيديوهات NEXORA...";
+   try{
+    const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(60);
+    if(error)throw error;
+    sourceResults.innerHTML="";
+    if(!data||!data.length){sourceStatus.textContent="لا توجد فيديوهات متاحة حالياً.";return}
+    sourceStatus.textContent="اختر الفيديو الذي تريد استخدام صوته:";
+    data.forEach(post=>{
+     if(!post.media_url)return;
+     const row=document.createElement("article");row.className="nx-track";
+     const video=document.createElement("video");video.src=post.media_url;video.controls=true;video.preload="metadata";video.playsInline=true;video.style.width="92px";video.style.maxHeight="100px";
+     const info=document.createElement("div");info.className="nx-track-info";
+     const name=document.createElement("strong");name.textContent=(post.content||"فيديو NEXORA").slice(0,90);
+     const pick=document.createElement("button");pick.type="button";pick.className="primary";pick.textContent="اختيار هذا الفيديو";pick.onclick=()=>{sourceResults.querySelectorAll("video").forEach(v=>v.pause());chooseSource({media_url:post.media_url,title:(post.content||"موسيقى من فيديو NEXORA").slice(0,100)},"video")};
+     info.append(name,pick);row.append(video,info);sourceResults.append(row);
+    });
+   }catch(e){sourceStatus.textContent="تعذر تحميل الفيديوهات: "+e.message}
+  };
+  songSource.onclick=async()=>{
+   sourceResults.innerHTML="";sourceStatus.textContent="جارٍ تحميل الأغاني المتاحة...";
+   try{
+    const tracks=await searchJamendo(search.value.trim());
+    sourceResults.innerHTML="";
+    if(!tracks.length){sourceStatus.textContent="لم نعثر على أغانٍ متاحة.";return}
+    sourceStatus.textContent="اختر الأغنية التي تريد إضافتها إلى مكتبتك:";
+    tracks.forEach(track=>{
+     const row=document.createElement("article");row.className="nx-track";
+     const cover=document.createElement("img");cover.loading="lazy";cover.alt="غلاف الأغنية";cover.src=track.image||track.album_image||"";cover.onerror=()=>cover.style.visibility="hidden";
+     const info=document.createElement("div");info.className="nx-track-info";
+     const name=document.createElement("strong");name.textContent=track.name||"أغنية";
+     const by=document.createElement("span");by.textContent=track.artist_name||"فنان غير معروف";
+     const preview=document.createElement("audio");preview.controls=true;preview.preload="none";preview.src=track.audio||"";
+     preview.addEventListener("play",()=>sourceResults.querySelectorAll("audio").forEach(a=>{if(a!==preview)a.pause()}));
+     const pick=document.createElement("button");pick.type="button";pick.className="primary";pick.textContent="اختيار هذه الأغنية";pick.onclick=()=>{sourceResults.querySelectorAll("audio").forEach(a=>a.pause());chooseSource(track,"song")};
+     info.append(name,by,preview,pick);row.append(cover,info);sourceResults.append(row);
+    });
+   }catch(e){sourceStatus.textContent="تعذر تحميل الأغاني: "+e.message}
+  };
+  add.onclick=()=>{sourcePanel.classList.remove("hidden");details.classList.add("hidden");sourceResults.innerHTML="";sourceStatus.textContent="اختر أحد المصدرين."};
+  cancel.onclick=()=>sourcePanel.classList.add("hidden");
+  back.onclick=()=>{details.classList.add("hidden");sourcePanel.classList.remove("hidden")};
+  save.onclick=async()=>{
+   if(!title.value.trim()){adminStatus.textContent="أدخل اسم الأغنية.";return}
+   if(!chosenAudio||!/^https?:\\/\\//i.test(chosenAudio)){adminStatus.textContent="اختر أغنية أو فيديو صالحاً أولاً.";return}
+   if(coverUrl.value.trim()&&!/^https?:\\/\\//i.test(coverUrl.value.trim())){adminStatus.textContent="رابط الغلاف غير صالح.";return}
+   save.disabled=true;adminStatus.textContent="جارٍ الحفظ...";
+   try{
+    await saveTrack({title:title.value.trim(),artist:artist.value.trim(),category:category.value,status:state.value,audio_url:chosenAudio,cover_url:coverUrl.value.trim()||null,is_active:true});
+    details.classList.add("hidden");sourcePanel.classList.add("hidden");adminStatus.textContent="تمت إضافة الاختيار إلى مكتبة NEXORA.";
+    chosenAudio="";
+   }catch(e){adminStatus.textContent="تعذر الحفظ: "+e.message}
+   finally{save.disabled=false}
+  };
+  details.append(selectedSource,title,artist,category,state,coverUrl,save,back,adminStatus);
+  admin.append(adminTitle,add,sourcePanel,details);wrap.append(admin);
  }
  for(const [value,label] of categories){const b=document.createElement("button");b.type="button";b.textContent=label;b.className=value===active?"active":"";b.onclick=()=>{active=value;tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));render()};tabs.append(b)}
  search.addEventListener("input",()=>render());
