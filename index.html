@@ -589,7 +589,8 @@ async function renderJamendoMusic(box,onSelect=null){
  const admin=document.createElement("section");admin.className="nx-music-admin";
  const note=document.createElement("div");note.className="nx-music-note";note.textContent="المقاطع الخارجية مقدمة عبر Jamendo. أما المقاطع التي يضيفها مسؤول NEXORA فتُدار من مكتبة التطبيق.";
  head.append(intro,search);wrap.append(head,tabs,status,results,note);box.append(wrap);
- const isAdmin=!!(currentUser&&currentUser.app_metadata&&currentUser.app_metadata.role==="admin");
+ const NEXORA_MUSIC_OWNER_ID="3ec455f7-810c-42db-a51c-534393ba2856";
+ const isAdmin=!!(currentUser&&currentUser.id===NEXORA_MUSIC_OWNER_ID);
  const clientId="d1eb9a82";
  function safeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  function trackCard(track,local=false){
