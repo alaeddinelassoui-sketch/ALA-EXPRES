@@ -982,7 +982,7 @@ async function loadNexoraAdLists(){
 async function renderNexoraAdAdmin(){
  const host=el("nxAdAdmin");if(!host)return;host.innerHTML='<div class="section-title">إدارة الإعلانات والحملات — للمالك فقط</div><div class="muted">تظهر هذه اللوحة للمالك وحده، وتشمل بيانات صاحب كل حملة ومدتها وتواريخها.</div><div id="nxAdAdminList" class="empty">جارٍ تحميل الطلبات...</div>';
  const list=el("nxAdAdminList");
- await renderNexoraFreePromotionPanel(host);
+ await renderNexoraOwnerPrivateList(host);
  const {data,error}=await db.from("nexora_ad_campaigns").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){list.textContent="تعذر تحميل الحملات: "+error.message;return}
  list.innerHTML="";if(!data?.length){list.textContent="لا توجد حملات إعلانية مدفوعة حالياً.";return}
@@ -1020,25 +1020,53 @@ async function renderNexoraAdAdmin(){
   card.append(actions);list.append(card);
  }
 }
-async function renderNexoraFreePromotionPanel(host){
+async function renderNexoraOwnerPrivateList(host){
  if(!nexoraIsOwner())return;
  const panel=document.createElement("section");panel.className="card";
- panel.innerHTML='<div class="section-title">⭐ الترويج المجاني — للمالك فقط</div><p class="muted">اختر حساب عضو أو صفحة موجودة، وحدد مدة الترويج. لا يدفع صاحب الحساب أو الصفحة أي مبلغ.</p><select id="nxFreeTargetType" class="field"><option value="account">حساب عضو</option><option value="page">صفحة</option></select><select id="nxFreeTarget" class="field"><option value="">جارٍ تحميل الحسابات والصفحات...</option></select><input id="nxFreeDays" class="field" type="number" min="1" max="90" value="7" placeholder="مدة الترويج بالأيام"><button id="nxFreeStart" class="primary" type="button">بدء الترويج المجاني</button><div id="nxFreeStatus" class="message"></div><div class="section-title" style="font-size:15px;margin-top:16px">حملات الترويج المجاني</div><div id="nxFreeList" class="empty">جارٍ تحميل الحملات المجانية...</div>';
+ panel.innerHTML='<div class="section-title">🔒 قائمة الحسابات والصفحات الخاصة بالمالك</div><p class="muted">هذه القائمة تظهر لك وحدك. إضافة حساب أو صفحة هنا لا تنشره ولا تغيّر طريقة ظهوره لأي عضو آخر.</p><select id="nxPrivateTargetType" class="field"><option value="account">حساب عضو</option><option value="page">صفحة</option></select><select id="nxPrivateTarget" class="field"><option value="">جارٍ تحميل الحسابات والصفحات...</option></select><input id="nxPrivateDays" class="field" type="number" min="1" max="90" value="7" placeholder="المدة بالأيام"><button id="nxPrivateSave" class="primary" type="button">إضافة إلى قائمتي الخاصة</button><div id="nxPrivateStatus" class="message"></div><div class="section-title" style="font-size:15px;margin-top:16px">عناصري المحفوظة</div><div id="nxPrivateList" class="empty">جارٍ التحميل...</div>';
  host.insertBefore(panel,host.querySelector("#nxAdAdminList"));
- const type=panel.querySelector("#nxFreeTargetType"),target=panel.querySelector("#nxFreeTarget"),days=panel.querySelector("#nxFreeDays"),status=panel.querySelector("#nxFreeStatus"),start=panel.querySelector("#nxFreeStart"),freeList=panel.querySelector("#nxFreeList");
+ const type=panel.querySelector("#nxPrivateTargetType"),target=panel.querySelector("#nxPrivateTarget"),days=panel.querySelector("#nxPrivateDays"),status=panel.querySelector("#nxPrivateStatus"),save=panel.querySelector("#nxPrivateSave"),list=panel.querySelector("#nxPrivateList");
  let accounts=[],pages=[];
  const [ar,pr]=await Promise.all([
-  db.from("profiles").select("id,display_name,username").order("created_at",{ascending:false}).limit(200),
-  db.from("nexora_pages").select("id,name,username,owner_id").order("created_at",{ascending:false}).limit(200)
+  db.from("profiles").select("id,display_name,username").order("created_at",{ascending:false}).limit(500),
+  db.from("nexora_pages").select("id,name,username,owner_id").order("created_at",{ascending:false}).limit(500)
  ]);
  if(ar.error){status.textContent="تعذر تحميل الحسابات: "+ar.error.message;return}
  if(pr.error){status.textContent="تعذر تحميل الصفحات: "+pr.error.message;return}
- accounts=ar.data||[];pages=pr.data||[];
- const fill=()=>{const rows=type.value==="account"?accounts:pages;target.innerHTML="";if(!rows.length){const o=document.createElement("option");o.value="";o.textContent=type.value==="account"?"لا توجد حسابات متاحة":"لا توجد صفحات متاحة";target.append(o);return}for(const row of rows){const o=document.createElement("option");o.value=row.id;o.textContent=type.value==="account"?(row.display_name||row.username||"عضو")+" · @"+(row.username||"بدون اسم مستخدم"):(row.name||"صفحة")+" · @"+(row.username||"");target.append(o)}};
+ accounts=(ar.data||[]).filter(x=>x.id!==NEXORA_OWNER_ID);pages=pr.data||[];
+ const fill=()=>{const rows=type.value==="account"?accounts:pages;target.innerHTML="";if(!rows.length){const o=document.createElement("option");o.value="";o.textContent="لا توجد عناصر متاحة";target.append(o);return}for(const item of rows){const o=document.createElement("option");o.value=item.id;o.textContent=type.value==="account"?(item.display_name||item.username||"عضو")+" · @"+(item.username||"بدون اسم مستخدم"):(item.name||"صفحة")+" · @"+(item.username||"");target.append(o)}};
  type.onchange=fill;fill();
- const renderFreeList=async()=>{const {data,error}=await db.from("nexora_ad_campaigns").select("id,title,promotion_target_type,promotion_target_id,duration_days,started_at,ends_at,status").eq("is_free",true).order("created_at",{ascending:false}).limit(100);if(error){freeList.textContent="تعذر تحميل الحملات المجانية: "+error.message;return}freeList.innerHTML="";if(!data?.length){freeList.textContent="لا توجد حملات مجانية حالياً.";return}for(const c of data){const row=document.createElement("div");row.className="card";const name=document.createElement("strong");name.textContent=c.title;const meta=document.createElement("p");meta.className="muted";const end=c.ends_at?new Date(c.ends_at):null;const left=end?Math.max(0,Math.ceil((end.getTime()-Date.now())/86400000)):0;meta.textContent=(c.promotion_target_type==="account"?"حساب عضو":"صفحة")+" · المدة "+c.duration_days+" يوم · "+(c.status==="active"?"متبقي "+left+" يوم":c.status==="completed"?"منتهٍ":"متوقف");row.append(name,meta);if(c.status==="active"){const stop=document.createElement("button");stop.className="danger";stop.textContent="إيقاف الترويج";stop.onclick=async()=>{if(!confirm("هل تريد إيقاف هذا الترويج المجاني؟"))return;const {error}=await db.from("nexora_ad_campaigns").update({status:"paused"}).eq("id",c.id);if(error){alert("تعذر الإيقاف: "+error.message);return}await renderFreeList()};row.append(stop)}freeList.append(row)}};
- start.onclick=async()=>{if(!nexoraIsOwner()){status.textContent="هذه الميزة للمالك فقط.";return}const id=target.value,kind=type.value,n=Number(days.value);if(!id){status.textContent="اختر الحساب أو الصفحة أولاً.";return}if(!Number.isInteger(n)||n<1||n>90){status.textContent="اختر مدة بين يوم واحد و90 يوماً.";return}const chosen=(kind==="account"?accounts:pages).find(x=>x.id===id);if(!chosen){status.textContent="العنصر المختار غير موجود.";return}const label=kind==="account"?(chosen.display_name||chosen.username||"حساب عضو"):(chosen.name||chosen.username||"صفحة");const now=new Date(),end=new Date(now.getTime()+n*86400000);start.disabled=true;status.textContent="جارٍ إنشاء الترويج المجاني...";const {error}=await db.from("nexora_ad_campaigns").insert({user_id:NEXORA_OWNER_ID,campaign_type:kind,title:"ترويج مجاني: "+label,description:"ترويج مجاني اختاره مالك NEXORA.",budget_dzd:0,duration_days:n,payment_method:null,payment_status:"free",status:"active",started_at:now.toISOString(),ends_at:end.toISOString(),is_free:true,promotion_target_type:kind,promotion_target_id:id});start.disabled=false;if(error){status.textContent="تعذر إنشاء الترويج: "+error.message;return}status.textContent="تم تسجيل الترويج المجاني وتحديد مدته.";await renderFreeList()};
- await renderFreeList();
+ const labelFor=(kind,id)=>{const item=(kind==="account"?accounts:pages).find(x=>x.id===id);return item?(kind==="account"?(item.display_name||item.username||"حساب عضو"):(item.name||item.username||"صفحة")):(kind==="account"?"حساب محذوف أو غير متاح":"صفحة محذوفة أو غير متاحة")};
+ const renderList=async()=>{
+  const {data,error}=await db.from("nexora_owner_saved_targets").select("*").order("created_at",{ascending:false}).limit(200);
+  if(error){list.textContent="تعذر تحميل قائمتك: "+error.message;return}
+  list.innerHTML="";if(!data?.length){list.textContent="قائمتك الخاصة فارغة حالياً.";return}
+  for(const item of data){
+   const row=document.createElement("div");row.className="card";
+   const name=document.createElement("strong");name.textContent=labelFor(item.target_type,item.target_id);
+   const meta=document.createElement("p");meta.className="muted";
+   const start=new Date(item.started_at),end=new Date(item.ends_at),now=Date.now(),elapsed=Math.max(0,Math.floor((now-start.getTime())/86400000)),remaining=Math.max(0,Math.ceil((end.getTime()-now)/86400000));
+   const fmt=d=>d.toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"});
+   meta.textContent=(item.target_type==="account"?"حساب عضو":"صفحة")+" · البداية: "+fmt(start)+" · النهاية: "+fmt(end)+" · المدة: "+item.duration_days+" يوم · المنقضي: "+elapsed+" يوم · المتبقي: "+remaining+" يوم · "+(item.status==="active"&&remaining>0?"نشط":item.status==="paused"?"متوقف":"منتهٍ");
+   row.append(name,meta);
+   const remove=document.createElement("button");remove.className="danger";remove.textContent="إزالة من قائمتي";remove.onclick=async()=>{if(!confirm("إزالة هذا العنصر من قائمتك الخاصة؟"))return;const {error}=await db.from("nexora_owner_saved_targets").delete().eq("id",item.id);if(error){alert("تعذر الإزالة: "+error.message);return}await renderList()};
+   row.append(remove);list.append(row);
+  }
+ };
+ save.onclick=async()=>{
+  if(!nexoraIsOwner()){status.textContent="هذه القائمة خاصة بالمالك.";return}
+  const id=target.value,kind=type.value,n=Number(days.value);
+  if(!id){status.textContent="اختر حساباً أو صفحة أولاً.";return}
+  if(!Number.isInteger(n)||n<1||n>90){status.textContent="اختر مدة بين يوم واحد و90 يوماً.";return}
+  const exists=(kind==="account"?accounts:pages).some(x=>x.id===id);if(!exists){status.textContent="العنصر المختار غير متاح.";return}
+  const now=new Date(),end=new Date(now.getTime()+n*86400000);
+  save.disabled=true;status.textContent="جارٍ الحفظ في قائمتك الخاصة...";
+  const {error}=await db.from("nexora_owner_saved_targets").insert({owner_id:NEXORA_OWNER_ID,target_type:kind,target_id:id,duration_days:n,started_at:now.toISOString(),ends_at:end.toISOString(),status:"active"});
+  save.disabled=false;
+  if(error){status.textContent="تعذر الحفظ: "+error.message;return}
+  status.textContent="تمت الإضافة إلى قائمتك الخاصة فقط.";await renderList();
+ };
+ await renderList();
 }
 async function updateNexoraAdCampaign(id,changes){
  if(!nexoraIsOwner()){alert("هذه الصلاحية للمالك فقط.");return}
