@@ -293,6 +293,10 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 #authScreen .switch{color:#315fc0;font-weight:700}
 #authScreen .message{border-radius:10px}
 @media(max-width:480px){#authScreen{padding:15px}#authScreen .auth-card{padding:25px 20px;border-radius:22px}}
+
+/* NEXORA Delivery */
+.nx-delivery{display:grid;gap:14px}.nx-delivery-head{background:linear-gradient(125deg,#087f5b,#0b9b77);color:#fff;border-radius:18px;padding:18px}.nx-delivery-head h2{margin:0 0 6px}.nx-delivery-head p{margin:0;opacity:.9}.nx-delivery-tabs{display:flex;gap:8px;overflow:auto;padding:3px 0}.nx-delivery-tabs button{white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:9px 14px;background:var(--card);color:var(--text)}.nx-delivery-tabs button.active{background:#087f5b;color:#fff;border-color:#087f5b}.nx-delivery-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:0 0 10px}.nx-delivery-card h3{margin:0 0 10px;font-size:16px}.nx-delivery-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.nx-delivery-grid .wide{grid-column:1/-1}.nx-delivery label{display:block;font-size:13px;font-weight:700;margin:7px 0 5px}.nx-delivery .field{width:100%;box-sizing:border-box}.nx-delivery .primary{background:#087f5b;border-color:#087f5b}.nx-delivery .nx-muted{color:var(--muted);font-size:12px}.nx-delivery .nx-status{display:inline-block;border-radius:20px;background:#e9f5ef;color:#087f5b;padding:4px 9px;font-size:12px;font-weight:700}.nx-delivery .nx-code{font-weight:800;letter-spacing:1px;color:#087f5b;direction:ltr;display:inline-block}.nx-delivery .nx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.nx-delivery .nx-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.nx-delivery .nx-actions button{padding:8px 11px}.nx-delivery .nx-event{border-right:2px solid #087f5b;padding:5px 10px;margin:7px 0;font-size:13px}.nx-delivery .nx-empty{padding:18px;text-align:center;color:var(--muted);background:var(--card);border-radius:14px}@media(max-width:520px){.nx-delivery-grid{grid-template-columns:1fr}.nx-delivery-grid .wide{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -1157,12 +1161,170 @@ function renderTaxiForm(box,type){
   box.querySelectorAll("input").forEach(input=>input.disabled=true);btn.disabled=true;
  };
 }
-async function showOther(p){if(p==="taxi"){renderTaxiHome(el("otherContent"));return}if(p==="ads"){await renderNexoraAds(el("otherContent"));return}if(p==="pages"){initPagesHome();return}const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
+async function showOther(p){if(p==="taxi"){renderTaxiHome(el("otherContent"));return}if(p==="delivery"){await renderNexoraDelivery(el("otherContent"));return}if(p==="ads"){await renderNexoraAds(el("otherContent"));return}if(p==="pages"){initPagesHome();return}const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
 if(p==="music"){renderJamendoMusic(box);return}if(p==="videos"){const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(40);if(error){box.textContent="تعذر تحميل الفيديوهات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد مقاطع فيديو بعد.";return}for(const post of data){const wrap=document.createElement("div");wrap.className="card";if(post.content){const t=document.createElement("p");t.textContent=post.content;wrap.append(t)}const v=document.createElement("video");v.src=post.media_url;v.controls=true;v.playsInline=true;v.className="post-media";wrap.append(v);box.append(wrap)}return}
 if(p==="friends"){const {data,error}=await db.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد طلبات صداقة حالياً.";return}for(const r of data){const row=document.createElement("div");row.className="card";row.textContent="طلب صداقة من عضو";const accept=document.createElement("button");accept.className="primary";accept.textContent="قبول";accept.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"accepted"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";reject.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};row.append(accept,reject);box.append(row)}return}
 if(p==="notifications"){await renderNotifications(box);return}
 if(p==="messages"){renderMessagesHome(box);return}
 const texts={stories:"أنشئ قصة من زر إضافة قصة في الصفحة الرئيسية.",jobs:"قسم الوظائف لم يُفعّل بعد؛ يحتاج إلى جداول الوظائف وسياسات النشر والترشح.",delivery:"قسم التوصيل لم يُفعّل بعد؛ يحتاج إلى جداول الطلبات والصلاحيات.",pages:"الصفحات العامة تحتاج إلى جداول الصفحات والمتابعين والمسؤولين.",help:"سيتم إضافة مركز المساعدة والدعم."};box.textContent=texts[p]||"هذا القسم قيد التطوير."}
+
+const NEXORA_DELIVERY_OWNER_ID="3ec455f7-810c-42db-a51c-534393ba2856";
+const nxDeliveryStatus={new:"طلب جديد",under_review:"قيد المراجعة",accepted:"تم قبول الطلب",assigned:"تم تعيين مندوب",picked_up:"تم الاستلام",in_transit:"في الطريق",delivery_reported:"وصل للمستلم - بانتظار التأكيد",delivered:"تم التسليم",customer_refused:"رفض المستلم",return_requested:"طلب إرجاع",return_in_progress:"الإرجاع جارٍ",returned:"تم الإرجاع",rejected:"مرفوض",cancelled:"ملغي"};
+const nxDeliveryEsc=v=>escapeHTML(v??"");
+function nxDeliveryCode(id){return "NX-"+String(id||"").replace(/-/g,"").slice(0,8).toUpperCase()}
+function nxDeliveryStatusLabel(s){return nxDeliveryStatus[s]||s||"غير محدد"}
+function nxDeliveryInput(label,id,required=true,type="text",placeholder=""){return '<div><label for="'+id+'">'+label+(required?' *':'')+'</label><input class="field" id="'+id+'" type="'+type+'" '+(required?'required':'')+' placeholder="'+placeholder+'"></div>'}
+function nxDeliverySelect(label,id,opts){return '<div><label for="'+id+'">'+label+' *</label><select class="field" id="'+id+'" required>'+opts+'</select></div>'}
+function nxDeliveryTabButton(id,label,active){return '<button type="button" data-nx-tab="'+id+'" class="'+(active?'active':'')+'">'+label+'</button>'}
+async function renderNexoraDelivery(box){
+ if(!currentUser){box.innerHTML='<div class="nx-delivery-card">يرجى تسجيل الدخول لاستخدام NEXORA Delivery.</div>';return}
+ box.innerHTML='<div class="nx-delivery"><div class="nx-delivery-head"><h2>🚚 NEXORA Delivery</h2><p>إرسال الطرود وطلب الشراء وتتبع الطلبات بأمان.</p></div><div class="nx-delivery-card">جارٍ تحميل حسابك وخدمات التوصيل...</div></div>';
+ const owner=currentUser.id===NEXORA_DELIVERY_OWNER_ID;
+ const [{data:courier},{data:staff}]=await Promise.all([
+  db.from("nexora_delivery_couriers").select("*").eq("user_id",currentUser.id).maybeSingle(),
+  db.from("nexora_delivery_staff").select("*").eq("user_id",currentUser.id).eq("is_active",true).maybeSingle()
+ ]);
+ const isCourier=!!courier;
+ const canManage=owner||!!staff?.can_manage_orders;
+ const canSeeOrders=owner||!!staff?.can_view_orders||!!staff?.can_manage_orders;
+ let tab=owner||canManage?"admin":isCourier?"courier":"customer";
+ box.innerHTML='<div class="nx-delivery"><div class="nx-delivery-head"><div class="nx-row"><div><h2>🚚 NEXORA Delivery</h2><p>خدمة إرسال الطرود والشراء والتوصيل.</p></div><strong>الدفع نقداً فقط</strong></div></div><div class="nx-delivery-tabs" id="nxDeliveryTabs">'+
+  (owner||canSeeOrders?nxDeliveryTabButton("admin","لوحة الإدارة",tab==="admin"):"")+
+  (isCourier?nxDeliveryTabButton("courier","حساب المندوب",tab==="courier"):"")+
+  nxDeliveryTabButton("customer","طلباتي",tab==="customer")+
+  nxDeliveryTabButton("new","طلب جديد",tab==="new")+
+  (!isCourier&&!owner?nxDeliveryTabButton("join","التسجيل كمندوب",false):"")+
+  '</div><div id="nxDeliveryBody"></div></div>';
+ const body=el("nxDeliveryBody");
+ async function changeTab(next){
+  tab=next;box.querySelectorAll("[data-nx-tab]").forEach(b=>b.classList.toggle("active",b.dataset.nxTab===next));
+  if(next==="new")return renderNewOrder();
+  if(next==="customer")return renderCustomerOrders();
+  if(next==="join")return renderCourierApplication();
+  if(next==="courier")return renderCourierPanel();
+  if(next==="admin")return renderAdminPanel();
+ }
+ box.querySelectorAll("[data-nx-tab]").forEach(b=>b.onclick=()=>changeTab(b.dataset.nxTab));
+ async function renderNewOrder(){
+  body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">املأ بيانات المرسل والمستلم والطرد بدقة. سيظهر الطلب في محادثة طلباتك الدائمة.</p>'+
+   nxDeliverySelect("نوع الخدمة","nxService",'<option value="pickup_delivery">إرسال طرد</option><option value="purchase">شراء غرض وتوصيله</option><option value="transport">نقل غرض بين عنوانين</option>')+
+   '<h3>بيانات المرسل</h3><div class="nx-delivery-grid">'+
+   nxDeliveryInput("الاسم","nxSenderName")+nxDeliveryInput("اللقب","nxSenderSurname")+
+   nxDeliveryInput("رقم الهاتف","nxSenderPhone",true,"tel")+
+   nxDeliveryInput("الولاية","nxSenderWilaya")+nxDeliveryInput("البلدية","nxSenderMunicipality")+
+   nxDeliveryInput("عنوان السكن","nxSenderAddress",true,"text","الحي والشارع والعلامة المميزة")+
+   nxDeliverySelect("طريقة تسليم الطرد إلى NEXORA","nxPickupMethod",'<option value="home">مندوب يستلمه من عنواني</option><option value="office">أحضره بنفسي إلى مقر NEXORA</option>')+
+   '</div><h3>بيانات المستلم</h3><div class="nx-delivery-grid">'+
+   nxDeliveryInput("اسم المستلم","nxRecipientName")+nxDeliveryInput("لقب المستلم","nxRecipientSurname")+
+   nxDeliveryInput("هاتف المستلم","nxRecipientPhone",true,"tel")+
+   nxDeliveryInput("ولاية المستلم","nxRecipientWilaya")+nxDeliveryInput("بلدية المستلم","nxRecipientMunicipality")+
+   nxDeliveryInput("عنوان التسليم بالتفصيل","nxRecipientAddress",true,"text","العنوان الذي سيستلم فيه الطرد")+
+   '</div><h3>معلومات الطرد</h3><div class="nx-delivery-grid">'+
+   '<div class="wide"><label for="nxItem">وصف الطرد أو الغرض *</label><textarea class="field" id="nxItem" required rows="2" placeholder="ما الذي تريد إرساله أو شراءه؟"></textarea></div>'+
+   nxDeliveryInput("الحجم التقريبي","nxItemSize",false)+nxDeliveryInput("الوزن التقريبي بالكغ","nxWeight",false,"number")+
+   nxDeliveryInput("ميزانية الشراء بالدينار (لطلب الشراء)","nxBudget",false,"number")+
+   '<div class="wide"><label for="nxNotes">ملاحظات إضافية</label><textarea class="field" id="nxNotes" rows="2"></textarea></div>'+
+   '</div><div class="nx-delivery-card"><strong>الدفع: نقداً فقط.</strong><p class="nx-muted">لا يتم اعتماد أي مبلغ إلا بعد استلامه نقداً وتأكيده من الإدارة. تحدد الإدارة رسوم الخدمة وتعرضها عليك قبل التنفيذ. لا يتم خصم أي مبلغ من ثمن الغرض؛ خصم المكافأة يطبق على رسوم الخدمة فقط.</p></div>'+
+   '<button class="primary" type="submit">إرسال الطلب</button><div id="nxOrderMessage" class="message"></div></form>';
+  el("nxPickupMethod").onchange=()=>{const office=el("nxPickupMethod").value==="office";el("nxSenderAddress").placeholder=office?"عنوانك المسجل (اختياري لمعلومات المرسل)":"الحي والشارع والعلامة المميزة"};
+  el("nxDeliveryOrderForm").onsubmit=async ev=>{
+   ev.preventDefault();const btn=ev.submitter;btn.disabled=true;const msg=el("nxOrderMessage");msg.textContent="جارٍ إرسال الطلب...";
+   try{
+    const service=el("nxService").value;
+    const {data:order,error}=await db.from("nexora_delivery_orders").insert({customer_id:currentUser.id,service_type:service,status:"new"}).select("id").single();
+    if(error)throw error;
+    const senderName=el("nxSenderName").value.trim(),senderSurname=el("nxSenderSurname").value.trim();
+    const recipientName=el("nxRecipientName").value.trim(),recipientSurname=el("nxRecipientSurname").value.trim();
+    const pickup=el("nxPickupMethod").value;
+    const details={order_id:order.id,customer_id:currentUser.id,customer_name:senderName+" "+senderSurname,customer_phone:el("nxSenderPhone").value.trim(),pickup_contact:senderName+" "+senderSurname,pickup_phone:el("nxSenderPhone").value.trim(),pickup_address:pickup==="office"?"مقر NEXORA - يسلمها الزبون بنفسه":el("nxSenderAddress").value.trim(),delivery_address:el("nxRecipientAddress").value.trim()+", "+el("nxRecipientMunicipality").value.trim()+", "+el("nxRecipientWilaya").value.trim(),item_description:el("nxItem").value.trim(),item_size:el("nxItemSize").value.trim()||null,approximate_weight:el("nxWeight").value?Number(el("nxWeight").value):null,purchase_budget:el("nxBudget").value?Number(el("nxBudget").value):null,notes:el("nxNotes").value.trim()||null,payment_method:"cash_on_delivery",sender_surname:senderSurname,sender_wilaya:el("nxSenderWilaya").value.trim(),sender_municipality:el("nxSenderMunicipality").value.trim(),sender_address:el("nxSenderAddress").value.trim(),pickup_method:pickup,recipient_name:recipientName,recipient_surname:recipientSurname,recipient_phone:el("nxRecipientPhone").value.trim(),recipient_wilaya:el("nxRecipientWilaya").value.trim(),recipient_municipality:el("nxRecipientMunicipality").value.trim(),recipient_address:el("nxRecipientAddress").value.trim()};
+    const {error:detailError}=await db.from("nexora_delivery_order_details").insert(details);
+    if(detailError){await db.from("nexora_delivery_orders").delete().eq("id",order.id);throw detailError}
+    const code=nxDeliveryCode(order.id);await db.from("nexora_delivery_orders").update({tracking_code:code}).eq("id",order.id);
+    msg.textContent="تم إرسال طلبك بنجاح. كود التتبع: "+code+" — ستراجع الإدارة الطلب وتحدد رسوم الخدمة.";
+    el("nxDeliveryOrderForm").reset();
+   }catch(e){msg.textContent="تعذر إرسال الطلب: "+(e.message||e)}
+   finally{btn.disabled=false}
+  };
+ }
+ async function renderCustomerOrders(){
+  body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل طلباتك...</div>';
+  const {data:orders,error}=await db.from("nexora_delivery_orders").select("*").eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){body.textContent="تعذر تحميل الطلبات: "+error.message;return}
+  if(!orders?.length){body.innerHTML='<div class="nx-empty">لا توجد طلبات بعد. يمكنك إنشاء طلب جديد من الأعلى.</div>';return}
+  const {data:details}=await db.from("nexora_delivery_order_details").select("*").eq("customer_id",currentUser.id);
+  const {data:events}=await db.from("nexora_delivery_events").select("*").in("order_id",orders.map(o=>o.id)).order("created_at",{ascending:true});
+  const done=orders.filter(o=>o.status==="delivered").length;
+  body.innerHTML='<div class="nx-delivery-card"><strong>طلباتك المكتملة: '+done+'</strong><p class="nx-muted">بعد كل 10 طلبات مكتملة تحصل على خصم 5% من رسوم الخدمة للطلب التالي. لا يشمل الخصم ثمن المشتريات.</p></div>';
+  for(const o of orders){
+   const d=(details||[]).find(x=>x.order_id===o.id)||{};
+   const evs=(events||[]).filter(x=>x.order_id===o.id);
+   const canConfirm=o.status==="delivery_reported";
+   const fee=o.service_fee==null?"بانتظار تحديد رسوم الخدمة":nexoraFormatNumber(o.service_fee-(o.discount_amount||0))+" دج";
+   const card=document.createElement("div");card.className="nx-delivery-card";
+   card.innerHTML='<div class="nx-row"><strong>طلب '+nxDeliveryEsc(o.service_type==="purchase"?"شراء وتوصيل":o.service_type==="transport"?"نقل غرض":"إرسال طرد")+'</strong><span class="nx-status">'+nxDeliveryEsc(nxDeliveryStatusLabel(o.status))+'</span></div><p>كود التتبع: <span class="nx-code">'+nxDeliveryEsc(o.tracking_code||nxDeliveryCode(o.id))+'</span></p><p class="nx-muted">'+nxDeliveryEsc(nexoraFormatDate(o.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</p><p>'+nxDeliveryEsc(d.item_description||"")+'</p><p>رسوم الخدمة: <strong>'+fee+'</strong></p><p class="nx-muted">الدفع نقداً فقط. لا تعرض هذه البطاقة بيانات المرسل أو المستلم.</p>'+
+    (canConfirm?'<button class="primary" data-confirm="'+o.id+'">تأكيد استلام الطرد</button>':"")+
+    '<details><summary>تفاصيل حالة الطلب</summary><div class="nx-event">تم إنشاء الطلب — '+nxDeliveryEsc(nexoraFormatDate(o.created_at,{dateStyle:"short",timeStyle:"short"}))+'</div>'+evs.map(x=>'<div class="nx-event">'+nxDeliveryEsc(nxDeliveryStatusLabel(x.event_type))+' <span class="nx-muted">'+nxDeliveryEsc(nexoraFormatDate(x.created_at,{dateStyle:"short",timeStyle:"short"}))+'</span></div>').join("")+'</details>';
+   body.append(card);
+  }
+  body.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("nexora_delivery_confirm_receipt",{p_order_id:b.dataset.confirm});if(error){alert(error.message);b.disabled=false}else renderCustomerOrders()});
+ }
+ async function renderCourierApplication(){
+  body.innerHTML='<form class="nx-delivery-card" id="nxCourierApply"><h3>التسجيل كمندوب توصيل</h3><p class="nx-muted">تراجع الإدارة طلبك قبل تفعيل الحساب.</p><div class="nx-delivery-grid">'+
+   nxDeliveryInput("الاسم واللقب","nxCourierName")+nxDeliveryInput("رقم الهاتف","nxCourierPhone",true,"tel")+
+   nxDeliverySelect("الجنس","nxCourierGender",'<option value="man">ذكر</option><option value="woman">أنثى</option>')+
+   nxDeliveryInput("الولاية","nxCourierWilaya")+nxDeliveryInput("البلدية","nxCourierMunicipality")+
+   nxDeliveryInput("مقر السكن","nxCourierAddress",false)+
+   nxDeliverySelect("وسيلة التنقل","nxCourierTransport",'<option value="walking">مشي</option><option value="bicycle">دراجة</option><option value="motorcycle">دراجة نارية</option><option value="car">سيارة</option><option value="truck">شاحنة</option>')+
+   nxDeliverySelect("هل تملك وسيلة النقل؟","nxCourierHasTransport",'<option value="true">نعم</option><option value="false">لا</option>')+
+   '<div class="wide"><label for="nxCourierExperience">الخبرة والتوفر</label><textarea class="field" id="nxCourierExperience" rows="2"></textarea></div></div><button class="primary">إرسال طلب التسجيل</button><div id="nxCourierApplyMsg" class="message"></div></form>';
+  const {data:old}=await db.from("nexora_delivery_applications").select("status").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(old){el("nxCourierApplyMsg").textContent="لديك طلب سابق: "+(old.status==="pending"?"قيد المراجعة":old.status==="approved"?"تمت الموافقة":"مرفوض");el("nxCourierApply").querySelector("button").disabled=true;return}
+  el("nxCourierApply").onsubmit=async ev=>{ev.preventDefault();const b=ev.submitter;b.disabled=true;const {error}=await db.from("nexora_delivery_applications").insert({user_id:currentUser.id,full_name:el("nxCourierName").value.trim(),phone:el("nxCourierPhone").value.trim(),gender:el("nxCourierGender").value,wilaya:el("nxCourierWilaya").value.trim(),municipality:el("nxCourierMunicipality").value.trim(),address:el("nxCourierAddress").value.trim()||null,transport_type:el("nxCourierTransport").value,has_transport:el("nxCourierHasTransport").value==="true",experience:el("nxCourierExperience").value.trim()||null});el("nxCourierApplyMsg").textContent=error?"تعذر إرسال الطلب: "+error.message:"تم إرسال طلبك إلى الإدارة للمراجعة.";if(error)b.disabled=false};
+ }
+ async function renderCourierPanel(){
+  body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل حساب المندوب...</div>';
+  const {data:c}=await db.from("nexora_delivery_couriers").select("*").eq("user_id",currentUser.id).maybeSingle();
+  if(!c){body.textContent="لا يوجد حساب مندوب مفعل لهذا المستخدم.";return}
+  const {data:assignments,error}=await db.from("nexora_delivery_assignments").select("*").eq("courier_id",c.id).order("assigned_at",{ascending:false});
+  if(error){body.textContent="تعذر تحميل الطلبات: "+error.message;return}
+  const {data:orders}=await db.from("nexora_delivery_orders").select("*").in("id",(assignments||[]).map(a=>a.order_id));
+  const {data:details}=await db.from("nexora_delivery_order_details").select("*").in("order_id",(assignments||[]).map(a=>a.order_id));
+  body.innerHTML='<div class="nx-delivery-card"><div class="nx-row"><strong>حالة اتصالك</strong><span class="nx-status">'+(c.is_online?"متصل":"غير متصل")+'</span></div><p class="nx-muted">عند عدم الاتصال لن تُسند إليك طلبات جديدة، وتبقى الطلبات الحالية في حسابك.</p><button class="primary" id="nxCourierOnline">'+(c.is_online?"التحول إلى غير متصل":"التحول إلى متصل")+'</button></div>';
+  el("nxCourierOnline").onclick=async()=>{const {error}=await db.from("nexora_delivery_couriers").update({is_online:!c.is_online,last_seen_at:new Date().toISOString()}).eq("id",c.id);if(error)alert(error.message);else renderCourierPanel()};
+  if(!assignments?.length){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد طلبات معينة لك حالياً.</div>');return}
+  for(const a of assignments){const o=(orders||[]).find(x=>x.id===a.order_id)||{},d=(details||[]).find(x=>x.order_id===a.order_id)||{};const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<div class="nx-row"><strong>'+nxDeliveryEsc(o.tracking_code||nxDeliveryCode(o.id))+'</strong><span class="nx-status">'+nxDeliveryEsc(nxDeliveryStatusLabel(o.status))+'</span></div><p>'+nxDeliveryEsc(d.item_description||"طرد")+'</p><p>عنوان الاستلام: '+nxDeliveryEsc(d.pickup_address||"راجع الإدارة")+'</p><p>عنوان التسليم: '+nxDeliveryEsc(d.recipient_address||d.delivery_address||"")+'</p><div class="nx-actions"><button data-courier-status="accepted" data-id="'+a.id+'">قبول</button><button data-courier-status="picked_up" data-id="'+a.id+'">استلمت الطرد</button><button data-courier-status="in_transit" data-id="'+a.id+'">في الطريق</button><button data-courier-status="delivery_reported" data-id="'+a.id+'">وصل للمستلم</button><button data-courier-status="customer_refused" data-id="'+a.id+'">رفض المستلم</button><button data-courier-status="return_in_progress" data-id="'+a.id+'">إرجاع الطرد</button><button data-courier-status="returned" data-id="'+a.id+'">تم الإرجاع للمقر</button></div><p class="nx-muted">لا يكتمل الطلب إلا بعد تأكيد الزبون استلامه.</p>';body.append(card)}
+  body.querySelectorAll("[data-courier-status]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("nexora_delivery_courier_update_status",{p_assignment_id:b.dataset.id,p_status:b.dataset.courierStatus,p_details:null});if(error){alert(error.message);b.disabled=false}else renderCourierPanel()});
+ }
+ async function renderAdminPanel(){
+  body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل لوحة إدارة التوصيل...</div>';
+  const [{data:orders,error:oerr},{data:apps,error:aerr},{data:couriers,error:cerr}]=await Promise.all([
+   db.from("nexora_delivery_orders").select("*").order("created_at",{ascending:false}).limit(100),
+   db.from("nexora_delivery_applications").select("*").order("created_at",{ascending:false}),
+   db.from("nexora_delivery_couriers").select("*").order("created_at",{ascending:false})
+  ]);
+  if(oerr||aerr||cerr){body.textContent="تعذر تحميل لوحة الإدارة: "+(oerr||aerr||cerr).message;return}
+  const [{data:details},{data:assignments}]=await Promise.all([
+   db.from("nexora_delivery_order_details").select("*"),
+   db.from("nexora_delivery_assignments").select("*")
+  ]);
+  body.innerHTML='<div class="nx-delivery-card"><h3>طلبات التوصيل ('+(orders||[]).length+')</h3><p class="nx-muted">التعيين متاح للمندوبين المتصلين فقط. لا تظهر بيانات الإدارة الشخصية لأي زبون أو مندوب.</p></div>';
+  for(const o of orders||[]){const d=(details||[]).find(x=>x.order_id===o.id)||{},a=(assignments||[]).find(x=>x.order_id===o.id);const card=document.createElement("div");card.className="nx-delivery-card";const online=(couriers||[]).filter(c=>c.status==="active"&&c.is_online);
+   card.innerHTML='<div class="nx-row"><strong>'+nxDeliveryEsc(o.tracking_code||nxDeliveryCode(o.id))+'</strong><span class="nx-status">'+nxDeliveryEsc(nxDeliveryStatusLabel(o.status))+'</span></div><p>'+nxDeliveryEsc(o.service_type)+' — '+nxDeliveryEsc(d.item_description||"")+'</p><p class="nx-muted">الزبون: '+nxDeliveryEsc(d.customer_name||"")+' | '+nxDeliveryEsc(d.customer_phone||"")+'</p><p>الاستلام: '+nxDeliveryEsc(d.pickup_address||"")+'</p><p>التسليم: '+nxDeliveryEsc(d.delivery_address||"")+'</p><div class="nx-delivery-grid"><div><label>رسوم الخدمة (دج)</label><input class="field" type="number" min="0" id="nxFee_'+o.id+'" value="'+(o.service_fee??"")+'" placeholder="حدد رسوم الخدمة"></div><div><label>مستحق المندوب (دج)</label><input class="field" type="number" min="0" id="nxEarn_'+o.id+'" value="'+(o.courier_earning??"")+'" placeholder="المبلغ"></div></div><p class="nx-muted">خصم العميل الحالي: '+nexoraFormatNumber(o.discount_amount||0)+' دج (من رسوم الخدمة فقط).</p><div class="nx-actions"><button data-save-fee="'+o.id+'">حفظ الرسوم</button><select class="field" id="nxAssign_'+o.id+'" style="max-width:230px"><option value="">اختر مندوباً متصلاً</option>'+online.map(c=>'<option value="'+c.id+'" '+(a?.courier_id===c.id?"selected":"")+'>'+nxDeliveryEsc(c.full_name)+' — '+nxDeliveryEsc(c.phone)+'</option>').join("")+'</select><button data-assign="'+o.id+'">تعيين المندوب</button></div>';
+   body.append(card);
+  }
+  body.querySelectorAll("[data-save-fee]").forEach(b=>b.onclick=async()=>{const id=b.dataset.saveFee,fee=Number(el("nxFee_"+id).value),earning=Number(el("nxEarn_"+id).value);if(!Number.isFinite(fee)||fee<0||!Number.isFinite(earning)||earning<0){alert("أدخل رسوماً ومستحقاً صحيحين.");return}const order=(orders||[]).find(x=>x.id===id);const {count}=await db.from("nexora_delivery_orders").select("id",{count:"exact",head:true}).eq("customer_id",order.customer_id).eq("status","delivered");const discount=(count>0&&count%10===0)?fee*.05:0;const {error}=await db.from("nexora_delivery_orders").update({service_fee:fee,discount_amount:discount,price:fee-discount,courier_earning:earning}).eq("id",id);if(error)alert(error.message);else{alert("تم حفظ رسوم الخدمة. الخصم المحتسب: "+discount+" دج");renderAdminPanel()}});
+  body.querySelectorAll("[data-assign]").forEach(b=>b.onclick=async()=>{const id=b.dataset.assign,cid=el("nxAssign_"+b.dataset.assign).value;if(!cid){alert("اختر مندوباً متصلاً.");return}const c=(couriers||[]).find(x=>x.id===cid);if(!c?.is_online||c.status!=="active"){alert("هذا المندوب غير متصل ولا يمكن تعيين طلب جديد له.");return}const {error}=await db.from("nexora_delivery_assignments").upsert({order_id:id,courier_id:cid,assigned_by:currentUser.id,status:"assigned",updated_at:new Date().toISOString()},{onConflict:"order_id"});if(error){alert(error.message);return}const {error:updateError}=await db.from("nexora_delivery_orders").update({status:"assigned",updated_at:new Date().toISOString()}).eq("id",id);if(updateError)alert(updateError.message);else renderAdminPanel()});
+  body.insertAdjacentHTML("beforeend",'<div class="nx-delivery-card"><h3>طلبات تسجيل المندوبين ('+(apps||[]).filter(a=>a.status==="pending").length+')</h3></div>');
+  for(const a of apps||[]){if(a.status!=="pending")continue;const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<strong>'+nxDeliveryEsc(a.full_name)+'</strong><p>'+nxDeliveryEsc(a.phone)+' — '+nxDeliveryEsc(a.wilaya)+' / '+nxDeliveryEsc(a.municipality)+'</p><p>'+nxDeliveryEsc(a.transport_type)+' | '+(a.has_transport?"يملك وسيلة نقل":"لا يملك وسيلة نقل")+'</p><div class="nx-actions"><button data-approve="'+a.id+'">قبول وتفعيل</button><button data-reject="'+a.id+'">رفض</button></div>';body.append(card)}
+  body.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const a=(apps||[]).find(x=>x.id===b.dataset.approve);const {error}=await db.from("nexora_delivery_applications").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",a.id);if(error){alert(error.message);return}const {error:ce}=await db.from("nexora_delivery_couriers").insert({application_id:a.id,user_id:a.user_id,full_name:a.full_name,phone:a.phone,gender:a.gender,wilaya:a.wilaya,municipality:a.municipality,address:a.address,transport_type:a.transport_type,has_transport:a.has_transport,status:"active",approved_by:currentUser.id,is_online:false});if(ce)alert("تم قبول الطلب لكن تعذر إنشاء حساب المندوب: "+ce.message);renderAdminPanel()});
+  body.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("nexora_delivery_applications").update({status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.reject);if(error)alert(error.message);else renderAdminPanel()});
+  body.insertAdjacentHTML("beforeend",'<div class="nx-delivery-card"><h3>المندوبون ('+(couriers||[]).length+')</h3></div>');
+  for(const c of couriers||[]){const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<div class="nx-row"><strong>'+nxDeliveryEsc(c.full_name)+'</strong><span class="nx-status">'+(c.is_online?"متصل":"غير متصل")+'</span></div><p>'+nxDeliveryEsc(c.phone)+' — '+nxDeliveryEsc(c.wilaya)+' / '+nxDeliveryEsc(c.municipality)+'</p><button data-courier-toggle="'+c.id+'" data-active="'+(c.status==="active"?"1":"0")+'">'+(c.status==="active"?"إيقاف المندوب":"إعادة تفعيل المندوب")+'</button>';body.append(card)}
+  body.querySelectorAll("[data-courier-toggle]").forEach(b=>b.onclick=async()=>{const active=b.dataset.active==="1";const {error}=await db.from("nexora_delivery_couriers").update({status:active?"suspended":"active",is_online:false}).eq("id",b.dataset.courierToggle);if(error)alert(error.message);else renderAdminPanel()});
+ }
+ await changeTab(tab);
+}
+
 async function renderOwnerUserStats(){
  const panel=el("ownerUserStats"),body=el("ownerUserStatsBody");
  if(!panel||!body)return;
