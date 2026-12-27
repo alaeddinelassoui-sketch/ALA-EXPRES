@@ -949,7 +949,7 @@ async function renderNexoraAds(box){
    <button class="primary" id="nxAdSubmit" type="submit">إرسال طلب الترويج</button><div id="nxAdMessage" class="message"></div>
   </form>
  </div>
- <div class="card"><div class="section-title">طلباتي وحالة الحملات</div><div id="nxMyAds" class="empty">جارٍ تحميل طلباتك...</div></div>
+ <div class="card ${nexoraIsOwner()?"":"hidden"}"><div class="section-title">طلبات الترويج — للمالك فقط</div><div id="nxMyAds" class="empty">جارٍ تحميل الطلبات...</div></div>
  <div id="nxAdAdmin" class="card ${nexoraIsOwner()?"":"hidden"}"></div>
  `;
  const form=el("nxAdForm");
@@ -968,8 +968,10 @@ async function renderNexoraAds(box){
  await loadNexoraAdLists();
 }
 async function loadNexoraAdLists(){
- const mine=el("nxMyAds");if(!mine)return;
- mine.textContent="جارٍ تحميل طلباتك...";
+ const mine=el("nxMyAds");
+ if(!nexoraIsOwner()){if(mine)mine.textContent="تم استلام طلبك. تراجع الإدارة الطلبات وتتواصل معك عند الحاجة.";return}
+ if(!mine)return;
+ mine.textContent="جارٍ تحميل طلبات الترويج — للمالك فقط...";
  const {data,error}=await db.from("nexora_ad_campaigns").select("id,campaign_type,title,budget_dzd,duration_days,payment_method,payment_reference,payment_status,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
  if(error){mine.textContent="تعذر تحميل الطلبات: "+error.message+" — نفّذ ملف supabase_nexora_ads.sql في Supabase أولاً.";if(nexoraIsOwner())await renderNexoraAdAdmin();return}
  mine.innerHTML="";if(!data?.length){mine.textContent="لم ترسل أي طلب ترويج بعد.";if(nexoraIsOwner())await renderNexoraAdAdmin();return}
