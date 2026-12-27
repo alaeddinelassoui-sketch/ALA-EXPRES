@@ -1635,14 +1635,10 @@ async function renderNexoraDelivery(box){
   }
 
   if(has("can_view_reports")){
-   const [{count:total,error:totalError},{count:delivered,error:deliveredError},{data:ratings,error:ratingError}]=await Promise.all([
-    db.from("nexora_delivery_orders").select("id",{count:"exact",head:true}),
-    db.from("nexora_delivery_orders").select("id",{count:"exact",head:true}).eq("status","delivered"),
-    db.from("nexora_delivery_ratings").select("rating")
-   ]);
+   const {data:summary,error}=await db.rpc("nexora_delivery_staff_report_summary");
    const section=document.createElement("div");section.className="nx-delivery-card";const title=document.createElement("h3");title.textContent="تقارير التوصيل";section.append(title);
-   if(totalError||deliveredError||ratingError){const note=document.createElement("p");note.textContent="تعذر تحميل بعض الإحصائيات: "+(totalError||deliveredError||ratingError).message;section.append(note)}
-   else{const average=ratings?.length?ratings.reduce((sum,x)=>sum+Number(x.rating||0),0)/ratings.length:0;const stats=document.createElement("p");stats.textContent="إجمالي الطلبات: "+(total??0)+" • الطلبات المسلّمة: "+(delivered??0)+" • متوسط التقييم: "+(ratings?.length?average.toFixed(1)+"/5":"لا يوجد تقييم بعد");section.append(stats)}
+   if(error){const note=document.createElement("p");note.textContent="تعذر تحميل التقارير: "+error.message;section.append(note)}
+   else{const stats=document.createElement("p");const x=summary?.[0]||{};stats.textContent="إجمالي الطلبات: "+(x.total_orders??0)+" • الطلبات المسلّمة: "+(x.delivered_orders??0)+" • متوسط التقييم: "+(x.rating_count?Number(x.average_rating||0).toFixed(1)+"/5":"لا يوجد تقييم بعد")+" • عدد التقييمات: "+(x.rating_count??0);section.append(stats)}
    body.append(section);
   }
 
