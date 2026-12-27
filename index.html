@@ -159,6 +159,27 @@ body.dark .quick-dot{border-color:#202a3a}
 .comment-send{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--blue);color:#fff;font-size:18px;display:grid;place-items:center;transform:scaleX(-1)}
 .comment-send:disabled{opacity:.55}
 @media(max-width:600px){.post-reaction-picker{right:-5px;gap:4px;padding:7px 8px}.post-reaction-picker button{flex-basis:36px;width:36px;height:36px;font-size:25px}.comment-list{max-height:360px}}
+
+/* Facebook-style compact reaction strip and dedicated comments screen */
+.post-reaction-picker{display:flex!important;flex-wrap:nowrap!important;gap:0!important;white-space:nowrap;padding:5px 9px;border-radius:28px;background:var(--card);box-shadow:0 5px 22px #0003;overflow:visible}
+.post-reaction-picker.hidden{display:none!important}
+.post-reaction-picker button{flex:0 0 37px!important;width:37px!important;height:37px!important;margin:0 0 0 -4px;padding:0;border:2px solid var(--card);border-radius:50%;background:transparent;font-size:27px;line-height:1;transition:transform .13s}
+.post-reaction-picker button:first-child{margin-right:0}
+.post-reaction-picker button:active{transform:scale(1.22)}
+.reaction-control{position:relative}
+.reaction-control .post-reaction-picker{position:absolute;z-index:40;bottom:calc(100% + 8px);right:0}
+.comments-screen{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;color:var(--text)}
+.comments-screen-head{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 4px #0001}
+.comments-screen-head button{width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--text);font-size:23px}
+.comments-screen-head strong{font-size:18px}
+.comments-screen-post{padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.comments-screen-list{flex:1;overflow-y:auto;padding:10px 12px 18px}
+.comments-screen-list .comment{background:var(--card);border-radius:18px;padding:12px;margin:8px 0;box-shadow:0 1px 2px #0000000a}
+.comments-screen-list .comment-child{margin-right:24px;background:color-mix(in srgb,var(--card) 82%,var(--blue) 18%);border-right:3px solid #8aa9e9}
+.comments-screen-composer{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -3px 12px #0000000a}
+.comments-screen-composer .field{flex:1;min-width:0;margin:0;border:0;border-radius:24px;background:var(--bg);height:43px;padding:10px 16px}
+.comments-screen-composer .comment-send{width:42px;height:42px;flex:0 0 42px}
+
 </style>
 </head>
 <body>
@@ -256,7 +277,7 @@ async function renderPost(post,list){
  const [reactionCounts,comments,myLike]=await Promise.all([db.rpc("nexora_post_reaction_counts",{target_post_id:post.id}),db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);
  if(reactionCounts.error){const e=document.createElement("div");e.className="muted";e.textContent="تعذر تحميل إحصائيات التفاعلات: "+reactionCounts.error.message;card.append(e)}
  const reactionBar=document.createElement("div");reactionBar.className="post-reaction-bar";
- const emojis=["👍","❤️","😂","😮","😢","😡"];
+ const emojis=["😘","❤️","😂","👌","😉","😭"];
  function drawReactionCounts(){reactionBar.innerHTML="";const counts={};(reactionCounts.data||[]).forEach(x=>{const em=x.emoji||"👍";counts[em]=Number(x.reaction_count)||0});emojis.forEach(emoji=>{if(!counts[emoji])return;const b=document.createElement("span");b.className="post-reaction-count"+(myLike.data?.emoji===emoji?" selected":"");b.textContent=emoji+" "+counts[emoji];reactionBar.append(b)})}
  async function refreshReactionUI(){const [countsResult,myLikeResult]=await Promise.all([db.rpc("nexora_post_reaction_counts",{target_post_id:post.id}),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);if(countsResult.error||myLikeResult.error){alert("تعذر تحديث التفاعلات: "+(countsResult.error||myLikeResult.error).message);return false}reactionCounts.data=countsResult.data||[];myLike.data=myLikeResult.data||null;likeBtn.textContent=(myLike.data?.emoji||"👍")+" إعجاب";likeBtn.classList.toggle("liked",!!myLike.data);drawReactionCounts();return true}
  drawReactionCounts();
@@ -275,18 +296,28 @@ async function renderPost(post,list){
  reactionControl.append(likeBtn,picker);
  const shareBtn=document.createElement("button");shareBtn.type="button";shareBtn.textContent="↗ مشاركة";shareBtn.onclick=()=>openReshareDialog(post);
  const cb=document.createElement("button");cb.type="button";cb.textContent="💬 التعليقات ("+(comments.count||0)+")";
- const area=document.createElement("div");area.className="comment-area hidden";
- const composer=document.createElement("div");composer.className="comment-composer";
- const avatar=document.createElement("div");avatar.className="comment-avatar";
- if(currentProfile?.avatar_url){const img=document.createElement("img");img.src=currentProfile.avatar_url;img.alt="";avatar.append(img)}else avatar.textContent=(safeName().trim().charAt(0)||"م");
- const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";
- const send=document.createElement("button");send.className="comment-send";send.type="button";send.textContent="➤";send.title="إرسال التعليق";send.setAttribute("aria-label","إرسال التعليق");
- composer.append(avatar,input,send);
- const cl=document.createElement("div");cl.className="comment-list";
- send.onclick=async()=>{const t=input.value.trim();if(!t)return;send.disabled=true;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:t});send.disabled=false;if(error){alert("تعذر إضافة تعليق: "+error.message);return}input.value="";await loadComments(post.id,cl,post);const {count}=await db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);cb.textContent="💬 التعليقات ("+(count||0)+")"};
- cb.onclick=()=>{area.classList.toggle("hidden");if(!area.classList.contains("hidden")){loadComments(post.id,cl,post);input.focus()}};
+ cb.onclick=()=>openCommentsScreen(post,cb);
  actions.append(reactionControl,cb,shareBtn);
- area.append(cl,composer);card.append(reactionBar,actions,area);list.append(card);
+ card.append(reactionBar,actions);list.append(card);
+}
+function openCommentsScreen(post,button){
+ const screen=document.createElement("section");screen.className="comments-screen";
+ const head=document.createElement("div");head.className="comments-screen-head";
+ const back=document.createElement("button");back.type="button";back.textContent="‹";back.setAttribute("aria-label","رجوع");back.onclick=()=>screen.remove();
+ const title=document.createElement("strong");title.textContent="التعليقات";
+ head.append(back,title);
+ const summary=document.createElement("div");summary.className="comments-screen-post";summary.textContent=post.content||"التعليقات على المنشور";
+ const list=document.createElement("div");list.className="comments-screen-list";
+ const composer=document.createElement("div");composer.className="comments-screen-composer";
+ const avatar=document.createElement("div");avatar.className="avatar";
+ if(currentProfile?.avatar_url){const img=document.createElement("img");img.src=currentProfile.avatar_url;img.alt="";avatar.append(img)}else avatar.textContent=(safeName().trim().charAt(0)||"م");
+ const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";input.setAttribute("aria-label","اكتب تعليقاً");
+ const send=document.createElement("button");send.className="comment-send";send.type="button";send.textContent="➤";send.title="إرسال التعليق";
+ composer.append(avatar,input,send);screen.append(head,summary,list,composer);document.body.append(screen);
+ async function refreshCount(){const {count,error}=await db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);if(!error)button.textContent="💬 التعليقات ("+(count||0)+")"}
+ send.onclick=async()=>{const content=input.value.trim();if(!content)return;send.disabled=true;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content});send.disabled=false;if(error){alert("تعذر إضافة تعليق: "+error.message);return}input.value="";await loadComments(post.id,list,post);await refreshCount();input.focus()};
+ input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send.click()}};
+ loadComments(post.id,list,post);input.focus();
 }
 async function openReshareDialog(post){
  const wrap=document.createElement("div");wrap.className="modal";
@@ -353,7 +384,7 @@ function openPostPermissionEditor(post,field){
 }
 async function setPostReaction(id,emoji){const {data,error}=await db.from("likes").select("id,emoji").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(error){alert("تعذر قراءة تفاعلك: "+error.message);return false}if(data?.emoji===emoji){const {error:delError}=await db.from("likes").delete().eq("id",data.id);if(delError){alert("تعذر إزالة التفاعل: "+delError.message);return false}return true}const payload={post_id:id,user_id:currentUser.id,emoji};const result=data?await db.from("likes").update({emoji}).eq("id",data.id):await db.from("likes").insert(payload);if(result.error){alert("تعذر حفظ التفاعل: "+result.error.message);return false}return true}
 async function loadComments(id,box,post){box.textContent="جارٍ تحميل التعليقات...";const {data,error}=await db.from("comments").select("*").eq("post_id",id).order("created_at",{ascending:true});if(error){box.textContent=error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد تعليقات بعد.";return}for(const c of data.filter(x=>!x.parent_id))box.append(makeComment(c,data,post))}
-function makeComment(c,all,post){const box=document.createElement("div");box.className="comment";const a=document.createElement("div");a.className="muted";a.textContent=c.user_id===currentUser.id?"أنت":"عضو";const t=document.createElement("div");t.textContent=c.content;box.append(a,t);const tools=document.createElement("div");tools.className="comment-tools";const reply=document.createElement("button");reply.textContent="رد";reply.onclick=()=>{if(box.querySelector(".reply-input"))return;const i=document.createElement("input");i.className="field reply-input";i.placeholder="اكتب ردك...";const s=document.createElement("button");s.className="secondary";s.textContent="إرسال";s.onclick=async()=>{if(!i.value.trim())return;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:i.value.trim(),parent_id:c.id});if(error){alert(error.message);return}await loadComments(post.id,box.closest("article").querySelector(".comment-area")||box.parentElement,post)};box.append(i,s)};tools.append(reply);if(c.user_id===currentUser.id||post.user_id===currentUser.id){const d=document.createElement("button");d.textContent="حذف";d.onclick=async()=>{if(!confirm("هل تريد حذف التعليق؟"))return;const {error}=await db.from("comments").delete().eq("id",c.id);if(error){alert(error.message);return}await loadComments(post.id,box.parentElement,post)};tools.append(d)}box.append(tools);for(const child of all.filter(x=>x.parent_id===c.id)){const ch=makeComment(child,all,post);ch.classList.add("comment-child");box.append(ch)}return box}
+function makeComment(c,all,post){const box=document.createElement("div");box.className="comment";const a=document.createElement("div");a.className="muted";a.textContent=c.user_id===currentUser.id?"أنت":"عضو";const t=document.createElement("div");t.textContent=c.content;box.append(a,t);const tools=document.createElement("div");tools.className="comment-tools";const reply=document.createElement("button");reply.textContent="رد";reply.onclick=()=>{if(box.querySelector(".reply-input"))return;const i=document.createElement("input");i.className="field reply-input";i.placeholder="اكتب ردك...";const s=document.createElement("button");s.className="secondary";s.textContent="إرسال";s.onclick=async()=>{if(!i.value.trim())return;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:i.value.trim(),parent_id:c.id});if(error){alert(error.message);return}await loadComments(post.id,box.closest(".comments-screen-list")||box.closest(".comment-list")||box.parentElement,post)};box.append(i,s)};tools.append(reply);if(c.user_id===currentUser.id||post.user_id===currentUser.id){const d=document.createElement("button");d.textContent="حذف";d.onclick=async()=>{if(!confirm("هل تريد حذف التعليق؟"))return;const {error}=await db.from("comments").delete().eq("id",c.id);if(error){alert(error.message);return}await loadComments(post.id,box.parentElement,post)};tools.append(d)}box.append(tools);for(const child of all.filter(x=>x.parent_id===c.id)){const ch=makeComment(child,all,post);ch.classList.add("comment-child");box.append(ch)}return box}
 async function deletePost(id){if(!confirm("هل تريد حذف هذا المنشور؟"))return;const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error){alert(error.message);return}await loadPosts();await loadStats()}
 async function loadProfile(){const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();if(error)console.warn(error.message);currentProfile=data||{};const meta=currentUser.user_metadata||{};el("profileDisplayName").value=currentProfile.display_name||meta.full_name||"";el("profileUsername").value=currentProfile.username||"";el("profileBio").value=currentProfile.bio||"";el("profileName").textContent=el("profileDisplayName").value;el("profilePhoto").src=currentProfile.avatar_url||"";el("hideFriends").checked=!!currentProfile.hide_friends;el("hideFollowers").checked=!!currentProfile.hide_followers;const av=currentProfile.avatar_url?'<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">':escapeHTML(safeName().charAt(0));el("avatar").innerHTML=av;el("drawerAvatar").innerHTML=av;el("displayName").textContent=safeName();el("drawerName").textContent=safeName()}
 async function loadStats(){const [p,f,fr]=await Promise.all([db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",currentUser.id),db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),db.from("friend_requests").select("id",{count:"exact",head:true}).eq("status","accepted").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)]);el("postsCount").textContent=p.error?"—":p.count||0;el("followersCount").textContent=f.error?"—":f.count||0;el("friendsCount").textContent=fr.error?"—":fr.count||0}
