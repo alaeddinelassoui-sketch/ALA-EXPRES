@@ -1258,6 +1258,8 @@ async function renderNexoraDelivery(box){
   if(!orders?.length){body.innerHTML='<div class="nx-empty">لا توجد طلبات بعد. يمكنك إنشاء طلب جديد من الأعلى.</div>';return}
   const {data:details}=await db.from("nexora_delivery_order_details").select("*").eq("customer_id",currentUser.id);
   const {data:events}=await db.from("nexora_delivery_events").select("*").in("order_id",orders.map(o=>o.id)).order("created_at",{ascending:true});
+  const {data:thread}=await db.from("nexora_delivery_conversations").select("id").eq("customer_id",currentUser.id).maybeSingle();
+  const {data:chatMessages}=thread?await db.from("nexora_delivery_messages").select("*").eq("conversation_id",thread.id).order("created_at",{ascending:true}):{data:[]};
   const done=orders.filter(o=>o.status==="delivered").length;
   body.innerHTML='<div class="nx-delivery-card"><strong>طلباتك المكتملة: '+done+'</strong><p class="nx-muted">بعد كل 10 طلبات مكتملة تحصل على خصم 5% من رسوم الخدمة للطلب التالي. لا يشمل الخصم ثمن المشتريات.</p></div>';
   for(const o of orders){
@@ -1267,10 +1269,19 @@ async function renderNexoraDelivery(box){
    const fee=o.service_fee==null?"بانتظار تحديد رسوم الخدمة":nexoraFormatNumber(o.service_fee-(o.discount_amount||0))+" دج";
    const card=document.createElement("div");card.className="nx-delivery-card";
    card.innerHTML='<div class="nx-row"><strong>طلب '+nxDeliveryEsc(o.service_type==="purchase"?"شراء وتوصيل":o.service_type==="transport"?"نقل غرض":"إرسال طرد")+'</strong><span class="nx-status">'+nxDeliveryEsc(nxDeliveryStatusLabel(o.status))+'</span></div><p>كود التتبع: <span class="nx-code">'+nxDeliveryEsc(o.tracking_code||nxDeliveryCode(o.id))+'</span></p><p class="nx-muted">'+nxDeliveryEsc(nexoraFormatDate(o.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</p><p>'+nxDeliveryEsc(d.item_description||"")+'</p><p>رسوم الخدمة: <strong>'+fee+'</strong></p><p class="nx-muted">الدفع نقداً فقط. لا تعرض هذه البطاقة بيانات المرسل أو المستلم.</p>'+
+    (o.status==="under_review"&&o.service_fee!=null?'<div class="nx-actions"><button class="primary" data-quote-accept="'+o.id+'">أوافق على السعر وابدأ التنفيذ</button><button data-quote-decline="'+o.id+'">لا أوافق</button></div>':"")+
     (canConfirm?'<button class="primary" data-confirm="'+o.id+'">تأكيد استلام الطرد</button>':"")+
     '<details><summary>تفاصيل حالة الطلب</summary><div class="nx-event">تم إنشاء الطلب — '+nxDeliveryEsc(nexoraFormatDate(o.created_at,{dateStyle:"short",timeStyle:"short"}))+'</div>'+evs.map(x=>'<div class="nx-event">'+nxDeliveryEsc(nxDeliveryStatusLabel(x.event_type))+' <span class="nx-muted">'+nxDeliveryEsc(nexoraFormatDate(x.created_at,{dateStyle:"short",timeStyle:"short"}))+'</span></div>').join("")+'</details>';
    body.append(card);
   }
+  if(thread){
+   const chat=document.createElement("div");chat.className="nx-delivery-card";
+   const heading=document.createElement("h3");heading.textContent="محادثتك الدائمة مع إدارة NEXORA";chat.append(heading);
+   for(const m of chatMessages||[]){const item=document.createElement("div");item.className="nx-event";const who=document.createElement("strong");who.textContent=m.sender_role==="customer"?"أنت":"إدارة NEXORA";const msg=document.createElement("p");msg.textContent=m.message;const when=document.createElement("span");when.className="nx-muted";when.textContent=nexoraFormatDate(m.created_at,{dateStyle:"short",timeStyle:"short"});item.append(who,msg,when);chat.append(item)}
+   const input=document.createElement("textarea");input.className="field";input.id="nxCustomerMessage";input.rows=2;input.placeholder="اكتب رسالتك إلى إدارة NEXORA";chat.append(input);
+   const send=document.createElement("button");send.className="primary";send.textContent="إرسال الرسالة";send.onclick=async()=>{const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await db.from("nexora_delivery_messages").insert({conversation_id:thread.id,sender_id:currentUser.id,sender_role:"customer",message:value});if(error){alert(error.message);send.disabled=false}else renderCustomerOrders()};chat.append(send);body.append(chat);
+  }
+  body.querySelectorAll("[data-quote-accept],[data-quote-decline]").forEach(b=>b.onclick=async()=>{const accept=!!b.dataset.quoteAccept;const id=b.dataset.quoteAccept||b.dataset.quoteDecline;const {error}=await db.rpc("nexora_delivery_customer_quote_response",{p_order_id:id,p_accept:accept});if(error)alert(error.message);else renderCustomerOrders()});
   body.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("nexora_delivery_confirm_receipt",{p_order_id:b.dataset.confirm});if(error){alert(error.message);b.disabled=false}else renderCustomerOrders()});
  }
  async function renderCourierApplication(){
