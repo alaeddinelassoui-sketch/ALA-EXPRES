@@ -1266,19 +1266,19 @@ async function renderNexoraDelivery(box){
    ev.preventDefault();const btn=ev.submitter;btn.disabled=true;const msg=el("nxOrderMessage");msg.textContent="جارٍ إرسال الطلب...";
    try{
     const service=el("nxService").value;
+    const parcelFile=el("nxParcelPhoto").files?.[0];
+    if(parcelFile&&(!["image/jpeg","image/png","image/webp"].includes(parcelFile.type)||parcelFile.size>5*1024*1024))throw new Error("الصورة يجب أن تكون JPG أو PNG أو WEBP وألا تتجاوز 5MB");
     const {data:order,error}=await db.from("nexora_delivery_orders").insert({customer_id:currentUser.id,service_type:service,status:"new"}).select("id").single();
     if(error)throw error;
     const senderName=el("nxSenderName").value.trim(),senderSurname=el("nxSenderSurname").value.trim();
     const recipientName=el("nxRecipientName").value.trim(),recipientSurname=el("nxRecipientSurname").value.trim();
     const pickup=el("nxPickupMethod").value;
-    let photoPath=null;const parcelFile=el("nxParcelPhoto").files?.[0];
+    let photoPath=null;
     if(parcelFile){
-     const allowed=["image/jpeg","image/png","image/webp"];
-     if(!allowed.includes(parcelFile.type)||parcelFile.size>5*1024*1024)throw new Error("الصورة يجب أن تكون JPG أو PNG أو WEBP وألا تتجاوز 5MB");
      const ext=parcelFile.type==="image/jpeg"?"jpg":parcelFile.type==="image/png"?"png":"webp";
      photoPath="orders/"+order.id+"/"+currentUser.id+"/"+Date.now()+"."+ext;
      const {error:uploadError}=await db.storage.from("nexora-delivery-files").upload(photoPath,parcelFile,{contentType:parcelFile.type,upsert:false});
-     if(uploadError)throw uploadError;
+     if(uploadError){await db.from("nexora_delivery_orders").delete().eq("id",order.id);throw uploadError}
     }
     const details={order_id:order.id,customer_id:currentUser.id,customer_name:senderName+" "+senderSurname,customer_phone:el("nxSenderPhone").value.trim(),pickup_contact:senderName+" "+senderSurname,pickup_phone:el("nxSenderPhone").value.trim(),pickup_address:pickup==="office"?"مقر NEXORA - يسلمها الزبون بنفسه":el("nxSenderAddress").value.trim(),delivery_address:el("nxRecipientAddress").value.trim()+", "+el("nxRecipientMunicipality").value.trim()+", "+el("nxRecipientWilaya").value.trim(),item_description:el("nxItem").value.trim(),item_size:el("nxItemSize").value.trim()||null,approximate_weight:el("nxWeight").value?Number(el("nxWeight").value):null,purchase_budget:el("nxBudget").value?Number(el("nxBudget").value):null,notes:el("nxNotes").value.trim()||null,payment_method:"cash_on_delivery",sender_surname:senderSurname,sender_wilaya:el("nxSenderWilaya").value.trim(),sender_municipality:el("nxSenderMunicipality").value.trim(),sender_address:el("nxSenderAddress").value.trim(),pickup_method:pickup,recipient_name:recipientName,recipient_surname:recipientSurname,recipient_phone:el("nxRecipientPhone").value.trim(),recipient_wilaya:el("nxRecipientWilaya").value.trim(),recipient_municipality:el("nxRecipientMunicipality").value.trim(),recipient_address:el("nxRecipientAddress").value.trim(),photo_url:photoPath};
     const {error:detailError}=await db.from("nexora_delivery_order_details").insert(details);
