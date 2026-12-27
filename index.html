@@ -1603,19 +1603,35 @@ async function renderNexoraDelivery(box){
      const head=document.createElement("strong");head.textContent=(o.tracking_code||nxDeliveryCode(o.id))+" — "+nxDeliveryStatusLabel(o.status);card.append(head);
      const desc=document.createElement("p");desc.textContent=(o.service_type==="purchase"?"شراء وتوصيل":o.service_type==="transport"?"نقل غرض":"إرسال طرد")+" • "+nexoraFormatDate(o.created_at,{dateStyle:"medium",timeStyle:"short"});card.append(desc);
      if(has("can_view_customer_data")){const customer=document.createElement("p");customer.className="nx-muted";customer.textContent="الزبون: "+(d.customer_name||"—")+" • "+(d.customer_phone||"—");card.append(customer);const address=document.createElement("p");address.textContent="الاستلام: "+(d.purchase_place_name||d.pickup_address||"—")+" • التسليم: "+(d.delivery_address||"—");card.append(address);const item=document.createElement("p");item.textContent=d.item_description||"";card.append(item)}
-     if(has("can_manage_prices")){const price=document.createElement("p");price.textContent="رسوم الخدمة: "+(o.service_fee==null?"غير محددة":nexoraFormatNumber(o.service_fee))+" دج • مستحق المندوب: "+(o.courier_earning==null?"غير محدد":nexoraFormatNumber(o.courier_earning))+" دج";card.append(price)}
+     if(has("can_manage_prices")){
+      const price=document.createElement("p");price.textContent="رسوم الخدمة: "+(o.service_fee==null?"غير محددة":nexoraFormatNumber(o.service_fee))+" دج • مستحق المندوب: "+(o.courier_earning==null?"غير محدد":nexoraFormatNumber(o.courier_earning))+" دج";card.append(price);
+      const fee=document.createElement("input");fee.className="field";fee.type="number";fee.min="0";fee.placeholder="رسوم الخدمة بالدج";fee.value=o.service_fee??"";
+      const earning=document.createElement("input");earning.className="field";earning.type="number";earning.min="0";earning.placeholder="مستحق المندوب بالدج";earning.value=o.courier_earning??"";
+      const savePrice=document.createElement("button");savePrice.className="primary";savePrice.textContent="حفظ السعر وإرساله للزبون";
+      savePrice.onclick=async()=>{const fv=Number(fee.value),ev=Number(earning.value);if(!fee.value||!earning.value||!Number.isFinite(fv)||!Number.isFinite(ev)||fv<0||ev<0){alert("أدخل الرسوم ومستحق المندوب بشكل صحيح.");return}savePrice.disabled=true;const {error}=await db.rpc("nexora_staff_set_delivery_price",{p_order_id:o.id,p_service_fee:fv,p_courier_earning:ev});if(error){alert(error.message);savePrice.disabled=false}else{alert("تم حفظ عرض السعر وإرساله للزبون للموافقة.");renderStaffPanel()}};
+      card.append(fee,earning,savePrice);
+     }
+     if(has("can_assign_couriers")&&["accepted","assigned"].includes(o.status)){
+      const select=document.createElement("select");select.className="field";const first=document.createElement("option");first.value="";first.textContent="اختر مندوباً متصلاً";select.append(first);
+      for(const c of availableCouriers){const option=document.createElement("option");option.value=c.id;option.textContent=c.full_name+" — "+c.phone;select.append(option)}
+      const assign=document.createElement("button");assign.className="primary";assign.textContent="تعيين المندوب";
+      assign.onclick=async()=>{if(!select.value){alert("اختر مندوباً متصلاً.");return}assign.disabled=true;const {error}=await db.rpc("nexora_staff_assign_delivery_courier",{p_order_id:o.id,p_courier_id:select.value});if(error){alert(error.message);assign.disabled=false}else renderStaffPanel()};
+      card.append(select,assign);
+     }
      section.append(card);
     }
    }
    body.append(section);
   }
 
-  if(has("can_manage_couriers")){
+  let availableCouriers=[];
+  if(has("can_manage_couriers")||has("can_assign_couriers")){
    const {data:couriers,error}=await db.from("nexora_delivery_couriers").select("id,full_name,phone,transport_type,status,is_online,age,gender").order("created_at",{ascending:false});
+   availableCouriers=(couriers||[]).filter(c=>c.status==="active"&&c.is_online);
    const section=document.createElement("div");section.className="nx-delivery-card";const title=document.createElement("h3");title.textContent="إدارة المندوبين";section.append(title);
    if(error){const note=document.createElement("p");note.textContent="تعذر تحميل المندوبين: "+error.message;section.append(note)}
-   else for(const c of couriers||[]){const row=document.createElement("div");row.className="nx-event";const name=document.createElement("strong");name.textContent=c.full_name+" — "+(c.is_online?"متصل":"غير متصل");const meta=document.createElement("p");meta.textContent=c.phone+" • "+nxCourierTransportLabel(c.transport_type)+" • "+(c.status==="active"?"نشط":"موقوف");row.append(name,meta);section.append(row)}
-   body.append(section);
+   else if(has("can_manage_couriers")) for(const c of couriers||[]){const row=document.createElement("div");row.className="nx-event";const name=document.createElement("strong");name.textContent=c.full_name+" — "+(c.is_online?"متصل":"غير متصل");const meta=document.createElement("p");meta.textContent=c.phone+" • "+nxCourierTransportLabel(c.transport_type)+" • "+(c.status==="active"?"نشط":"موقوف");const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=c.status==="active"?"إيقاف المندوب":"إعادة تفعيله";toggle.onclick=async()=>{toggle.disabled=true;const {error}=await db.rpc("nexora_staff_set_courier_active",{p_courier_id:c.id,p_active:c.status!=="active"});if(error){alert(error.message);toggle.disabled=false}else renderStaffPanel()};row.append(name,meta,toggle);section.append(row)}
+   if(has("can_manage_couriers"))body.append(section);
   }
 
   if(has("can_view_reports")){
@@ -1634,7 +1650,13 @@ async function renderNexoraDelivery(box){
   if(has("can_manage_complaints"))await renderDeliveryComplaints(body,false);
 
   if(has("can_manage_settings")){const note=document.createElement("div");note.className="nx-delivery-card";note.innerHTML="<h3>إعدادات التوصيل</h3><p class='nx-muted'>يمكنك الاطلاع على إعدادات الخدمة. تعديل إعدادات النظام الحساسة يبقى محصوراً بإدارة NEXORA حالياً.</p>";body.append(note)}
-  if(has("can_manage_staff")){const note=document.createElement("div");note.className="nx-delivery-card";note.innerHTML="<h3>إدارة الموظفين</h3><p class='nx-muted'>إدارة صلاحيات الموظفين وتفعيلهم أو إيقافهم متاحة من لوحة مالك التطبيق فقط لحماية صلاحيات الحسابات.</p>";body.append(note)}
+  if(has("can_manage_staff")){
+   const section=document.createElement("div");section.className="nx-delivery-card";const title=document.createElement("h3");title.textContent="إدارة حالة الموظفين";section.append(title);
+   const {data:members,error}=await db.from("nexora_delivery_staff").select("id,user_id,is_active").order("created_at",{ascending:false});
+   if(error){const note=document.createElement("p");note.textContent="تعذر تحميل قائمة الموظفين: "+error.message;section.append(note)}
+   else for(const member of members||[]){const row=document.createElement("div");row.className="nx-event";const label=document.createElement("strong");label.textContent="حساب موظف: "+member.user_id;const state=document.createElement("p");state.textContent=member.is_active?"نشط":"موقوف";const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=member.is_active?"إيقاف":"إعادة تفعيل";toggle.onclick=async()=>{toggle.disabled=true;const {error}=await db.rpc("nexora_staff_set_delivery_staff_active",{p_staff_id:member.id,p_active:!member.is_active});if(error){alert(error.message);toggle.disabled=false}else renderStaffPanel()};row.append(label,state,toggle);section.append(row)}
+   body.append(section);
+  }
  }
  async function renderAdminPanel(){
   body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل لوحة إدارة التوصيل...</div>';
