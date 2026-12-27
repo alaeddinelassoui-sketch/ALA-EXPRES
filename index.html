@@ -707,7 +707,10 @@ async function renderJamendoMusic(box,onSelect=null){
  const note=document.createElement("div");note.className="nx-music-note";note.textContent="المقاطع الخارجية مقدمة عبر Jamendo. أما المقاطع التي يضيفها مسؤول NEXORA فتُدار من مكتبة التطبيق.";
  head.append(intro,search);wrap.append(head,tabs,status,results,note);box.append(wrap);
  const NEXORA_MUSIC_OWNER_ID="3ec455f7-810c-42db-a51c-534393ba2856";
- const isAdmin=!!(currentUser&&currentUser.id===NEXORA_MUSIC_OWNER_ID);
+ const isOwner=!!(currentUser&&currentUser.id===NEXORA_MUSIC_OWNER_ID);
+ let isAdmin=isOwner;
+ let permissionCheckError=null;
+ if(currentUser&&!isOwner){const permissionResult=await db.rpc("is_nexora_music_admin");if(permissionResult.error)permissionCheckError=permissionResult.error;else isAdmin=permissionResult.data===true;}
  const clientId="d1eb9a82";
  function safeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  function trackCard(track,local=false){
@@ -871,6 +874,50 @@ async function renderJamendoMusic(box,onSelect=null){
    finally{save.disabled=false}
   };
   details.append(selectedSource,title,artist,category,state,coverUrl,save,back,adminStatus);
+  if(isOwner){
+   const staffPanel=document.createElement("section");staffPanel.className="nx-music-admin";
+   const staffTitle=document.createElement("strong");staffTitle.textContent="إدارة صلاحيات الموظفين";
+   const staffHint=document.createElement("div");staffHint.className="muted";staffHint.textContent="أدخل معرّف حساب الموظف (User ID) لمنحه صلاحية إدارة مكتبة الموسيقى. يمكنك سحبها في أي وقت.";
+   const staffId=document.createElement("input");staffId.className="field";staffId.placeholder="معرّف حساب الموظف UUID";staffId.type="text";staffId.autocomplete="off";
+   const grantButton=document.createElement("button");grantButton.type="button";grantButton.className="primary";grantButton.textContent="منح صلاحية الموسيقى";
+   const staffStatus=document.createElement("div");staffStatus.className="muted";
+   const staffList=document.createElement("div");staffList.className="nx-music-results";
+   async function loadMusicStaff(){
+    staffList.innerHTML="";staffStatus.textContent="جارٍ تحميل الموظفين المصرح لهم...";
+    const {data,error}=await db.from("music_admin_permissions").select("user_id,created_at").order("created_at",{ascending:false});
+    if(error){staffStatus.textContent="تعذر تحميل الصلاحيات: "+error.message;return}
+    if(!data||!data.length){staffStatus.textContent="لا يوجد موظفون مصرح لهم حالياً.";return}
+    staffStatus.textContent="الموظفون المصرح لهم:";
+    data.forEach(member=>{
+     const row=document.createElement("div");row.className="nx-track";
+     const label=document.createElement("span");label.textContent=member.user_id;
+     const revoke=document.createElement("button");revoke.type="button";revoke.className="danger";revoke.textContent="سحب الصلاحية";
+     revoke.onclick=async()=>{
+      if(!confirm("هل تريد سحب صلاحية إدارة الموسيقى من هذا الحساب؟"))return;
+      revoke.disabled=true;
+      const result=await db.from("music_admin_permissions").delete().eq("user_id",member.user_id);
+      if(result.error){staffStatus.textContent="تعذر سحب الصلاحية: "+result.error.message;revoke.disabled=false;return}
+      await loadMusicStaff();
+     };
+     row.append(label,revoke);staffList.append(row);
+    });
+   }
+   grantButton.onclick=async()=>{
+    const userId=staffId.value.trim();
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){staffStatus.textContent="أدخل UUID صحيحاً لحساب الموظف.";return}
+    if(userId===NEXORA_MUSIC_OWNER_ID){staffStatus.textContent="المالك لديه الصلاحية أصلاً.";return}
+    grantButton.disabled=true;staffStatus.textContent="جارٍ منح الصلاحية...";
+    const {error}=await db.from("music_admin_permissions").insert({user_id:userId,granted_by:currentUser.id});
+    if(error){staffStatus.textContent=error.code==="23505"?"هذا الموظف لديه الصلاحية بالفعل.":"تعذر منح الصلاحية: "+error.message;grantButton.disabled=false;return}
+    staffId.value="";staffStatus.textContent="تم منح صلاحية إدارة الموسيقى.";
+    grantButton.disabled=false;await loadMusicStaff();
+   };
+   staffPanel.append(staffTitle,staffHint,staffId,grantButton,staffStatus,staffList);
+   admin.append(staffPanel);
+   loadMusicStaff();
+  }else if(permissionCheckError){
+   const warning=document.createElement("div");warning.className="muted";warning.textContent="تعذر التحقق من صلاحية إدارة الموسيقى: "+permissionCheckError.message;admin.append(warning);
+  }
   admin.append(adminTitle,add,sourcePanel,details);wrap.append(admin);
  }
  for(const [value,label] of categories){const b=document.createElement("button");b.type="button";b.textContent=label;b.className=value===active?"active":"";b.onclick=()=>{active=value;tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));render()};tabs.append(b)}
