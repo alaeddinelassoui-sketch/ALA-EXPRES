@@ -1214,6 +1214,32 @@ async function renderNexoraDelivery(box){
   await showOther("messages");
   await openNexoraConversation(conversationId,"NEXORA");
  }
+ async function renderDeliveryComplaints(target,isOwner){
+  const {data:complaints,error}=await db.rpc(isOwner?"nexora_owner_view_delivery_complaints":"nexora_staff_view_delivery_complaints");
+  const section=document.createElement("div");section.className="nx-delivery-card";
+  const heading=document.createElement("h3");heading.textContent="شكاوى التوصيل ("+(complaints||[]).length+")";section.append(heading);
+  if(error){const note=document.createElement("p");note.textContent="تعذر تحميل الشكاوى: "+error.message;section.append(note);target.append(section);return}
+  if(!complaints?.length){const note=document.createElement("p");note.className="nx-muted";note.textContent="لا توجد شكاوى مسجلة حالياً.";section.append(note)}
+  const labels={delivery_not_received:"لم يصل الطرد",false_delivery_report:"تأكيد تسليم غير صحيح",customer_refused:"رفض الاستلام",item_damaged:"غرض تالف",item_missing:"غرض ناقص",courier_issue:"مشكلة مع المندوب",customer_issue:"مشكلة مع الزبون",return_issue:"مشكلة إرجاع",payment_issue:"مشكلة دفع",other:"أخرى"};
+  for(const complaint of complaints||[]){
+   const item=document.createElement("div");item.className="nx-event";
+   const title=document.createElement("strong");title.textContent=(labels[complaint.complaint_type]||complaint.complaint_type)+" — "+(complaint.complainant_role==="customer"?"الزبون":"المندوب");
+   const description=document.createElement("p");description.textContent=complaint.description||"";
+   const status=document.createElement("p");status.className="nx-muted";status.textContent="الحالة: "+(complaint.status==="pending"?"جديدة":complaint.status==="under_review"?"قيد المراجعة":complaint.status==="resolved"?"تم الحل":"مرفوضة");
+   item.append(title,description,status);
+   if(complaint.admin_decision){const decision=document.createElement("p");decision.textContent="قرار الإدارة: "+complaint.admin_decision;item.append(decision)}
+   if(isOwner||staff?.can_manage_complaints){
+    if(["pending","under_review"].includes(complaint.status)){
+     const select=document.createElement("select");select.className="field";select.innerHTML='<option value="under_review">قيد المراجعة</option><option value="resolved">تم الحل</option><option value="rejected">رفض الشكوى</option>';
+     const decisionInput=document.createElement("textarea");decisionInput.className="field";decisionInput.rows=2;decisionInput.placeholder="قرار الإدارة (مطلوب عند الإغلاق)";
+     const save=document.createElement("button");save.className="primary";save.textContent="حفظ القرار";save.onclick=async()=>{const value=decisionInput.value.trim();if(["resolved","rejected"].includes(select.value)&&!value){alert("اكتب قرار الإدارة قبل إغلاق الشكوى.");return}save.disabled=true;const {error}=await db.rpc("nexora_owner_review_delivery_complaint",{p_complaint_id:complaint.id,p_status:select.value,p_admin_decision:value||null});if(error){alert(error.message);save.disabled=false}else renderStaffPanel()};
+     item.append(select,decisionInput,save);
+    }
+   }
+   section.append(item);
+  }
+  target.append(section);
+ }
  async function renderNewOrder(){
   body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">املأ بيانات المرسل والمستلم والطرد بدقة. سيظهر الطلب في محادثة طلباتك الدائمة.</p>'+
    nxDeliverySelect("نوع الخدمة","nxService",'<option value="pickup_delivery">إرسال طرد</option><option value="purchase">شراء غرض وتوصيله</option><option value="transport">نقل غرض بين عنوانين</option>')+
@@ -1329,22 +1355,30 @@ async function renderNexoraDelivery(box){
   body.querySelectorAll("[data-courier-status]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("nexora_delivery_courier_update_status",{p_assignment_id:b.dataset.id,p_status:b.dataset.courierStatus,p_details:null});if(error){alert(error.message);b.disabled=false}else renderCourierPanel()});
  }
  async function renderStaffPanel(){
-  body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل محادثات الزبائن...</div>';
-  const {data:threads,error}=await db.from("nexora_delivery_conversations").select("id,created_at,updated_at").order("updated_at",{ascending:false});
-  if(error){body.textContent="تعذر تحميل المحادثات: "+error.message;return}
-  body.innerHTML='<div class="nx-delivery-card"><h3>محادثات الزبائن</h3><p class="nx-muted">تتحدث باسم فريق NEXORA فقط. لا تظهر للمندوب أو الزبون بيانات حسابك أو ملفك الشخصي.</p></div>';
+  body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل لوحة الموظف...</div>';
+  body.innerHTML='<div class="nx-delivery-card"><h3>لوحة موظف NEXORA</h3><p class="nx-muted">تتواصل باسم NEXORA فقط. لا يظهر اسم حساب المالك أو صورته أو رابط ملفه.</p></div>';
   const ownerChatButton=document.createElement("button");ownerChatButton.className="primary";ownerChatButton.textContent="مراسلة إدارة NEXORA";ownerChatButton.onclick=openDeliveryOwnerChat;body.firstElementChild.append(ownerChatButton);
-  if(!staff?.can_reply_to_customers){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد صلاحية لمراسلة الزبائن. يمكنك مراسلة إدارة NEXORA من الزر أعلاه.</div>');return}
-  if(!threads?.length){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد محادثات حالياً.</div>');return}
-  for(const thread of threads){
-   const {data:messages,error:messageError}=await db.from("nexora_delivery_messages").select("id,conversation_id,order_id,sender_role,message,created_at").eq("conversation_id",thread.id).order("created_at",{ascending:true});
-   const card=document.createElement("div");card.className="nx-delivery-card";
-   const heading=document.createElement("h4");heading.textContent="محادثة زبون";card.append(heading);
-   if(messageError){const err=document.createElement("p");err.textContent="تعذر تحميل الرسائل: "+messageError.message;card.append(err)}
-   for(const m of messages||[]){const line=document.createElement("div");line.className="nx-event";const who=document.createElement("strong");who.textContent=m.sender_role==="customer"?"الزبون":"إدارة NEXORA";const msg=document.createElement("p");msg.textContent=m.message;line.append(who,msg);card.append(line)}
-   const input=document.createElement("textarea");input.className="field";input.rows=2;input.maxLength=3000;input.placeholder="اكتب ردك باسم NEXORA";card.append(input);
-   const send=document.createElement("button");send.className="primary";send.textContent="إرسال الرد";send.onclick=async()=>{const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await db.from("nexora_delivery_messages").insert({conversation_id:thread.id,sender_id:currentUser.id,sender_role:"staff",message:value});if(error){alert("تعذر إرسال الرد: "+error.message);send.disabled=false}else renderStaffPanel()};card.append(send);body.append(card);
+  if(staff?.can_reply_to_customers){
+   const {data:threads,error}=await db.from("nexora_delivery_conversations").select("id,created_at,updated_at").order("updated_at",{ascending:false});
+   if(error){const note=document.createElement("p");note.textContent="تعذر تحميل المحادثات: "+error.message;body.append(note)}
+   else if(!threads?.length){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد محادثات زبائن حالياً.</div>')}
+   else for(const thread of threads){
+    const {data:messages,error:messageError}=await db.from("nexora_delivery_messages").select("id,conversation_id,order_id,sender_role,message,created_at").eq("conversation_id",thread.id).order("created_at",{ascending:true});
+    const card=document.createElement("div");card.className="nx-delivery-card";const heading=document.createElement("h4");heading.textContent="محادثة زبون";card.append(heading);
+    if(messageError){const err=document.createElement("p");err.textContent="تعذر تحميل الرسائل: "+messageError.message;card.append(err)}
+    for(const m of messages||[]){const line=document.createElement("div");line.className="nx-event";const who=document.createElement("strong");who.textContent=m.sender_role==="customer"?"الزبون":"إدارة NEXORA";const msg=document.createElement("p");msg.textContent=m.message;line.append(who,msg);card.append(line)}
+    const input=document.createElement("textarea");input.className="field";input.rows=2;input.maxLength=3000;input.placeholder="اكتب ردك باسم NEXORA";card.append(input);
+    const send=document.createElement("button");send.className="primary";send.textContent="إرسال الرد";send.onclick=async()=>{const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await db.from("nexora_delivery_messages").insert({conversation_id:thread.id,sender_id:currentUser.id,sender_role:"staff",message:value});if(error){alert("تعذر إرسال الرد: "+error.message);send.disabled=false}else renderStaffPanel()};card.append(send);body.append(card);
+   }
+  }else body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا تملك صلاحية مراسلة الزبائن، لكن يمكنك مراسلة إدارة NEXORA من الزر أعلاه.</div>');
+  if(staff?.can_view_orders||staff?.can_manage_orders){
+   const {data:orders,error}=await db.from("nexora_delivery_orders").select("id,service_type,status,tracking_code,created_at").order("created_at",{ascending:false}).limit(100);
+   const section=document.createElement("div");section.className="nx-delivery-card";const title=document.createElement("h3");title.textContent="طلبات التوصيل";section.append(title);
+   if(error){const note=document.createElement("p");note.textContent="تعذر تحميل الطلبات: "+error.message;section.append(note)}
+   else for(const o of orders||[]){const line=document.createElement("p");line.textContent=(o.tracking_code||nxDeliveryCode(o.id))+" — "+nxDeliveryStatusLabel(o.status);section.append(line)}
+   body.append(section);
   }
+  if(staff?.can_manage_complaints)await renderDeliveryComplaints(body,false);
  }
  async function renderAdminPanel(){
   body.innerHTML='<div class="nx-delivery-card">جارٍ تحميل لوحة إدارة التوصيل...</div>';
@@ -1386,6 +1420,7 @@ async function renderNexoraDelivery(box){
    const input=document.createElement("textarea");input.className="field";input.rows=2;input.placeholder="اكتب رداً للزبون";card.append(input);
    const send=document.createElement("button");send.className="primary";send.textContent="إرسال الرد";send.onclick=async()=>{const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await db.from("nexora_delivery_messages").insert({conversation_id:thread.id,sender_id:currentUser.id,sender_role:"staff",message:value});if(error){alert(error.message);send.disabled=false}else renderAdminPanel()};card.append(send);body.append(card);
   }
+  await renderDeliveryComplaints(body,true);
   body.insertAdjacentHTML("beforeend",'<div class="nx-delivery-card"><h3>طلبات تسجيل المندوبين ('+(apps||[]).filter(a=>a.status==="pending").length+')</h3></div>');
   for(const a of apps||[]){if(a.status!=="pending")continue;const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<strong>'+nxDeliveryEsc(a.full_name)+'</strong><p>'+nxDeliveryEsc(a.phone)+' — '+nxDeliveryEsc(a.wilaya)+' / '+nxDeliveryEsc(a.municipality)+'</p><p>'+nxDeliveryEsc(a.transport_type)+' | '+(a.has_transport?"يملك وسيلة نقل":"لا يملك وسيلة نقل")+'</p><div class="nx-actions"><button data-approve="'+a.id+'">قبول وتفعيل</button><button data-reject="'+a.id+'">رفض</button></div>';body.append(card)}
   body.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const a=(apps||[]).find(x=>x.id===b.dataset.approve);const {error}=await db.from("nexora_delivery_applications").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",a.id);if(error){alert(error.message);return}const {error:ce}=await db.from("nexora_delivery_couriers").insert({application_id:a.id,user_id:a.user_id,full_name:a.full_name,phone:a.phone,gender:a.gender,wilaya:a.wilaya,municipality:a.municipality,address:a.address,transport_type:a.transport_type,has_transport:a.has_transport,status:"active",approved_by:currentUser.id,is_online:false});if(ce)alert("تم قبول الطلب لكن تعذر إنشاء حساب المندوب: "+ce.message);renderAdminPanel()});
