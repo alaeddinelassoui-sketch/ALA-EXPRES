@@ -1188,11 +1188,11 @@ async function renderNexoraDelivery(box){
  const isCourier=!!courier;
  const canManage=owner||!!staff?.can_manage_orders;
  const canSeeOrders=owner||!!staff?.can_view_orders||!!staff?.can_manage_orders;
- let tab=owner?"admin":isCourier?"courier":staff?.can_reply_to_customers?"staff":"customer";
+ let tab=owner?"admin":isCourier?"courier":staff?"staff":"customer";
  box.innerHTML='<div class="nx-delivery"><div class="nx-delivery-head"><div class="nx-row"><div><h2>🚚 NEXORA Delivery</h2><p>خدمة إرسال الطرود والشراء والتوصيل.</p></div><strong>الدفع نقداً فقط</strong></div></div><div class="nx-delivery-tabs" id="nxDeliveryTabs">'+
   (owner?nxDeliveryTabButton("admin","لوحة الإدارة",tab==="admin"):"")+
   (isCourier?nxDeliveryTabButton("courier","حساب المندوب",tab==="courier"):"")+
-  (staff?.can_reply_to_customers?nxDeliveryTabButton("staff","موظف NEXORA",tab==="staff"):"")+
+  (staff?nxDeliveryTabButton("staff","لوحة الموظف",tab==="staff"):"")+
   nxDeliveryTabButton("customer","طلباتي",tab==="customer")+
   nxDeliveryTabButton("new","طلب جديد",tab==="new")+
   (!isCourier&&!owner?nxDeliveryTabButton("join","التسجيل كمندوب",false):"")+
@@ -1327,6 +1327,7 @@ async function renderNexoraDelivery(box){
   if(error){body.textContent="تعذر تحميل المحادثات: "+error.message;return}
   body.innerHTML='<div class="nx-delivery-card"><h3>محادثات الزبائن</h3><p class="nx-muted">تتحدث باسم فريق NEXORA فقط. لا تظهر للمندوب أو الزبون بيانات حسابك أو ملفك الشخصي.</p></div>';
   const ownerChatButton=document.createElement("button");ownerChatButton.className="primary";ownerChatButton.textContent="مراسلة إدارة NEXORA";ownerChatButton.onclick=openDeliveryOwnerChat;body.firstElementChild.append(ownerChatButton);
+  if(!staff?.can_reply_to_customers){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد صلاحية لمراسلة الزبائن. يمكنك مراسلة إدارة NEXORA من الزر أعلاه.</div>');return}
   if(!threads?.length){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد محادثات حالياً.</div>');return}
   for(const thread of threads){
    const {data:messages,error:messageError}=await db.from("nexora_delivery_messages").select("id,conversation_id,order_id,sender_role,message,created_at").eq("conversation_id",thread.id).order("created_at",{ascending:true});
