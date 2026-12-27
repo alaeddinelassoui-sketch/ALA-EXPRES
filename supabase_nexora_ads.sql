@@ -50,7 +50,8 @@ alter table public.nexora_ad_campaigns
   drop constraint if exists nexora_ad_campaigns_campaign_type_check,
   drop constraint if exists nexora_ad_campaigns_budget_dzd_check,
   drop constraint if exists nexora_ad_campaigns_payment_status_check,
-  drop constraint if exists nexora_ads_active_requires_paid;
+  drop constraint if exists nexora_ads_active_requires_paid,
+  drop constraint if exists nexora_ads_free_target_check;
 
 alter table public.nexora_ad_campaigns
   add constraint nexora_ad_campaigns_campaign_type_check
