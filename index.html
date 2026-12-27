@@ -1241,58 +1241,73 @@ async function renderNexoraDelivery(box){
   target.append(section);
  }
  async function renderNewOrder(){
-  body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">املأ بيانات المرسل والمستلم والطرد بدقة. سيظهر الطلب في محادثة طلباتك الدائمة.</p>'+
+  body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">اختر الخدمة وأدخل بياناتك ومكان التسليم.</p>'+
    nxDeliverySelect("نوع الخدمة","nxService",'<option value="pickup_delivery">إرسال طرد</option><option value="purchase">شراء غرض وتوصيله</option><option value="transport">نقل غرض بين عنوانين</option>')+
-   '<h3>بيانات المرسل</h3><div class="nx-delivery-grid">'+
+   '<h3>بيانات صاحب الطلب ومكان التوصيل</h3><div class="nx-delivery-grid">'+
    nxDeliveryInput("الاسم","nxSenderName")+nxDeliveryInput("اللقب","nxSenderSurname")+
    nxDeliveryInput("رقم الهاتف","nxSenderPhone",true,"tel")+
    nxDeliveryInput("الولاية","nxSenderWilaya")+nxDeliveryInput("البلدية","nxSenderMunicipality")+
-   nxDeliveryInput("عنوان السكن","nxSenderAddress",true,"text","الحي والشارع والعلامة المميزة")+
+   nxDeliveryInput("عنوان السكن بالتفصيل","nxSenderAddress",true,"text","الحي والشارع والعلامة المميزة")+
+   '<div class="wide"><button type="button" class="secondary" id="nxGetCustomerLocation">تحديد موقع سكني على الخريطة (اختياري)</button><small class="nx-muted" id="nxCustomerLocationMsg">يساعد هذا المندوب على الوصول إلى عنوانك بدقة.</small></div>'+
+   '<div id="nxParcelOptions">'+
    nxDeliverySelect("طريقة تسليم الطرد إلى NEXORA","nxPickupMethod",'<option value="home">مندوب يستلمه من عنواني</option><option value="office">أحضره بنفسي إلى مقر NEXORA</option>')+
    nxDeliverySelect("هل تسمح للمستلم بفتح الطرد قبل الدفع؟","nxOpenBeforePayment",'<option value="false" selected>لا، لا أسمح بالفتح قبل الدفع</option><option value="true">نعم، أسمح بالمعاينة قبل الدفع</option>')+
-   '</div><h3>بيانات المستلم</h3><div class="nx-delivery-grid">'+
+   '</div></div>'+
+   '<div id="nxPurchaseFields" class="nx-delivery-card hidden"><h3>مكان شراء الغرض</h3><div class="nx-delivery-grid">'+
+   nxDeliverySelect("نوع المكان","nxPurchasePlaceType",'<option value="store">متجر أو محل</option><option value="cafe">مقهى</option><option value="restaurant">مطعم أو أكل</option><option value="bakery">مخبزة أو حلويات</option><option value="pharmacy">صيدلية</option><option value="other">مكان آخر / كانكيري</option>')+
+   nxDeliveryInput("اسم المتجر أو المكان","nxPurchasePlaceName",false)+
+   nxDeliveryInput("رقم هاتف المكان (اختياري)","nxPurchasePlacePhone",false,"tel")+
+   nxDeliveryInput("عنوان المكان أو موقعه","nxPurchasePlaceAddress",false)+
+   '<div class="wide"><button type="button" class="secondary" id="nxGetPurchaseLocation">تحديد موقع مكان الشراء (اختياري)</button><small class="nx-muted" id="nxPurchaseLocationMsg">يمكنك كتابة العنوان يدوياً إن لم تعرف إحداثياته.</small></div>'+
+   nxDeliveryInput("الكمية المطلوبة","nxPurchaseQuantity",false)+
+   '</div></div>'+
+   '<div id="nxRecipientFields"><h3>بيانات المستلم</h3><div class="nx-delivery-grid">'+
    nxDeliveryInput("اسم المستلم","nxRecipientName")+nxDeliveryInput("لقب المستلم","nxRecipientSurname")+
    nxDeliveryInput("هاتف المستلم","nxRecipientPhone",true,"tel")+
    nxDeliveryInput("ولاية المستلم","nxRecipientWilaya")+nxDeliveryInput("بلدية المستلم","nxRecipientMunicipality")+
    nxDeliveryInput("عنوان التسليم بالتفصيل","nxRecipientAddress",true,"text","العنوان الذي سيستلم فيه الطرد")+
-   '</div><h3>معلومات الطرد</h3><div class="nx-delivery-grid">'+
-   '<div class="wide"><label for="nxItem">وصف الطرد أو الغرض *</label><textarea class="field" id="nxItem" required rows="2" placeholder="ما الذي تريد إرساله أو شراءه؟"></textarea></div>'+
+   '</div></div>'+
+   '<div id="nxParcelFields"><h3>معلومات الغرض أو الطرد</h3><div class="nx-delivery-grid">'+
+   '<div class="wide"><label for="nxItem">ما الغرض أو المنتج الذي تريده؟ *</label><textarea class="field" id="nxItem" required rows="2" placeholder="اكتب الغرض أو الطعام أو المنتج ومواصفاته بوضوح"></textarea></div>'+
    nxDeliveryInput("الحجم التقريبي","nxItemSize",false)+nxDeliveryInput("الوزن التقريبي بالكغ","nxWeight",false,"number")+
-   nxDeliveryInput("ميزانية الشراء بالدينار (لطلب الشراء)","nxBudget",false,"number")+
-   '<div class="wide"><label for="nxParcelPhoto">صورة الطرد (اختياري - JPG أو PNG أو WEBP، حتى 5MB)</label><input class="field" id="nxParcelPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>'+'<div class="wide"><label for="nxNotes">ملاحظات إضافية</label><textarea class="field" id="nxNotes" rows="2"></textarea></div>'+
-   '</div><div class="nx-delivery-card"><strong>الدفع: نقداً فقط.</strong><p class="nx-muted">لا يتم اعتماد أي مبلغ إلا بعد استلامه نقداً وتأكيده من الإدارة. تحدد الإدارة رسوم الخدمة وتعرضها عليك قبل التنفيذ. لا يتم خصم أي مبلغ من ثمن الغرض. يظهر لك المبلغ النهائي لرسوم الخدمة قبل الموافقة.</p></div>'+
+   nxDeliveryInput("ميزانية الشراء بالدينار (اختياري)","nxBudget",false,"number")+
+   '<div class="wide"><label for="nxParcelPhoto">صورة الغرض (اختيارية - JPG أو PNG أو WEBP، حتى 5MB)</label><input class="field" id="nxParcelPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
+   '<div class="wide"><label for="nxNotes">ملاحظات إضافية (اختياري)</label><textarea class="field" id="nxNotes" rows="2"></textarea></div>'+
+   '</div></div><div class="nx-delivery-card"><strong>الدفع: نقداً فقط.</strong><p class="nx-muted">تحدد الإدارة رسوم الخدمة وتعرض السعر النهائي قبل التنفيذ. صورة الغرض اختيارية.</p></div>'+
    '<button class="primary" type="submit">إرسال الطلب</button><div id="nxOrderMessage" class="message"></div></form>';
-  el("nxPickupMethod").onchange=()=>{const office=el("nxPickupMethod").value==="office";el("nxSenderAddress").placeholder=office?"عنوانك المسجل (اختياري لمعلومات المرسل)":"الحي والشارع والعلامة المميزة"};
+  let customerCoords=null,purchaseCoords=null;
+  const getLocation=(which)=>{const target=which==="customer"?"nxCustomerLocationMsg":"nxPurchaseLocationMsg";const note=el(target);if(!navigator.geolocation){note.textContent="المتصفح لا يدعم تحديد الموقع؛ اكتب العنوان يدوياً.";return}note.textContent="جارٍ تحديد الموقع...";navigator.geolocation.getCurrentPosition(pos=>{const v={latitude:pos.coords.latitude,longitude:pos.coords.longitude};if(which==="customer")customerCoords=v;else purchaseCoords=v;note.textContent="تم حفظ الموقع بنجاح."},()=>{note.textContent="تعذر تحديد الموقع. يمكنك إدخال العنوان يدوياً."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+  el("nxGetCustomerLocation").onclick=()=>getLocation("customer");
+  el("nxGetPurchaseLocation").onclick=()=>getLocation("purchase");
+  const toggleService=()=>{const purchase=el("nxService").value==="purchase";el("nxPurchaseFields").classList.toggle("hidden",!purchase);el("nxRecipientFields").classList.toggle("hidden",purchase);el("nxParcelOptions").classList.toggle("hidden",purchase);el("nxRecipientFields").querySelectorAll("input,select,textarea").forEach(x=>x.required=!purchase);el("nxPurchasePlaceName").required=purchase;el("nxItem").placeholder=purchase?"اكتب الغرض أو الطعام أو المنتج المطلوب ومواصفاته":"اكتب وصف الطرد أو الغرض المراد إرساله"};
+  el("nxService").onchange=toggleService;toggleService();
+  el("nxPickupMethod").onchange=()=>{const office=el("nxPickupMethod").value==="office";el("nxSenderAddress").placeholder=office?"عنوانك المسجل":"الحي والشارع والعلامة المميزة"};
   el("nxDeliveryOrderForm").onsubmit=async ev=>{
    ev.preventDefault();const btn=ev.submitter;btn.disabled=true;const msg=el("nxOrderMessage");msg.textContent="جارٍ إرسال الطلب...";
    try{
-    const service=el("nxService").value;
+    const service=el("nxService").value,isPurchase=service==="purchase";
     const parcelFile=el("nxParcelPhoto").files?.[0];
     if(parcelFile&&(!["image/jpeg","image/png","image/webp"].includes(parcelFile.type)||parcelFile.size>5*1024*1024))throw new Error("الصورة يجب أن تكون JPG أو PNG أو WEBP وألا تتجاوز 5MB");
     const {data:order,error}=await db.from("nexora_delivery_orders").insert({customer_id:currentUser.id,service_type:service,status:"new"}).select("id").single();
     if(error)throw error;
     const senderName=el("nxSenderName").value.trim(),senderSurname=el("nxSenderSurname").value.trim();
-    const recipientName=el("nxRecipientName").value.trim(),recipientSurname=el("nxRecipientSurname").value.trim();
+    const recipientName=isPurchase?"":el("nxRecipientName").value.trim(),recipientSurname=isPurchase?"":el("nxRecipientSurname").value.trim();
     const pickup=el("nxPickupMethod").value;
     let photoPath=null;
-    if(parcelFile){
-     const ext=parcelFile.type==="image/jpeg"?"jpg":parcelFile.type==="image/png"?"png":"webp";
-     photoPath="orders/"+order.id+"/"+currentUser.id+"/"+Date.now()+"."+ext;
-     const {error:uploadError}=await db.storage.from("nexora-delivery-files").upload(photoPath,parcelFile,{contentType:parcelFile.type,upsert:false});
-     if(uploadError){await db.from("nexora_delivery_orders").delete().eq("id",order.id);throw uploadError}
-    }
-    const details={order_id:order.id,customer_id:currentUser.id,customer_name:senderName+" "+senderSurname,customer_phone:el("nxSenderPhone").value.trim(),pickup_contact:senderName+" "+senderSurname,pickup_phone:el("nxSenderPhone").value.trim(),pickup_address:pickup==="office"?"مقر NEXORA - يسلمها الزبون بنفسه":el("nxSenderAddress").value.trim(),delivery_address:el("nxRecipientAddress").value.trim()+", "+el("nxRecipientMunicipality").value.trim()+", "+el("nxRecipientWilaya").value.trim(),item_description:el("nxItem").value.trim(),item_size:el("nxItemSize").value.trim()||null,approximate_weight:el("nxWeight").value?Number(el("nxWeight").value):null,purchase_budget:el("nxBudget").value?Number(el("nxBudget").value):null,notes:el("nxNotes").value.trim()||null,payment_method:"cash_on_delivery",sender_surname:senderSurname,sender_wilaya:el("nxSenderWilaya").value.trim(),sender_municipality:el("nxSenderMunicipality").value.trim(),sender_address:el("nxSenderAddress").value.trim(),pickup_method:pickup,allow_recipient_open_before_payment:el("nxOpenBeforePayment").value==="true",recipient_name:recipientName,recipient_surname:recipientSurname,recipient_phone:el("nxRecipientPhone").value.trim(),recipient_wilaya:el("nxRecipientWilaya").value.trim(),recipient_municipality:el("nxRecipientMunicipality").value.trim(),recipient_address:el("nxRecipientAddress").value.trim(),photo_url:photoPath};
+    if(parcelFile){const ext=parcelFile.type==="image/jpeg"?"jpg":parcelFile.type==="image/png"?"png":"webp";photoPath="orders/"+order.id+"/"+currentUser.id+"/"+Date.now()+"."+ext;const {error:uploadError}=await db.storage.from("nexora-delivery-files").upload(photoPath,parcelFile,{contentType:parcelFile.type,upsert:false});if(uploadError){await db.from("nexora_delivery_orders").delete().eq("id",order.id);throw uploadError}}
+    const homeAddress=el("nxSenderAddress").value.trim()+", "+el("nxSenderMunicipality").value.trim()+", "+el("nxSenderWilaya").value.trim();
+    const placeName=isPurchase?el("nxPurchasePlaceName").value.trim():null;
+    const details={order_id:order.id,customer_id:currentUser.id,customer_name:senderName+" "+senderSurname,customer_phone:el("nxSenderPhone").value.trim(),pickup_contact:isPurchase?placeName:senderName+" "+senderSurname,pickup_phone:isPurchase?(el("nxPurchasePlacePhone").value.trim()||null):el("nxSenderPhone").value.trim(),pickup_address:isPurchase?(el("nxPurchasePlaceAddress").value.trim()||placeName):(pickup==="office"?"مقر NEXORA - يسلمها الزبون بنفسه":el("nxSenderAddress").value.trim()),delivery_address:isPurchase?homeAddress:el("nxRecipientAddress").value.trim()+", "+el("nxRecipientMunicipality").value.trim()+", "+el("nxRecipientWilaya").value.trim(),item_description:el("nxItem").value.trim(),item_size:isPurchase?(el("nxPurchaseQuantity").value.trim()||null):(el("nxItemSize").value.trim()||null),approximate_weight:!isPurchase&&el("nxWeight").value?Number(el("nxWeight").value):null,purchase_budget:el("nxBudget").value?Number(el("nxBudget").value):null,notes:el("nxNotes").value.trim()||null,payment_method:"cash_on_delivery",sender_surname:senderSurname,sender_wilaya:el("nxSenderWilaya").value.trim(),sender_municipality:el("nxSenderMunicipality").value.trim(),sender_address:el("nxSenderAddress").value.trim(),pickup_method:isPurchase?"purchase":pickup,allow_recipient_open_before_payment:!isPurchase&&el("nxOpenBeforePayment").value==="true",recipient_name:isPurchase?null:recipientName,recipient_surname:isPurchase?null:recipientSurname,recipient_phone:isPurchase?null:el("nxRecipientPhone").value.trim(),recipient_wilaya:isPurchase?null:el("nxRecipientWilaya").value.trim(),recipient_municipality:isPurchase?null:el("nxRecipientMunicipality").value.trim(),recipient_address:isPurchase?null:el("nxRecipientAddress").value.trim(),photo_url:photoPath,purchase_place_name:placeName,purchase_place_type:isPurchase?el("nxPurchasePlaceType").value:null,purchase_place_phone:isPurchase?(el("nxPurchasePlacePhone").value.trim()||null):null,purchase_place_address:isPurchase?(el("nxPurchasePlaceAddress").value.trim()||null):null,purchase_place_latitude:purchaseCoords?.latitude??null,purchase_place_longitude:purchaseCoords?.longitude??null,purchase_item:isPurchase?el("nxItem").value.trim():null,purchase_quantity:isPurchase?(el("nxPurchaseQuantity").value.trim()||null):null,customer_latitude:customerCoords?.latitude??null,customer_longitude:customerCoords?.longitude??null};
     const {error:detailError}=await db.from("nexora_delivery_order_details").insert(details);
     if(detailError){if(photoPath)await db.storage.from("nexora-delivery-files").remove([photoPath]);await db.from("nexora_delivery_orders").delete().eq("id",order.id);throw detailError}
     const {data:thread,error:threadError}=await db.from("nexora_delivery_conversations").select("id").eq("customer_id",currentUser.id).maybeSingle();
-    let conversation=thread;
-    if(!conversation){const {data:newThread,error:newThreadError}=await db.from("nexora_delivery_conversations").insert({customer_id:currentUser.id}).select("id").single();if(newThreadError)throw newThreadError;conversation=newThread;}
+    let conversation=thread;if(!conversation){const {data:newThread,error:newThreadError}=await db.from("nexora_delivery_conversations").insert({customer_id:currentUser.id}).select("id").single();if(newThreadError)throw newThreadError;conversation=newThread}
     const code=nxDeliveryCode(order.id);
-    const {error:messageError}=await db.from("nexora_delivery_messages").insert({conversation_id:conversation.id,order_id:order.id,sender_id:currentUser.id,sender_role:"customer",message:"طلب جديد "+code+" — "+el("nxItem").value.trim()});
+    const {error:messageError}=await db.from("nexora_delivery_messages").insert({conversation_id:conversation.id,order_id:order.id,sender_id:currentUser.id,sender_role:"customer",message:"طلب شراء جديد "+code+" — "+el("nxItem").value.trim()});
     if(messageError)throw messageError;
-    msg.textContent="تم إرسال طلبك بنجاح. كود التتبع: "+code+" — ستراجع الإدارة الطلب وتحدد رسوم الخدمة داخل محادثتك الدائمة.";
-    el("nxDeliveryOrderForm").reset();
-   }catch(e){msg.textContent="تعذر إرسال الطلب: "+(e.message||e)}
+    msg.textContent="تم استلام طلبك بنجاح من NEXORA. رقم الطلب: "+code+" — ستصلك تحديثات عند انتقاله بين مراحل التنفيذ.";
+    el("nxDeliveryOrderForm").reset();customerCoords=null;purchaseCoords=null;toggleService();
+   }catch(error){msg.textContent="تعذر إرسال الطلب: "+error.message}
    finally{btn.disabled=false}
   };
  }
