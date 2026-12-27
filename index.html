@@ -1278,6 +1278,10 @@ async function renderNexoraDelivery(box){
    '<div class="wide"><button type="button" class="secondary" id="nxGetPurchaseLocation">تحديد موقع مكان الشراء (اختياري)</button><small class="nx-muted" id="nxPurchaseLocationMsg">يمكنك كتابة العنوان يدوياً إن لم تعرف إحداثياته.</small></div>'+
    nxDeliveryInput("الكمية المطلوبة","nxPurchaseQuantity",false)+
    '</div></div>'+
+   '<div class="nx-delivery-grid"><div class="wide"><label for="nxItem">ما الغرض أو المنتج الذي تريده؟ *</label><textarea class="field" id="nxItem" required rows="2" placeholder="اكتب الغرض أو الطعام أو المنتج ومواصفاته بوضوح"></textarea></div>'+
+   nxDeliveryInput("ميزانية الشراء بالدينار (اختياري)","nxBudget",false,"number")+
+   '<div class="wide"><label for="nxParcelPhoto">صورة الغرض (اختيارية - JPG أو PNG أو WEBP، حتى 5MB)</label><input class="field" id="nxParcelPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
+   '<div class="wide"><label for="nxNotes">ملاحظات إضافية (اختياري)</label><textarea class="field" id="nxNotes" rows="2"></textarea></div></div>'+
    '<div id="nxRecipientFields"><h3>بيانات المستلم</h3><div class="nx-delivery-grid">'+
    nxDeliveryInput("اسم المستلم","nxRecipientName")+nxDeliveryInput("لقب المستلم","nxRecipientSurname")+
    nxDeliveryInput("هاتف المستلم","nxRecipientPhone",true,"tel")+
@@ -1285,11 +1289,7 @@ async function renderNexoraDelivery(box){
    nxDeliveryInput("عنوان التسليم بالتفصيل","nxRecipientAddress",true,"text","العنوان الذي سيستلم فيه الطرد")+
    '</div></div>'+
    '<div id="nxParcelFields"><h3>معلومات الغرض أو الطرد</h3><div class="nx-delivery-grid">'+
-   '<div class="wide"><label for="nxItem">ما الغرض أو المنتج الذي تريده؟ *</label><textarea class="field" id="nxItem" required rows="2" placeholder="اكتب الغرض أو الطعام أو المنتج ومواصفاته بوضوح"></textarea></div>'+
    nxDeliveryInput("الحجم التقريبي","nxItemSize",false)+nxDeliveryInput("الوزن التقريبي بالكغ","nxWeight",false,"number")+
-   nxDeliveryInput("ميزانية الشراء بالدينار (اختياري)","nxBudget",false,"number")+
-   '<div class="wide"><label for="nxParcelPhoto">صورة الغرض (اختيارية - JPG أو PNG أو WEBP، حتى 5MB)</label><input class="field" id="nxParcelPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
-   '<div class="wide"><label for="nxNotes">ملاحظات إضافية (اختياري)</label><textarea class="field" id="nxNotes" rows="2"></textarea></div>'+
    '</div></div><div class="nx-delivery-card"><strong>الدفع: نقداً فقط.</strong><p class="nx-muted">تحدد الإدارة رسوم الخدمة وتعرض السعر النهائي قبل التنفيذ. صورة الغرض اختيارية.</p></div>'+
    '<button class="primary" type="submit">إرسال الطلب</button><div id="nxOrderMessage" class="message"></div></form>';
   let customerCoords=null,purchaseCoords=null;
