@@ -296,6 +296,7 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 
 
 /* Courier application: clear, illustrated transport picker */
+.nx-transport-open #nxTransportChosen{display:flex;align-items:center;gap:9px}.nx-transport-open #nxTransportChosen svg{width:42px;height:30px;color:#087f5b;flex:0 0 42px}
 .nx-courier-apply{padding:17px;overflow:visible}
 .nx-courier-apply-head{display:flex;align-items:center;gap:12px;margin-bottom:17px;padding:13px;border-radius:15px;background:linear-gradient(125deg,#087f5b,#10a37f);color:#fff}
 .nx-courier-apply-head h3{margin:0 0 5px;font-size:17px}
@@ -1436,7 +1437,7 @@ async function renderNexoraDelivery(box){
    '</div></div></div><button class="primary nx-courier-submit">إرسال طلب الانضمام</button><div id="nxCourierApplyMsg" class="message" role="status" aria-live="polite"></div></form>';
   const open=el("nxTransportOpen"),options=el("nxTransportOptions"),transport=el("nxCourierTransport"),chosen=el("nxTransportChosen");
   open.onclick=()=>{const show=options.classList.contains("hidden");options.classList.toggle("hidden",!show);open.setAttribute("aria-expanded",String(show));};
-  body.querySelectorAll("[data-transport]").forEach(card=>card.onclick=()=>{transport.value=card.dataset.transport;chosen.textContent=nxCourierTransportLabel(card.dataset.transport);body.querySelectorAll("[data-transport]").forEach(x=>x.classList.toggle("selected",x===card));options.classList.add("hidden");open.setAttribute("aria-expanded","false");});
+  body.querySelectorAll("[data-transport]").forEach(card=>card.onclick=()=>{transport.value=card.dataset.transport;chosen.innerHTML=nxCourierTransportIcon(card.dataset.transport)+'<span>'+nxCourierTransportLabel(card.dataset.transport)+'</span>';body.querySelectorAll("[data-transport]").forEach(x=>x.classList.toggle("selected",x===card));options.classList.add("hidden");open.setAttribute("aria-expanded","false");});
   const {data:old,error:oldError}=await db.from("nexora_delivery_applications").select("status").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(oldError){el("nxCourierApplyMsg").textContent="تعذر التحقق من طلبك السابق: "+oldError.message;el("nxCourierApply").querySelector("button[type=submit],.nx-courier-submit").disabled=true;return}
   if(old){el("nxCourierApplyMsg").textContent="حالة طلبك: "+(old.status==="pending"?"قيد المراجعة لدى إدارة NEXORA":old.status==="approved"?"تمت الموافقة على طلبك":"تم رفض الطلب");el("nxCourierApply").querySelector(".nx-courier-submit").disabled=true;addCourierApplicationChatButton(el("nxCourierApply"));return}
