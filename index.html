@@ -1325,7 +1325,7 @@ function closeStoryModal(){el("storyModal").classList.add("hidden");el("storyMod
 el("storyModal").addEventListener("click",e=>{if(e.target===el("storyModal"))closeStoryModal()});
 el("continueSessionBtn").onclick=async()=>{if(!pendingSessionUser){const {data:{session},error}=await db.auth.getSession();if(error||!session){showLogin();return}pendingSessionUser=session.user}const user=pendingSessionUser;el("continueSessionBtn").disabled=true;await enterApp(user)};
 el("useAnotherAccount").onclick=async()=>{await db.auth.signOut();pendingSessionUser=null;showLogin()};
-(async()=>{const {data:{session},error}=await db.auth.getSession();if(session&&!error)showWelcomeForSession(session.user);else showLogin()})();
+(async()=>{const {data:{session},error}=await db.auth.getSession();if(session&&!error)await enterApp(session.user);else showLogin()})();
 
 let deferredInstallPrompt=null;
 const installAppBtn=document.getElementById("installAppBtn");
