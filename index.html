@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1877f2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>NEXORA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -292,6 +298,7 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 <body>
 <section id="authScreen"><div class="auth-card">
 <div class="logo">NEX<span>ORA</span></div><div class="tag">تواصل • شارك • اكتشف</div>
+<button id="installAppBtn" class="primary hidden" type="button" style="width:100%;margin:0 0 18px">تثبيت NEXORA على الجهاز</button>
 <div id="returningUserPanel" class="hidden"><h2>مرحباً بعودتك إلى NEXORA</h2><p id="returningUserEmail" class="muted" style="text-align:center;margin:0 0 18px"></p><button id="continueSessionBtn" class="primary" style="width:100%">الدخول إلى حسابي</button><div class="switch" id="useAnotherAccount" style="text-align:center;margin-top:16px;cursor:pointer">تسجيل الدخول بحساب آخر</div></div><div id="loginForm"><h2>تسجيل الدخول</h2><input id="loginEmail" class="field" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><input id="loginPassword" class="field" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginBtn" class="primary">الدخول</button><div class="switch" onclick="showSignup()">إنشاء حساب جديد</div></div>
 <div id="signupForm" class="hidden"><h2>إنشاء حساب</h2><input id="signupName" class="field" placeholder="الاسم الكامل"><input id="signupCountry" class="field" placeholder="الدولة (مثال: الجزائر)" list="nexoraCountries"><datalist id="nexoraCountries"><option value="الجزائر"><option value="تونس"><option value="المغرب"><option value="ليبيا"><option value="مصر"><option value="موريتانيا"><option value="فرنسا"><option value="ألمانيا"><option value="إسبانيا"><option value="إيطاليا"><option value="المملكة المتحدة"><option value="كندا"><option value="الولايات المتحدة"><option value="تركيا"><option value="السعودية"><option value="الإمارات"><option value="قطر"><option value="الكويت"><option value="الأردن"><option value="العراق"><option value="فلسطين"><option value="لبنان"><option value="سوريا"><option value="اليمن"><option value="روسيا"><option value="الصين"><option value="الهند"><option value="باكستان"><option value="بنغلاديش"><option value="اليابان"><option value="أستراليا"><option value="السويد"><option value="النرويج"><option value="فنلندا"><option value="هولندا"><option value="بلجيكا"><option value="سويسرا"><option value="البرتغال"><option value="اليونان"><option value="بولندا"><option value="رومانيا"><option value="أخرى"></datalist><input id="signupEmail" class="field" type="email" placeholder="البريد الإلكتروني"><input id="signupPassword" class="field" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل"><button id="signupBtn" class="primary">إنشاء الحساب</button><div class="switch" onclick="showLogin()">لديك حساب؟ تسجيل الدخول</div></div><div id="authMessage" class="message"></div>
 </div></section>
@@ -966,6 +973,13 @@ el("storyModal").addEventListener("click",e=>{if(e.target===el("storyModal"))clo
 el("continueSessionBtn").onclick=async()=>{if(!pendingSessionUser){const {data:{session},error}=await db.auth.getSession();if(error||!session){showLogin();return}pendingSessionUser=session.user}const user=pendingSessionUser;el("continueSessionBtn").disabled=true;await enterApp(user)};
 el("useAnotherAccount").onclick=async()=>{await db.auth.signOut();pendingSessionUser=null;showLogin()};
 (async()=>{const {data:{session},error}=await db.auth.getSession();if(session&&!error)showWelcomeForSession(session.user);else showLogin()})();
+
+let deferredInstallPrompt=null;
+const installAppBtn=document.getElementById("installAppBtn");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;if(installAppBtn)installAppBtn.classList.remove("hidden")});
+if(installAppBtn)installAppBtn.addEventListener("click",async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice&&choice.outcome==="accepted")installAppBtn.classList.add("hidden");deferredInstallPrompt=null});
+window.addEventListener("appinstalled",()=>{if(installAppBtn)installAppBtn.classList.add("hidden");deferredInstallPrompt=null});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("NEXORA offline support unavailable:",error)))}
 </script>
 </body>
 </html>
