@@ -243,6 +243,7 @@ async function renderPost(post,list){
  likeBtn.addEventListener("pointerdown",()=>{longPressed=false;longPressTimer=setTimeout(()=>{longPressed=true;picker.classList.remove("hidden")},450)});
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>likeBtn.addEventListener(ev,clearLongPress));
  likeBtn.onclick=async()=>{if(longPressed){longPressed=false;return}const result=await setPostReaction(post.id,myLike.data?.emoji||"👍");if(result)await refreshReactionUI()};
+ const shareBtn=document.createElement("button");shareBtn.type="button";shareBtn.textContent="↗ مشاركة";shareBtn.onclick=()=>openReshareDialog(post);
  const cb=document.createElement("button");cb.type="button";cb.textContent="💬 التعليقات ("+(comments.count||0)+")";
  const area=document.createElement("div");area.className="comment-area hidden";
  const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";
@@ -250,8 +251,54 @@ async function renderPost(post,list){
  const cl=document.createElement("div");cl.className="comment-list";
  send.onclick=async()=>{const t=input.value.trim();if(!t)return;send.disabled=true;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:t});send.disabled=false;if(error){alert("تعذر إضافة تعليق: "+error.message);return}input.value="";await loadComments(post.id,cl,post);const {count}=await db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);cb.textContent="💬 التعليقات ("+(count||0)+")"};
  cb.onclick=()=>{area.classList.toggle("hidden");if(!area.classList.contains("hidden")){loadComments(post.id,cl,post);input.focus()}};
- actions.append(likeBtn,picker,cb);
+ actions.append(likeBtn,picker,cb,shareBtn);
  area.append(input,send,cl);card.append(reactionBar,actions,area);list.append(card);
+}
+async function openReshareDialog(post){
+ const wrap=document.createElement("div");wrap.className="modal";
+ const panel=document.createElement("div");panel.className="modal-card";
+ const title=document.createElement("h3");title.textContent="مشاركة المنشور";panel.append(title);
+ const hint=document.createElement("p");hint.className="muted";hint.textContent="اختر أين تريد إعادة مشاركة المنشور الأصلي. ستُحفظ المشاركة كرابط إلى المنشور الأصلي دون نسخ محتواه.";panel.append(hint);
+ const profileLabel=document.createElement("label");profileLabel.style.display="flex";profileLabel.style.alignItems="center";profileLabel.style.gap="9px";profileLabel.style.padding="10px 0";
+ const profileCheck=document.createElement("input");profileCheck.type="checkbox";profileCheck.checked=true;
+ profileLabel.append(profileCheck,document.createTextNode("ملفي الشخصي"));panel.append(profileLabel);
+ const groupsTitle=document.createElement("strong");groupsTitle.textContent="مجموعاتي";panel.append(groupsTitle);
+ const groupsBox=document.createElement("div");groupsBox.className="card";groupsBox.style.marginTop="8px";groupsBox.textContent="جارٍ تحميل المجموعات...";
+ panel.append(groupsBox);
+ const status=document.createElement("div");status.className="message";panel.append(status);
+ const row=document.createElement("div");row.className="composer-row";
+ const cancel=document.createElement("button");cancel.className="secondary";cancel.textContent="إلغاء";cancel.onclick=()=>wrap.remove();
+ const submit=document.createElement("button");submit.className="primary";submit.textContent="مشاركة";
+ row.append(cancel,submit);panel.append(row);wrap.append(panel);wrap.onclick=e=>{if(e.target===wrap)wrap.remove()};document.body.append(wrap);
+ let groups=[];
+ const memberships=await db.from("social_group_members").select("group_id").eq("user_id",currentUser.id).eq("status","active");
+ if(memberships.error){groupsBox.textContent="تعذر تحميل مجموعاتك: "+memberships.error.message;submit.disabled=true;return}
+ const ids=[...new Set((memberships.data||[]).map(x=>x.group_id))];
+ if(!ids.length)groupsBox.textContent="لا توجد مجموعات أنت عضو نشط فيها.";
+ else{
+  const result=await db.from("social_groups").select("id,name").in("id",ids).order("name");
+  if(result.error){groupsBox.textContent="تعذر تحميل أسماء المجموعات: "+result.error.message;submit.disabled=true;return}
+  groups=result.data||[];groupsBox.innerHTML="";
+  for(const group of groups){const label=document.createElement("label");label.style.display="flex";label.style.alignItems="center";label.style.gap="9px";label.style.padding="8px 0";const check=document.createElement("input");check.type="checkbox";check.value=group.id;check.dataset.groupId=group.id;label.append(check,document.createTextNode(group.name));groupsBox.append(label)}
+ }
+ submit.onclick=async()=>{
+  const selected=[...groupsBox.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.dataset.groupId);
+  if(!profileCheck.checked&&!selected.length){status.textContent="اختر الملف الشخصي أو مجموعة واحدة على الأقل.";return}
+  submit.disabled=true;status.textContent="جارٍ تسجيل المشاركة...";
+  try{
+   if(profileCheck.checked){
+    const {error}=await db.from("post_shares").insert({post_id:post.id,shared_by:currentUser.id});
+    if(error&&error.code!=="23505")throw error;
+   }
+   for(const groupId of selected){
+    const {error}=await db.from("social_group_publications").insert({group_id:groupId,post_id:post.id,published_by:currentUser.id});
+    if(error&&error.code!=="23505")throw new Error("تعذر المشاركة في إحدى المجموعات: "+error.message);
+   }
+   status.textContent="تم تسجيل المشاركة. قد تنتظر موافقة مشرف المجموعة قبل ظهورها داخلها.";
+   setTimeout(()=>wrap.remove(),1100);
+  }catch(e){status.textContent="تعذر إكمال المشاركة: "+e.message}
+  finally{submit.disabled=false}
+ };
 }
 function openPostPermissionEditor(post,field){
  const isVisibility=field==="visibility";
