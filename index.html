@@ -310,7 +310,7 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 <div class="drawer-menu">
 <button onclick="drawerGo('profile')">👤 الملف الشخصي</button><button onclick="drawerGo('friends')">👥 طلبات الصداقة</button><button onclick="drawerGo('messages')">✉️ الرسائل والمجموعات</button><button onclick="drawerGo('notifications')">🔔 الإشعارات</button><div class="drawer-divider"></div>
 <button onclick="drawerGo('music')">♫ مكتبة الموسيقى</button><button onclick="drawerGo('videos')">🎬 مقاطع فيديو وReels</button><button onclick="drawerGo('stories')">⭕ القصص</button><button onclick="drawerGo('pages')">📄 الصفحات</button><div class="drawer-divider"></div>
-<button onclick="drawerGo('jobs')">💼 الوظائف</button><button onclick="drawerGo('delivery')">🚚 التوصيل</button><div class="drawer-divider"></div>
+<button onclick="drawerGo('ads')">📢 أعلن معنا / الترويج</button><button onclick="drawerGo('jobs')">💼 الوظائف</button><button onclick="drawerGo('delivery')">🚚 التوصيل</button><div class="drawer-divider"></div>
 <button onclick="drawerGo('settings')">⚙️ الإعدادات</button><button onclick="drawerGo('privacy')">🔒 الخصوصية</button><button onclick="toggleDarkMode()">🌙 الوضع الليلي</button><div class="drawer-divider"></div><button onclick="logout()" style="color:#d93025">↪ تسجيل الخروج</button>
 </div></aside>
 <main>
@@ -623,7 +623,7 @@ function loadProfileVisibilitySettings(){const v=currentUser?.user_metadata?.pro
 el("saveProfileVisibilityBtn").onclick=async()=>{const profile_visibility={country:el("showCountryPublic").checked,work_type:el("showWorkTypePublic").checked,gender:el("showGenderPublic").checked,birth_date:el("showBirthDatePublic").checked,marital_status:el("showMaritalStatusPublic").checked};el("saveProfileVisibilityBtn").disabled=true;const {data,error}=await db.auth.updateUser({data:{profile_visibility}});el("profileVisibilityMessage").textContent=error?"تعذر حفظ الخصوصية: "+error.message:"تم حفظ اختيارات الخصوصية.";if(!error)currentUser=data.user;el("saveProfileVisibilityBtn").disabled=false};
 el("changePasswordBtn").onclick=async()=>{const password=el("newPassword").value,confirmPassword=el("confirmNewPassword").value;if(password.length<8){el("passwordChangeMessage").textContent="يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.";return}if(password!==confirmPassword){el("passwordChangeMessage").textContent="كلمتا المرور غير متطابقتين.";return}el("changePasswordBtn").disabled=true;const {error}=await db.auth.updateUser({password});el("passwordChangeMessage").textContent=error?"تعذر تغيير كلمة المرور: "+error.message:"تم تغيير كلمة المرور بنجاح.";if(!error){el("newPassword").value="";el("confirmNewPassword").value=""}el("changePasswordBtn").disabled=false};
 el("savePrivacyBtn").onclick=async()=>{const {error}=await db.from("profiles").update({hide_friends:el("hideFriends").checked,hide_followers:el("hideFollowers").checked}).eq("id",currentUser.id);el("privacyMessage").textContent=error?"تعذر الحفظ: "+error.message:"تم حفظ تفضيلات الخصوصية.";if(!error)await loadProfile()};
-const pageNames={music:"مكتبة الموسيقى",videos:"مقاطع الفيديو وReels",friends:"طلبات الصداقة",messages:"الرسائل",notifications:"الإشعارات",jobs:"NEXORA Jobs",delivery:"NEXORA Delivery",help:"المساعدة والدعم",stories:"القصص",pages:"الصفحات"};
+const pageNames={music:"مكتبة الموسيقى",videos:"مقاطع الفيديو وReels",friends:"طلبات الصداقة",messages:"الرسائل",notifications:"الإشعارات",jobs:"NEXORA Jobs",delivery:"NEXORA Delivery",help:"المساعدة والدعم",stories:"القصص",pages:"الصفحات",ads:"الإعلانات والترويج"};
 
 let activeConversationId=null,messageChannel=null,selectedChatUsers=[];
 function renderMessagesHome(box){
@@ -924,7 +924,90 @@ async function renderJamendoMusic(box,onSelect=null){
  search.addEventListener("input",()=>render());
  refresh();
 }
-async function showOther(p){if(p==="pages"){initPagesHome();return}const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
+
+const NEXORA_OWNER_ID="3ec455f7-810c-42db-a51c-534393ba2856";
+function nexoraIsOwner(){return currentUser?.id===NEXORA_OWNER_ID}
+async function renderNexoraAds(box){
+ box.innerHTML=`
+ <div class="card">
+  <div class="section-title">📢 أعلن معنا في NEXORA</div>
+  <p class="muted">روّج لمتجرك أو شركتك أو صفحتك أو أغنيتك أو فيديوهاتك. تُراجع الطلبات أولاً، ولا يبدأ الإعلان قبل تأكيد الدفع والموافقة عليه.</p>
+  <div class="section-title" style="font-size:16px">إنشاء طلب ترويج</div>
+  <form id="nxAdForm">
+   <select id="nxAdType" class="field" required>
+    <option value="business">إعلان نشاط تجاري / شركة</option><option value="page">ترويج صفحة</option><option value="post">ترويج منشور</option><option value="song">ترويج أغنية</option><option value="video">ترويج فيديو</option>
+   </select>
+   <input id="nxAdTitle" class="field" maxlength="100" placeholder="عنوان الحملة أو اسم النشاط" required>
+   <textarea id="nxAdDescription" class="field" maxlength="1000" placeholder="اشرح ما تريد الترويج له والجمهور المستهدف"></textarea>
+   <input id="nxAdCreative" class="field" type="url" placeholder="رابط الصورة أو الفيديو أو المحتوى (إن وجد)">
+   <input id="nxAdTarget" class="field" type="url" placeholder="رابط الصفحة أو الموقع الذي تريد توجيه الناس إليه (اختياري)">
+   <input id="nxAdBudget" class="field" type="number" min="100" max="100000000" step="50" placeholder="ميزانية الترويج بالدينار الجزائري" required>
+   <input id="nxAdDays" class="field" type="number" min="1" max="90" value="7" placeholder="مدة الحملة بالأيام" required>
+   <select id="nxAdPayment" class="field" required><option value="">اختر طريقة الدفع</option><option value="edahabia">البطاقة الذهبية / تحويل بريدي</option><option value="baridimob">BaridiMob</option></select>
+   <input id="nxAdReference" class="field" maxlength="120" placeholder="رقم العملية أو مرجع التحويل (إن وجد)">
+   <p class="muted">إرسال الطلب لا يعني أن الدفع تم تأكيده. لا ترفع بيانات بطاقتك أو كلمة المرور أو رمز OTP. سيؤكد فريق NEXORA وصول المبلغ قبل تشغيل الحملة.</p>
+   <button class="primary" id="nxAdSubmit" type="submit">إرسال طلب الترويج</button><div id="nxAdMessage" class="message"></div>
+  </form>
+ </div>
+ <div class="card"><div class="section-title">طلباتي وحالة الحملات</div><div id="nxMyAds" class="empty">جارٍ تحميل طلباتك...</div></div>
+ `;
+ const form=el("nxAdForm");
+ form.onsubmit=async e=>{
+  e.preventDefault();const btn=el("nxAdSubmit"),msg=el("nxAdMessage");
+  const budget=Number(el("nxAdBudget").value),days=Number(el("nxAdDays").value);
+  if(!Number.isFinite(budget)||budget<100||!Number.isInteger(days)||days<1||days>90){msg.textContent="تحقق من الميزانية والمدة.";return}
+  btn.disabled=true;msg.textContent="جارٍ إرسال الطلب...";
+  const payload={user_id:currentUser.id,campaign_type:el("nxAdType").value,title:el("nxAdTitle").value.trim(),description:el("nxAdDescription").value.trim()||null,creative_url:el("nxAdCreative").value.trim()||null,target_url:el("nxAdTarget").value.trim()||null,budget_dzd:budget,duration_days:days,payment_method:el("nxAdPayment").value,payment_reference:el("nxAdReference").value.trim()||null,payment_status:"pending",status:"pending_review"};
+  const {error}=await db.from("nexora_ad_campaigns").insert(payload);
+  btn.disabled=false;
+  if(error){msg.textContent="تعذر إرسال الطلب: "+error.message+" — إذا لم تنشئ جدول الإعلانات بعد، نفّذ ملف SQL المرفق في Supabase." ;return}
+  msg.textContent="تم إرسال الطلب. سيظهر بعد مراجعة الإدارة وتأكيد الدفع.";
+  form.reset();el("nxAdDays").value="7";await loadNexoraAdLists();
+ };
+ await loadNexoraAdLists();
+}
+async function loadNexoraAdLists(){
+ const mine=el("nxMyAds");if(!mine)return;
+ mine.textContent="جارٍ تحميل طلباتك...";
+ const {data,error}=await db.from("nexora_ad_campaigns").select("id,campaign_type,title,budget_dzd,duration_days,payment_method,payment_reference,payment_status,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+ if(error){mine.textContent="تعذر تحميل الطلبات: "+error.message+" — نفّذ ملف supabase_nexora_ads.sql في Supabase أولاً.";return}
+ mine.innerHTML="";if(!data?.length){mine.textContent="لم ترسل أي طلب ترويج بعد.";return}
+ const labels={pending_review:"قيد المراجعة",active:"نشط",rejected:"مرفوض",paused:"متوقف",completed:"مكتمل"};
+ for(const c of data){const card=document.createElement("div");card.className="card";const h=document.createElement("strong");h.textContent=c.title;const info=document.createElement("p");info.className="muted";info.textContent="الميزانية: "+Number(c.budget_dzd).toLocaleString("ar")+" دج · المدة: "+c.duration_days+" يوم · الدفع: "+(c.payment_status==="paid"?"مؤكد":"بانتظار التأكيد")+" · الحملة: "+(labels[c.status]||c.status);card.append(h,info);mine.append(card)}
+ if(nexoraIsOwner())await renderNexoraAdAdmin();
+}
+async function renderNexoraAdAdmin(){
+ const host=el("nxAdAdmin");if(!host)return;host.innerHTML='<div class="section-title">لوحة إدارة حملات NEXORA</div><div class="muted">هذه اللوحة تظهر للمالك فقط.</div><div id="nxAdAdminList" class="empty">جارٍ تحميل الطلبات...</div>';
+ const list=el("nxAdAdminList");
+ const {data,error}=await db.from("nexora_ad_campaigns").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){list.textContent="تعذر تحميل الحملات: "+error.message;return}
+ list.innerHTML="";if(!data?.length){list.textContent="لا توجد طلبات إعلانية حالياً.";return}
+ for(const c of data){
+  const card=document.createElement("div");card.className="card";
+  const title=document.createElement("strong");title.textContent=c.title;
+  const details=document.createElement("p");details.className="muted";details.textContent="النوع: "+c.campaign_type+" · الميزانية: "+Number(c.budget_dzd).toLocaleString("ar")+" دج · المدة: "+c.duration_days+" يوم · وسيلة الدفع: "+c.payment_method+" · مرجع الدفع: "+(c.payment_reference||"غير مذكور")+" · حالة الدفع: "+c.payment_status+" · حالة الحملة: "+c.status;
+  const desc=document.createElement("p");desc.textContent=c.description||"لا يوجد وصف.";
+  const actions=document.createElement("div");actions.className="composer-row";
+  const activate=document.createElement("button");activate.className="primary";activate.textContent="تأكيد الدفع وتشغيل الحملة";
+  activate.onclick=()=>updateNexoraAdCampaign(c.id,{payment_status:"paid",status:"active"});
+  const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض الطلب";
+  reject.onclick=()=>updateNexoraAdCampaign(c.id,{status:"rejected"});
+  const pause=document.createElement("button");pause.className="secondary";pause.textContent="إيقاف الحملة";
+  pause.onclick=()=>updateNexoraAdCampaign(c.id,{status:"paused"});
+  actions.append(activate,reject,pause);card.append(title,details,desc);
+  if(c.creative_url){const a=document.createElement("a");a.href=c.creative_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="فتح مادة الإعلان";card.append(a)}
+  if(c.target_url){const a=document.createElement("a");a.href=c.target_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="فتح رابط الوجهة";card.append(document.createElement("br"),a)}
+  card.append(actions);list.append(card);
+ }
+}
+async function updateNexoraAdCampaign(id,changes){
+ if(!nexoraIsOwner()){alert("هذه الصلاحية للمالك فقط.");return}
+ if(changes.status==="active"&&!confirm("هل تحققت بنفسك من وصول المبلغ فعلياً وتريد تشغيل الحملة؟"))return;
+ const {error}=await db.from("nexora_ad_campaigns").update(changes).eq("id",id);
+ if(error){alert("تعذر تحديث الحملة: "+error.message);return}
+ await loadNexoraAdLists();
+}
+async function showOther(p){if(p==="ads"){await renderNexoraAds(el("otherContent"));return}if(p==="pages"){initPagesHome();return}const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
 if(p==="music"){renderJamendoMusic(box);return}if(p==="videos"){const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(40);if(error){box.textContent="تعذر تحميل الفيديوهات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد مقاطع فيديو بعد.";return}for(const post of data){const wrap=document.createElement("div");wrap.className="card";if(post.content){const t=document.createElement("p");t.textContent=post.content;wrap.append(t)}const v=document.createElement("video");v.src=post.media_url;v.controls=true;v.playsInline=true;v.className="post-media";wrap.append(v);box.append(wrap)}return}
 if(p==="friends"){const {data,error}=await db.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد طلبات صداقة حالياً.";return}for(const r of data){const row=document.createElement("div");row.className="card";row.textContent="طلب صداقة من عضو";const accept=document.createElement("button");accept.className="primary";accept.textContent="قبول";accept.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"accepted"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";reject.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};row.append(accept,reject);box.append(row)}return}
 if(p==="notifications"){await renderNotifications(box);return}
