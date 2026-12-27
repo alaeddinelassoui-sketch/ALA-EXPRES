@@ -225,22 +225,23 @@ async function renderPost(post,list){
  card.append(head);
  if(post.content){const c=document.createElement("div");c.className="post-content";c.textContent=post.content;card.append(c)}
  if(post.media_url){const m=document.createElement(post.media_type==="video"?"video":"img");m.src=post.media_url;m.className="post-media";if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true}else m.alt="وسائط المنشور";card.append(m)}
- const [likes,comments,myLike]=await Promise.all([db.from("likes").select("id,emoji,user_id").eq("post_id",post.id),db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);
- if(likes.error){const e=document.createElement("div");e.className="muted";e.textContent="تعذر تحميل التفاعلات: "+likes.error.message;card.append(e)}
+ const [reactionCounts,comments,myLike]=await Promise.all([db.rpc("nexora_post_reaction_counts",{target_post_id:post.id}),db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);
+ if(reactionCounts.error){const e=document.createElement("div");e.className="muted";e.textContent="تعذر تحميل إحصائيات التفاعلات: "+reactionCounts.error.message;card.append(e)}
  const reactionBar=document.createElement("div");reactionBar.className="post-reaction-bar";
  const emojis=["👍","❤️","😂","😮","😢","😡"];
- function drawReactionCounts(){reactionBar.innerHTML="";const counts={};(likes.data||[]).forEach(x=>{const em=x.emoji||"👍";counts[em]=(counts[em]||0)+1});emojis.forEach(emoji=>{if(!counts[emoji])return;const b=document.createElement("span");b.className="post-reaction-count"+(myLike.data?.emoji===emoji?" selected":"");b.textContent=emoji+" "+counts[emoji];reactionBar.append(b)})}
+ function drawReactionCounts(){reactionBar.innerHTML="";const counts={};(reactionCounts.data||[]).forEach(x=>{const em=x.emoji||"👍";counts[em]=Number(x.reaction_count)||0});emojis.forEach(emoji=>{if(!counts[emoji])return;const b=document.createElement("span");b.className="post-reaction-count"+(myLike.data?.emoji===emoji?" selected":"");b.textContent=emoji+" "+counts[emoji];reactionBar.append(b)})}
+ async function refreshReactionUI(){const [countsResult,myLikeResult]=await Promise.all([db.rpc("nexora_post_reaction_counts",{target_post_id:post.id}),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);if(countsResult.error||myLikeResult.error){alert("تعذر تحديث التفاعلات: "+(countsResult.error||myLikeResult.error).message);return false}reactionCounts.data=countsResult.data||[];myLike.data=myLikeResult.data||null;likeBtn.textContent=(myLike.data?.emoji||"👍")+" إعجاب";likeBtn.classList.toggle("liked",!!myLike.data);drawReactionCounts();return true}
  drawReactionCounts();
  const actions=document.createElement("div");actions.className="post-actions";
  const likeBtn=document.createElement("button");likeBtn.type="button";likeBtn.className=myLike.data?"liked":"";
  likeBtn.textContent=(myLike.data?.emoji||"👍")+" إعجاب";
  const picker=document.createElement("div");picker.className="post-reaction-picker hidden";
  let longPressTimer=null,longPressed=false;
- emojis.forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.title="تفاعل "+emoji;b.onclick=async()=>{picker.classList.add("hidden");const result=await setPostReaction(post.id,emoji);if(result){const existing=(likes.data||[]).find(x=>x.user_id===currentUser.id);if(existing){if(existing.emoji===emoji)likes.data=likes.data.filter(x=>x.user_id!==currentUser.id);else existing.emoji=emoji}else likes.data.push({user_id:currentUser.id,emoji});myLike.data=myLike.data?.emoji===emoji?null:{emoji};likeBtn.textContent=(myLike.data?.emoji||"👍")+" إعجاب";likeBtn.classList.toggle("liked",!!myLike.data);drawReactionCounts()}};picker.append(b)});
+ emojis.forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.title="تفاعل "+emoji;b.onclick=async()=>{picker.classList.add("hidden");const result=await setPostReaction(post.id,emoji);if(result)await refreshReactionUI()};picker.append(b)});
  const clearLongPress=()=>{if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null}};
  likeBtn.addEventListener("pointerdown",()=>{longPressed=false;longPressTimer=setTimeout(()=>{longPressed=true;picker.classList.remove("hidden")},450)});
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>likeBtn.addEventListener(ev,clearLongPress));
- likeBtn.onclick=async()=>{if(longPressed){longPressed=false;return}const result=await setPostReaction(post.id,myLike.data?.emoji||"👍");if(result){const existing=(likes.data||[]).find(x=>x.user_id===currentUser.id);if(existing)likes.data=likes.data.filter(x=>x.user_id!==currentUser.id);else likes.data.push({user_id:currentUser.id,emoji:"👍"});myLike.data=myLike.data?null:{emoji:"👍"};likeBtn.textContent=(myLike.data?.emoji||"👍")+" إعجاب";likeBtn.classList.toggle("liked",!!myLike.data);drawReactionCounts()}};
+ likeBtn.onclick=async()=>{if(longPressed){longPressed=false;return}const result=await setPostReaction(post.id,myLike.data?.emoji||"👍");if(result)await refreshReactionUI()};
  const cb=document.createElement("button");cb.type="button";cb.textContent="💬 التعليقات ("+(comments.count||0)+")";
  const area=document.createElement("div");area.className="comment-area hidden";
  const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";
