@@ -1208,6 +1208,12 @@ async function renderNexoraDelivery(box){
   if(next==="admin")return renderAdminPanel();
  }
  box.querySelectorAll("[data-nx-tab]").forEach(b=>b.onclick=()=>changeTab(b.dataset.nxTab));
+ async function openDeliveryOwnerChat(){
+  const {data:conversationId,error}=await db.rpc("nexora_delivery_open_owner_chat");
+  if(error){alert("تعذر فتح محادثة إدارة NEXORA: "+error.message);return}
+  await showOther("messages");
+  await openNexoraConversation(conversationId,"NEXORA");
+ }
  async function renderNewOrder(){
   body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">املأ بيانات المرسل والمستلم والطرد بدقة. سيظهر الطلب في محادثة طلباتك الدائمة.</p>'+
    nxDeliverySelect("نوع الخدمة","nxService",'<option value="pickup_delivery">إرسال طرد</option><option value="purchase">شراء غرض وتوصيله</option><option value="transport">نقل غرض بين عنوانين</option>')+
@@ -1310,6 +1316,7 @@ async function renderNexoraDelivery(box){
   const {data:details}=await db.from("nexora_delivery_order_details").select("*").in("order_id",(assignments||[]).map(a=>a.order_id));
   body.innerHTML='<div class="nx-delivery-card"><div class="nx-row"><strong>حالة اتصالك</strong><span class="nx-status">'+(c.is_online?"متصل":"غير متصل")+'</span></div><p class="nx-muted">عند عدم الاتصال لن تُسند إليك طلبات جديدة، وتبقى الطلبات الحالية في حسابك.</p><button class="primary" id="nxCourierOnline">'+(c.is_online?"التحول إلى غير متصل":"التحول إلى متصل")+'</button></div>';
   el("nxCourierOnline").onclick=async()=>{const {error}=await db.from("nexora_delivery_couriers").update({is_online:!c.is_online,last_seen_at:new Date().toISOString()}).eq("id",c.id);if(error)alert(error.message);else renderCourierPanel()};
+  const ownerChatButton=document.createElement("button");ownerChatButton.className="primary";ownerChatButton.textContent="مراسلة إدارة NEXORA";ownerChatButton.onclick=openDeliveryOwnerChat;body.firstElementChild.append(ownerChatButton);
   if(!assignments?.length){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد طلبات معينة لك حالياً.</div>');return}
   for(const a of assignments){const o=(orders||[]).find(x=>x.id===a.order_id)||{},d=(details||[]).find(x=>x.order_id===a.order_id)||{};const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<div class="nx-row"><strong>'+nxDeliveryEsc(o.tracking_code||nxDeliveryCode(o.id))+'</strong><span class="nx-status">'+nxDeliveryEsc(nxDeliveryStatusLabel(o.status))+'</span></div><p>'+nxDeliveryEsc(d.item_description||"طرد")+'</p><p>عنوان الاستلام: '+nxDeliveryEsc(d.pickup_address||"راجع الإدارة")+'</p><p>عنوان التسليم: '+nxDeliveryEsc(d.recipient_address||d.delivery_address||"")+'</p><div class="nx-actions"><button data-courier-status="accepted" data-id="'+a.id+'">قبول</button><button data-courier-status="picked_up" data-id="'+a.id+'">استلمت الطرد</button><button data-courier-status="in_transit" data-id="'+a.id+'">في الطريق</button><button data-courier-status="delivery_reported" data-id="'+a.id+'">وصل للمستلم</button><button data-courier-status="customer_refused" data-id="'+a.id+'">رفض المستلم</button><button data-courier-status="return_in_progress" data-id="'+a.id+'">إرجاع الطرد</button><button data-courier-status="returned" data-id="'+a.id+'">تم الإرجاع للمقر</button></div><p class="nx-muted">لا يكتمل الطلب إلا بعد تأكيد الزبون استلامه.</p>';body.append(card)}
   body.querySelectorAll("[data-courier-status]").forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.rpc("nexora_delivery_courier_update_status",{p_assignment_id:b.dataset.id,p_status:b.dataset.courierStatus,p_details:null});if(error){alert(error.message);b.disabled=false}else renderCourierPanel()});
@@ -1319,6 +1326,7 @@ async function renderNexoraDelivery(box){
   const {data:threads,error}=await db.from("nexora_delivery_conversations").select("id,created_at,updated_at").order("updated_at",{ascending:false});
   if(error){body.textContent="تعذر تحميل المحادثات: "+error.message;return}
   body.innerHTML='<div class="nx-delivery-card"><h3>محادثات الزبائن</h3><p class="nx-muted">تتحدث باسم فريق NEXORA فقط. لا تظهر للمندوب أو الزبون بيانات حسابك أو ملفك الشخصي.</p></div>';
+  const ownerChatButton=document.createElement("button");ownerChatButton.className="primary";ownerChatButton.textContent="مراسلة إدارة NEXORA";ownerChatButton.onclick=openDeliveryOwnerChat;body.firstElementChild.append(ownerChatButton);
   if(!threads?.length){body.insertAdjacentHTML("beforeend",'<div class="nx-empty">لا توجد محادثات حالياً.</div>');return}
   for(const thread of threads){
    const {data:messages,error:messageError}=await db.from("nexora_delivery_messages").select("id,conversation_id,order_id,sender_role,message,created_at").eq("conversation_id",thread.id).order("created_at",{ascending:true});
