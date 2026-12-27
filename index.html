@@ -1187,7 +1187,7 @@ async function renderNexoraDelivery(box){
  const isCourier=!!courier;
  const canManage=owner||!!staff?.can_manage_orders;
  const canSeeOrders=owner||!!staff?.can_view_orders||!!staff?.can_manage_orders;
- let tab=owner||canManage?"admin":isCourier?"courier":"customer";
+ let tab=owner?"admin":isCourier?"courier":"customer";
  box.innerHTML='<div class="nx-delivery"><div class="nx-delivery-head"><div class="nx-row"><div><h2>🚚 NEXORA Delivery</h2><p>خدمة إرسال الطرود والشراء والتوصيل.</p></div><strong>الدفع نقداً فقط</strong></div></div><div class="nx-delivery-tabs" id="nxDeliveryTabs">'+
   (owner||canSeeOrders?nxDeliveryTabButton("admin","لوحة الإدارة",tab==="admin"):"")+
   (isCourier?nxDeliveryTabButton("courier","حساب المندوب",tab==="courier"):"")+
@@ -1239,7 +1239,7 @@ async function renderNexoraDelivery(box){
     const details={order_id:order.id,customer_id:currentUser.id,customer_name:senderName+" "+senderSurname,customer_phone:el("nxSenderPhone").value.trim(),pickup_contact:senderName+" "+senderSurname,pickup_phone:el("nxSenderPhone").value.trim(),pickup_address:pickup==="office"?"مقر NEXORA - يسلمها الزبون بنفسه":el("nxSenderAddress").value.trim(),delivery_address:el("nxRecipientAddress").value.trim()+", "+el("nxRecipientMunicipality").value.trim()+", "+el("nxRecipientWilaya").value.trim(),item_description:el("nxItem").value.trim(),item_size:el("nxItemSize").value.trim()||null,approximate_weight:el("nxWeight").value?Number(el("nxWeight").value):null,purchase_budget:el("nxBudget").value?Number(el("nxBudget").value):null,notes:el("nxNotes").value.trim()||null,payment_method:"cash_on_delivery",sender_surname:senderSurname,sender_wilaya:el("nxSenderWilaya").value.trim(),sender_municipality:el("nxSenderMunicipality").value.trim(),sender_address:el("nxSenderAddress").value.trim(),pickup_method:pickup,recipient_name:recipientName,recipient_surname:recipientSurname,recipient_phone:el("nxRecipientPhone").value.trim(),recipient_wilaya:el("nxRecipientWilaya").value.trim(),recipient_municipality:el("nxRecipientMunicipality").value.trim(),recipient_address:el("nxRecipientAddress").value.trim()};
     const {error:detailError}=await db.from("nexora_delivery_order_details").insert(details);
     if(detailError){await db.from("nexora_delivery_orders").delete().eq("id",order.id);throw detailError}
-    const code=nxDeliveryCode(order.id);await db.from("nexora_delivery_orders").update({tracking_code:code}).eq("id",order.id);
+    const code=nxDeliveryCode(order.id);
     msg.textContent="تم إرسال طلبك بنجاح. كود التتبع: "+code+" — ستراجع الإدارة الطلب وتحدد رسوم الخدمة.";
     el("nxDeliveryOrderForm").reset();
    }catch(e){msg.textContent="تعذر إرسال الطلب: "+(e.message||e)}
