@@ -371,9 +371,9 @@ async function renderPost(post,list,isDetail=false){
  const card=document.createElement("article");card.className="card post-card";
  const head=document.createElement("div");head.className="post-head";
  const av=document.createElement("div");av.className="avatar nx-click-profile";av.setAttribute("role","button");av.tabIndex=0;av.setAttribute("aria-label","فتح ملف صاحب المنشور");av.textContent="N";
- const info=document.createElement("div"),name=document.createElement("div"),date=document.createElement("div");
- name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";name.classList.add("nx-click-profile");name.tabIndex=0;name.setAttribute("role","button");
- const openAuthorProfile=()=>openMemberProfile(post.user_id);av.onclick=openAuthorProfile;name.onclick=openAuthorProfile;av.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAuthorProfile()}};name.onkeydown=av.onkeydown;
+ const info=document.createElement("div"),name=document.createElement("button"),date=document.createElement("div");name.type="button";name.style.cssText="display:block;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:right;cursor:pointer;touch-action:manipulation;";
+ name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";name.classList.add("nx-click-profile");name.setAttribute("aria-label","فتح ملف ناشر المنشور");
+ const openAuthorProfile=()=>openMemberProfile(post.user_id);av.onclick=openAuthorProfile;name.onclick=e=>{e.preventDefault();e.stopPropagation();openAuthorProfile()};av.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAuthorProfile()}};
  date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"";
  info.append(name,date);head.append(av,info);
  if(post.user_id===currentUser.id){
