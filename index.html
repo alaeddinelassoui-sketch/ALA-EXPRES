@@ -259,6 +259,34 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 .nx-member-profile-top{display:flex;align-items:center;gap:12px;border-bottom:1px solid #8883;padding-bottom:12px;margin-bottom:12px}
 .nx-member-profile-top img{width:76px;height:76px;object-fit:cover;border-radius:50%}.nx-member-profile-close{margin-inline-start:auto}
 .nx-member-profile-posts .post-card{margin-top:12px}.nx-composer-profile-avatar{cursor:pointer}
+
+/* NEXORA welcome screen refresh */
+#authScreen{
+ background:radial-gradient(circle at 12% 18%,#7655df35 0,transparent 32%),radial-gradient(circle at 88% 82%,#1877f235 0,transparent 34%),linear-gradient(135deg,#101b3b 0%,#173d79 48%,#432b79 100%);
+ position:relative;isolation:isolate;overflow:hidden
+}
+#authScreen:before,#authScreen:after{
+ content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;z-index:-1;pointer-events:none
+}
+#authScreen:before{width:360px;height:360px;top:-190px;right:-120px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
+#authScreen:after{width:300px;height:300px;bottom:-190px;left:-90px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}
+#authScreen .auth-card{
+ background:rgba(255,255,255,.97);border:1px solid #ffffffa8;border-radius:26px;
+ box-shadow:0 24px 70px #07152f70,0 2px 10px #ffffff25;
+ max-width:440px;padding:clamp(23px,5vw,34px);position:relative;overflow:hidden
+}
+#authScreen .auth-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#1877f2,#7655df,#1877f2)}
+#authScreen .logo{font-size:43px;letter-spacing:1px;color:#1877f2;text-shadow:0 5px 18px #1877f225}
+#authScreen .logo span{color:#7655df}
+#authScreen .tag{color:#59647a;font-weight:700;letter-spacing:.3px;margin:7px 0 24px}
+#authScreen .auth-card h2{color:#18294a;font-size:23px;margin:12px 0 18px}
+#authScreen .field{background:#f5f7fc;border:1px solid #e0e6f2;border-radius:13px;padding:14px 15px;transition:border-color .2s,box-shadow .2s}
+#authScreen .field:focus{border-color:#1877f2;box-shadow:0 0 0 3px #1877f21c}
+#authScreen .primary{background:linear-gradient(110deg,#1877f2,#7655df);border-radius:13px;padding:14px 18px;box-shadow:0 8px 20px #435bd044;transition:transform .18s,filter .18s}
+#authScreen .primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#authScreen .switch{color:#315fc0;font-weight:700}
+#authScreen .message{border-radius:10px}
+@media(max-width:480px){#authScreen{padding:15px}#authScreen .auth-card{padding:25px 20px;border-radius:22px}}
 </style>
 </head>
 <body>
