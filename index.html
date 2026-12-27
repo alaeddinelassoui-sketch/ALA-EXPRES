@@ -190,6 +190,16 @@ body.dark .quick-dot{border-color:#202a3a}
 .comments-screen-composer{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -3px 12px #0000000a}
 .comments-screen-composer .field{flex:1;min-width:0;margin:0;border:0;border-radius:24px;background:var(--bg);height:43px;padding:10px 16px}
 .comments-screen-composer .comment-send{width:42px;height:42px;flex:0 0 42px}
+.notification-row{display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s}
+.notification-row.unread{background:color-mix(in srgb,var(--card) 88%,var(--blue) 12%);border-right:4px solid var(--blue)}
+.notification-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--blue)}
+.notification-avatar img{width:100%;height:100%;object-fit:cover}
+.notification-main{flex:1;min-width:0}
+.notification-main strong{display:block;font-size:14px;margin-bottom:4px}
+.notification-main .muted{font-size:12px}
+.notification-unread-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--blue)}
+.notification-target{outline:3px solid var(--blue);outline-offset:2px;border-radius:14px}
+
 
 </style>
 </head>
@@ -338,7 +348,7 @@ function openPostDetail(post){
  screen.append(head,body);document.body.append(screen);
  renderPost(post,body,true);
 }
-function openCommentsScreen(post,button){
+function openCommentsScreen(post,button,targetCommentId=null){
  const screen=document.createElement("section");screen.className="comments-screen";
  const head=document.createElement("div");head.className="comments-screen-head";
  const back=document.createElement("button");back.type="button";back.textContent="‹";back.setAttribute("aria-label","رجوع");back.onclick=()=>screen.remove();
@@ -352,10 +362,10 @@ function openCommentsScreen(post,button){
  const input=document.createElement("input");input.className="field";input.placeholder="اكتب تعليقاً...";input.setAttribute("aria-label","اكتب تعليقاً");
  const send=document.createElement("button");send.className="comment-send";send.type="button";send.textContent="➤";send.title="إرسال التعليق";
  composer.append(avatar,input,send);screen.append(head,summary,list,composer);document.body.append(screen);
- async function refreshCount(){const {count,error}=await db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);if(!error)button.textContent="💬 التعليقات ("+(count||0)+")"}
+ async function refreshCount(){const {count,error}=await db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id);if(!error&&button)button.textContent="💬 التعليقات ("+(count||0)+")"}
  send.onclick=async()=>{const content=input.value.trim();if(!content)return;send.disabled=true;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content});send.disabled=false;if(error){alert("تعذر إضافة تعليق: "+error.message);return}input.value="";await loadComments(post.id,list,post);await refreshCount();input.focus()};
  input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send.click()}};
- loadComments(post.id,list,post);input.focus();
+ loadComments(post.id,list,post).then(()=>{if(targetCommentId){const target=list.querySelector('[data-comment-id="'+CSS.escape(targetCommentId)+'"]');if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("notification-target");setTimeout(()=>target.classList.remove("notification-target"),2200)}}});input.focus();
 }
 async function openReshareDialog(post){
  const wrap=document.createElement("div");wrap.className="modal";
@@ -422,7 +432,7 @@ function openPostPermissionEditor(post,field){
 }
 async function setPostReaction(id,emoji){const {data,error}=await db.from("likes").select("id,emoji").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(error){alert("تعذر قراءة تفاعلك: "+error.message);return false}if(data?.emoji===emoji){const {error:delError}=await db.from("likes").delete().eq("id",data.id);if(delError){alert("تعذر إزالة التفاعل: "+delError.message);return false}return true}const payload={post_id:id,user_id:currentUser.id,emoji};const result=data?await db.from("likes").update({emoji}).eq("id",data.id):await db.from("likes").insert(payload);if(result.error){alert("تعذر حفظ التفاعل: "+result.error.message);return false}return true}
 async function loadComments(id,box,post){box.textContent="جارٍ تحميل التعليقات...";const {data,error}=await db.from("comments").select("*").eq("post_id",id).order("created_at",{ascending:true});if(error){box.textContent=error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد تعليقات بعد.";return}for(const c of data.filter(x=>!x.parent_id))box.append(makeComment(c,data,post))}
-function makeComment(c,all,post){const box=document.createElement("div");box.className="comment";const a=document.createElement("div");a.className="muted";a.textContent=c.user_id===currentUser.id?"أنت":"عضو";const t=document.createElement("div");t.textContent=c.content;box.append(a,t);const tools=document.createElement("div");tools.className="comment-tools";const reply=document.createElement("button");reply.textContent="رد";reply.onclick=()=>{if(box.querySelector(".reply-input"))return;const i=document.createElement("input");i.className="field reply-input";i.placeholder="اكتب ردك...";const s=document.createElement("button");s.className="secondary";s.textContent="إرسال";s.onclick=async()=>{if(!i.value.trim())return;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:i.value.trim(),parent_id:c.id});if(error){alert(error.message);return}await loadComments(post.id,box.closest(".comments-screen-list")||box.closest(".comment-list")||box.parentElement,post)};box.append(i,s)};tools.append(reply);if(c.user_id===currentUser.id||post.user_id===currentUser.id){const d=document.createElement("button");d.textContent="حذف";d.onclick=async()=>{if(!confirm("هل تريد حذف التعليق؟"))return;const {error}=await db.from("comments").delete().eq("id",c.id);if(error){alert(error.message);return}await loadComments(post.id,box.parentElement,post)};tools.append(d)}box.append(tools);for(const child of all.filter(x=>x.parent_id===c.id)){const ch=makeComment(child,all,post);ch.classList.add("comment-child");box.append(ch)}return box}
+function makeComment(c,all,post){const box=document.createElement("div");box.className="comment";box.dataset.commentId=c.id;const a=document.createElement("div");a.className="muted";a.textContent=c.user_id===currentUser.id?"أنت":"عضو";const t=document.createElement("div");t.textContent=c.content;box.append(a,t);const tools=document.createElement("div");tools.className="comment-tools";const reply=document.createElement("button");reply.textContent="رد";reply.onclick=()=>{if(box.querySelector(".reply-input"))return;const i=document.createElement("input");i.className="field reply-input";i.placeholder="اكتب ردك...";const s=document.createElement("button");s.className="secondary";s.textContent="إرسال";s.onclick=async()=>{if(!i.value.trim())return;const {error}=await db.from("comments").insert({post_id:post.id,user_id:currentUser.id,content:i.value.trim(),parent_id:c.id});if(error){alert(error.message);return}await loadComments(post.id,box.closest(".comments-screen-list")||box.closest(".comment-list")||box.parentElement,post)};box.append(i,s)};tools.append(reply);if(c.user_id===currentUser.id||post.user_id===currentUser.id){const d=document.createElement("button");d.textContent="حذف";d.onclick=async()=>{if(!confirm("هل تريد حذف التعليق؟"))return;const {error}=await db.from("comments").delete().eq("id",c.id);if(error){alert(error.message);return}await loadComments(post.id,box.parentElement,post)};tools.append(d)}box.append(tools);for(const child of all.filter(x=>x.parent_id===c.id)){const ch=makeComment(child,all,post);ch.classList.add("comment-child");box.append(ch)}return box}
 async function deletePost(id){if(!confirm("هل تريد حذف هذا المنشور؟"))return;const {error}=await db.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error){alert(error.message);return}await loadPosts();await loadStats()}
 async function loadProfile(){const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();if(error)console.warn(error.message);currentProfile=data||{};const meta=currentUser.user_metadata||{};el("profileDisplayName").value=currentProfile.display_name||meta.full_name||"";el("profileUsername").value=currentProfile.username||"";el("profileBio").value=currentProfile.bio||"";el("profileName").textContent=el("profileDisplayName").value;el("profilePhoto").src=currentProfile.avatar_url||"";el("hideFriends").checked=!!currentProfile.hide_friends;el("hideFollowers").checked=!!currentProfile.hide_followers;const av=currentProfile.avatar_url?'<img src="'+escapeHTML(currentProfile.avatar_url)+'" alt="">':escapeHTML(safeName().charAt(0));el("avatar").innerHTML=av;el("drawerAvatar").innerHTML=av;el("displayName").textContent=safeName();el("drawerName").textContent=safeName()}
 async function loadStats(){const [p,f,fr]=await Promise.all([db.from("posts").select("id",{count:"exact",head:true}).eq("user_id",currentUser.id),db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),db.from("friend_requests").select("id",{count:"exact",head:true}).eq("status","accepted").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)]);el("postsCount").textContent=p.error?"—":p.count||0;el("followersCount").textContent=f.error?"—":f.count||0;el("friendsCount").textContent=fr.error?"—":fr.count||0}
@@ -453,10 +463,54 @@ async function loadPagesList(term=""){const pubBox=el("publicPagesList"),mineBox
 async function openPublicPage(id){const box=el("pageDetail");box.classList.remove("hidden");box.textContent="جارٍ فتح الصفحة...";const {data:p,error}=await db.from("nexora_pages").select("*").eq("id",id).maybeSingle();if(error||!p){box.textContent="الصفحة غير متاحة.";return}const c=await db.from("nexora_page_followers").select("id",{count:"exact",head:true}).eq("page_id",id);let following=false;if(p.owner_id!==currentUser.id){const f=await db.from("nexora_page_followers").select("id").eq("page_id",id).eq("user_id",currentUser.id).maybeSingle();following=!!f.data}const cover=safePageUrl(p.cover_url),avatar=safePageUrl(p.avatar_url);box.innerHTML='<button class="secondary" id="closePageDetailBtn">رجوع</button>'+(cover?'<img src="'+escapeHTML(cover)+'" style="width:100%;height:130px;object-fit:cover;border-radius:12px;margin-top:10px">':'')+'<div style="display:flex;align-items:center;gap:12px;margin-top:12px">'+(avatar?'<img src="'+escapeHTML(avatar)+'" style="width:66px;height:66px;border-radius:15px;object-fit:cover">':'<div class="avatar">N</div>')+'<div><h3>'+escapeHTML(p.name)+'</h3><div class="muted">@'+escapeHTML(p.username)+' · '+escapeHTML(p.category||"عام")+'</div></div></div><p>'+escapeHTML(p.description||"لا يوجد وصف.")+'</p><div class="muted">'+(c.count||0)+' متابع · '+(p.is_public?"عامة":"خاصة")+'</div>'+(p.owner_id===currentUser.id?'<button class="danger" id="deleteOwnedPageBtn">حذف الصفحة</button>':(p.is_public?'<button class="primary" id="togglePageFollowBtn">'+(following?"إلغاء المتابعة":"متابعة الصفحة")+'</button>':""));el("closePageDetailBtn").onclick=()=>box.classList.add("hidden");const fbtn=el("togglePageFollowBtn");if(fbtn)fbtn.onclick=async()=>{fbtn.disabled=true;const r=following?await db.from("nexora_page_followers").delete().eq("page_id",id).eq("user_id",currentUser.id):await db.from("nexora_page_followers").insert({page_id:id,user_id:currentUser.id});if(r.error){alert("تعذر تحديث المتابعة: "+r.error.message);fbtn.disabled=false;return}await openPublicPage(id);await loadPagesList(el("pageSearchInput").value.trim())};const del=el("deleteOwnedPageBtn");if(del)del.onclick=async()=>{if(!confirm("هل تريد حذف الصفحة نهائياً؟"))return;del.disabled=true;const r=await db.from("nexora_pages").delete().eq("id",id).eq("owner_id",currentUser.id);if(r.error){alert(r.error.message);del.disabled=false;return}box.classList.add("hidden");await loadPagesList(el("pageSearchInput").value.trim())}}
 async function createNexoraPage(){const status=el("createPageStatus"),btn=el("createPageBtn"),name=el("newPageName").value.trim(),username=el("newPageUsername").value.trim().toLowerCase(),description=el("newPageDescription").value.trim(),category=el("newPageCategory").value.trim()||"عام";if(name.length<2){status.textContent="اكتب اسم الصفحة.";return}if(!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)){status.textContent="اسم المستخدم: 3 إلى 30 حرفاً إنجليزياً أو رقماً، مع - أو _ عند الحاجة.";return}const av=safePageUrl(el("newPageAvatar").value),cv=safePageUrl(el("newPageCover").value);if((el("newPageAvatar").value.trim()&&!av)||(el("newPageCover").value.trim()&&!cv)){status.textContent="تحقق من روابط الصور؛ يجب أن تكون http أو https.";return}btn.disabled=true;status.textContent="جارٍ إنشاء الصفحة...";const {data,error}=await db.from("nexora_pages").insert({name,username,description,category,avatar_url:av||null,cover_url:cv||null,is_public:el("newPagePublic").checked,owner_id:currentUser.id}).select("id").single();btn.disabled=false;if(error){status.textContent=error.code==="23505"?"اسم المستخدم مستخدم، اختر اسماً آخر.":"تعذر الإنشاء: "+error.message;return}status.textContent="تم إنشاء الصفحة.";el("createPagePanel").classList.add("hidden");await loadPagesList();if(data?.id)await openPublicPage(data.id)}
 function initPagesHome(){el("openCreatePageBtn").onclick=()=>el("createPagePanel").classList.toggle("hidden");el("cancelCreatePageBtn").onclick=()=>el("createPagePanel").classList.add("hidden");el("createPageBtn").onclick=createNexoraPage;el("pageSearchInput").oninput=()=>{clearTimeout(pageSearchTimer);pageSearchTimer=setTimeout(()=>loadPagesList(el("pageSearchInput").value.trim()),300)};loadPagesList()}
+async function renderNotifications(box){
+ const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+ if(error){box.textContent="تعذر تحميل الإشعارات: "+error.message;return}
+ box.innerHTML="";
+ if(!data?.length){box.textContent="لا توجد إشعارات بعد.";return}
+ const actorIds=[...new Set(data.map(n=>n.actor_id).filter(Boolean))];
+ let profilesById={};
+ if(actorIds.length){
+  const {data:profiles,error:profilesError}=await db.from("profiles").select("id,display_name,avatar_url").in("id",actorIds);
+  if(!profilesError)for(const profile of profiles||[])profilesById[profile.id]=profile;
+ }
+ for(const n of data){
+  const actor=profilesById[n.actor_id]||{};
+  const actorName=actor.display_name||"عضو في NEXORA";
+  const row=document.createElement("div");
+  row.className="card notification-row"+(n.is_read?"":" unread");
+  row.setAttribute("role","button");
+  row.tabIndex=0;
+  const avatar=document.createElement("div");avatar.className="notification-avatar";
+  if(actor.avatar_url){const img=document.createElement("img");img.src=actor.avatar_url;img.alt="";img.onerror=()=>{avatar.textContent=actorName.charAt(0)||"N"};avatar.append(img)}
+  else avatar.textContent=actorName.charAt(0)||"N";
+  const main=document.createElement("div");main.className="notification-main";
+  const heading=document.createElement("strong");heading.textContent=actorName;
+  const message=document.createElement("div");message.textContent=n.content||"إشعار جديد";
+  const date=document.createElement("div");date.className="muted";date.textContent=n.created_at?new Date(n.created_at).toLocaleString("ar"):"";
+  main.append(heading,message,date);row.append(avatar,main);
+  if(!n.is_read){const dot=document.createElement("span");dot.className="notification-unread-dot";dot.setAttribute("aria-label","غير مقروء");row.append(dot)}
+  const open=async()=>{
+   if(!n.is_read){
+    const {error:readError}=await db.from("notifications").update({is_read:true}).eq("id",n.id).eq("user_id",currentUser.id);
+    if(readError){alert("تعذر تحديث حالة الإشعار: "+readError.message);return}
+    n.is_read=true;row.classList.remove("unread");row.querySelector(".notification-unread-dot")?.remove();
+   }
+   if(!n.target_post_id){alert("هذا الإشعار قديم أو لا يحتوي على رابط للمنشور.");return}
+   const {data:post,error:postError}=await db.from("posts").select("*").eq("id",n.target_post_id).maybeSingle();
+   if(postError||!post){alert("المنشور غير متاح أو لم يعد بإمكانك رؤيته.");return}
+   if(n.target_comment_id)openCommentsScreen(post,null,n.target_comment_id);
+   else openPostDetail(post);
+  };
+  row.addEventListener("click",open);
+  row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+  box.append(row);
+ }
+}
 async function showOther(p){if(p==="pages"){initPagesHome();return}const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
 if(p==="videos"){const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(40);if(error){box.textContent="تعذر تحميل الفيديوهات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد مقاطع فيديو بعد.";return}for(const post of data){const wrap=document.createElement("div");wrap.className="card";if(post.content){const t=document.createElement("p");t.textContent=post.content;wrap.append(t)}const v=document.createElement("video");v.src=post.media_url;v.controls=true;v.playsInline=true;v.className="post-media";wrap.append(v);box.append(wrap)}return}
 if(p==="friends"){const {data,error}=await db.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد طلبات صداقة حالياً.";return}for(const r of data){const row=document.createElement("div");row.className="card";row.textContent="طلب صداقة من عضو";const accept=document.createElement("button");accept.className="primary";accept.textContent="قبول";accept.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"accepted"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";reject.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};row.append(accept,reject);box.append(row)}return}
-if(p==="notifications"){const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error){box.textContent="تعذر تحميل الإشعارات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد إشعارات.";return}for(const n of data){const row=document.createElement("div");row.className="card";row.textContent=n.content||"إشعار جديد";box.append(row)}return}
+if(p==="notifications"){await renderNotifications(box);return}
 if(p==="messages"){renderMessagesHome(box);return}
 const texts={stories:"أنشئ قصة من زر إضافة قصة في الصفحة الرئيسية.",jobs:"قسم الوظائف لم يُفعّل بعد؛ يحتاج إلى جداول الوظائف وسياسات النشر والترشح.",delivery:"قسم التوصيل لم يُفعّل بعد؛ يحتاج إلى جداول الطلبات والصلاحيات.",pages:"الصفحات العامة تحتاج إلى جداول الصفحات والمتابعين والمسؤولين.",help:"سيتم إضافة مركز المساعدة والدعم."};box.textContent=texts[p]||"هذا القسم قيد التطوير."}
 function showPage(p){["homePage","profilePage","privacyPage","settingsPage","pagesPage","otherPage"].forEach(id=>el(id).classList.add("hidden"));const target={home:"homePage",profile:"profilePage",privacy:"privacyPage",settings:"settingsPage",pages:"pagesPage"}[p];if(target)el(target).classList.remove("hidden");else{el("otherPage").classList.remove("hidden");showOther(p)}document.querySelectorAll(".nav button,.bottom button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="profile"){loadProfile();loadStats()}if(p==="privacy")loadProfile();if(p==="settings")el("darkToggle").checked=document.body.classList.contains("dark");if(p==="home")loadStories();if(p==="pages")initPagesHome()}
