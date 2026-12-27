@@ -100,3 +100,34 @@ end;
 $$;
 revoke all on function public.nexora_delivery_open_owner_chat() from public, anon;
 grant execute on function public.nexora_delivery_open_owner_chat() to authenticated;
+
+-- Allow the customer to update their one rating for a completed delivery.
+create or replace function public.nexora_customer_rate_courier(p_order_id uuid,p_rating integer,p_comment text default null)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_customer_id uuid := auth.uid();
+  v_courier_id uuid;
+  v_rating_id uuid;
+begin
+  if v_customer_id is null then raise exception 'يجب تسجيل الدخول'; end if;
+  if p_rating is null or p_rating < 1 or p_rating > 5 then raise exception 'التقييم يجب أن يكون بين 1 و5'; end if;
+  select a.courier_id into v_courier_id
+  from public.nexora_delivery_orders o
+  join public.nexora_delivery_assignments a on a.order_id=o.id
+  where o.id=p_order_id and o.customer_id=v_customer_id
+    and o.status in ('delivery_reported','delivered')
+    and a.status in ('delivery_reported','delivered');
+  if v_courier_id is null then raise exception 'لا يمكن تقييم هذا الطلب أو لم يتم الإبلاغ عن تسليمه'; end if;
+  insert into public.nexora_delivery_ratings(order_id,courier_id,customer_id,rating,comment)
+  values(p_order_id,v_courier_id,v_customer_id,p_rating,nullif(trim(p_comment),''))
+  on conflict(order_id) do update set rating=excluded.rating,comment=excluded.comment
+  returning id into v_rating_id;
+  return v_rating_id;
+end;
+$$;
+revoke all on function public.nexora_customer_rate_courier(uuid,integer,text) from public, anon;
+grant execute on function public.nexora_customer_rate_courier(uuid,integer,text) to authenticated;
