@@ -43,6 +43,7 @@ main{max-width:760px;margin:17px auto;padding:0 11px 90px}
 #storyModal.story-view-mode .modal-card{width:min(520px,100%);height:min(96dvh,980px);max-height:96dvh;padding:13px;background:linear-gradient(160deg,#111b2e,#080d18 72%);color:#fff;border:1px solid #ffffff20;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 28px 90px #000b,0 0 50px #4268d622}
 #storyModal.story-view-mode .modal-card>.story-top{display:none}
 #storyModal.story-view-mode #storyModalBody{min-height:0;flex:1;overflow:hidden}
+.story-owner-name{flex-shrink:0;color:#fff;font-size:15px;font-weight:800;text-align:right;padding:5px 9px;text-shadow:0 1px 5px #0008}
 .story-viewer{display:flex;flex-direction:column;gap:9px;min-height:100%;height:100%;direction:rtl}
 .story-progress{display:flex;gap:4px;height:4px;padding:1px 0;flex-shrink:0}
 .story-progress i{height:3px;flex:1;border-radius:8px;background:#ffffff30;box-shadow:0 1px 3px #0008}
@@ -887,8 +888,8 @@ async function publishStory(){
 }
 async function signedStoryUrl(path){const {data,error}=await db.storage.from("nexora-stories").createSignedUrl(path,3600);if(error)throw error;return data.signedUrl}
 async function loadStories(){if(!currentUser)return;const row=el("storyRow");if(!row)return;row.innerHTML="";const add=document.createElement("button");add.className="story add";add.innerHTML="＋<br>إضافة قصة";add.onclick=openStoryComposer;row.append(add);const live=document.createElement("button");live.className="story live-story";live.type="button";live.innerHTML="◉<br>بث مباشر";live.onclick=()=>alert("البث المباشر غير متاح بعد؛ يحتاج إلى إكمال ربط خدمة البث الآمنة.");row.append(live);const {data,error}=await db.from("stories").select("*").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);if(error){const note=document.createElement("div");note.className="muted";note.textContent="تعذر تحميل القصص: "+error.message;row.append(note);return}storyRecords=data||[];const grouped=new Map();for(const s of storyRecords){if(!grouped.has(s.user_id))grouped.set(s.user_id,[]);grouped.get(s.user_id).push(s)}const ids=[...grouped.keys()];let profiles=[];if(ids.length){const r=await db.from("profiles").select("id,display_name").in("id",ids);profiles=r.data||[]}for(const [uid,stories] of grouped){const card=document.createElement("button");card.className="story";const first=stories[0],paths=Array.isArray(first.media_urls)?first.media_urls:[];if(paths[0]){try{const url=await signedStoryUrl(paths[0]);const img=document.createElement("img");img.src=url;card.append(img)}catch(e){}}const label=document.createElement("strong");label.textContent=uid===currentUser.id?"قصتي":(profiles.find(x=>x.id===uid)?.display_name||"عضو");const count=document.createElement("small");count.textContent=stories.length+" قصة";card.append(label,count);card.onclick=()=>openStoryViewer(uid);row.append(card)}}
-async function openStoryViewer(uid){const stories=storyRecords.filter(s=>s.user_id===uid);if(!stories.length)return;activeStoryIndex=0;el("storyModalTitle").textContent=uid===currentUser.id?"قصتي":"القصص";el("storyModal").classList.add("story-view-mode");el("storyModal").classList.remove("hidden");await renderStoryAt(stories,uid)}
-async function renderStoryAt(stories,uid){
+async function openStoryViewer(uid){const stories=storyRecords.filter(s=>s.user_id===uid);if(!stories.length)return;activeStoryIndex=0;const profileResult=await db.from("profiles").select("display_name").eq("id",uid).maybeSingle();const storyOwnerName=profileResult.data?.display_name||"عضو";el("storyModalTitle").textContent=storyOwnerName;el("storyModal").classList.add("story-view-mode");el("storyModal").classList.remove("hidden");await renderStoryAt(stories,uid,storyOwnerName)}
+async function renderStoryAt(stories,uid,storyOwnerName="عضو"){
  const s=stories[activeStoryIndex];if(!s)return;
  const body=el("storyModalBody");body.innerHTML='<div class="story-loading">جارٍ فتح القصة...</div>';
  const paths=Array.isArray(s.media_urls)?s.media_urls:(s.media_url?[s.media_url]:[]),urls=[];
@@ -896,6 +897,7 @@ async function renderStoryAt(stories,uid){
  let audioUrl=null;if(s.audio_path){if(/^https?:\/\//i.test(s.audio_path))audioUrl=s.audio_path;else{try{audioUrl=await signedStoryUrl(s.audio_path)}catch(e){console.warn("Audio unavailable",e)}}}
  body.innerHTML="";
  const viewer=document.createElement("section");viewer.className="story-viewer";
+ const ownerHeader=document.createElement("div");ownerHeader.className="story-owner-name";ownerHeader.textContent=storyOwnerName||"عضو";viewer.append(ownerHeader);
  const progress=document.createElement("div");progress.className="story-progress";
  for(let n=0;n<stories.length;n++){const bar=document.createElement("i");if(n<activeStoryIndex)bar.classList.add("done");if(n===activeStoryIndex)bar.classList.add("current");progress.append(bar)}
  viewer.append(progress);
@@ -911,7 +913,7 @@ async function renderStoryAt(stories,uid){
  viewer.append(media);
  if(audioUrl){const audioWrap=document.createElement("div");audioWrap.className="nx-story-audio";const label=document.createElement("span");label.textContent="♫ موسيقى القصة";const audio=document.createElement("audio");audio.src=audioUrl;audio.controls=true;audio.preload="metadata";audioWrap.append(label,audio);viewer.append(audioWrap)}
  const controls=document.createElement("div");controls.className="story-view-controls";
- const prev=document.createElement("button");prev.className="story-nav-btn";prev.textContent="‹ السابق";prev.disabled=activeStoryIndex===0;prev.onclick=()=>{activeStoryIndex--;renderStoryAt(stories,uid)};
+ const prev=document.createElement("button");prev.className="story-nav-btn";prev.textContent="‹ السابق";prev.disabled=activeStoryIndex===0;prev.onclick=()=>{activeStoryIndex--;renderStoryAt(stories,uid,storyOwnerName)};
  const next=document.createElement("button");next.className="story-nav-btn next";next.textContent=activeStoryIndex===stories.length-1?"انتهت القصص":"التالي ›";next.disabled=activeStoryIndex===stories.length-1;next.onclick=()=>{activeStoryIndex++;renderStoryAt(stories,uid)};
  controls.append(prev,next);viewer.append(controls);
  if(uid!==currentUser.id){
