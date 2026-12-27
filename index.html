@@ -1346,7 +1346,7 @@ async function renderNexoraDelivery(box){
    el("nxItem").value=rows.map(x=>x.emoji+" "+x.name+" — "+x.qty+" "+unitNames[x.unit]).join("، ");
    el("nxPurchaseQuantity").value=rows.map(x=>x.name+": "+x.qty+" "+unitNames[x.unit]).join("، ");
    const target=el("nxSelectedProducts");
-   target.innerHTML=rows.length?rows.map(x=>'<div class="nx-row" style="gap:8px;align-items:center;margin:7px 0"><span>'+x.emoji+' '+x.name+'</span><input type="number" min="'+(x.unit==="kg"||x.unit==="liter"?"0.5":"1")+'" step="'+(x.unit==="kg"||x.unit==="liter"?"0.5":"1")+'" value="'+x.qty+'" data-product-qty="'+x.id+'" class="field" style="max-width:110px;margin:0"><small>'+unitNames[x.unit]+'</small><button type="button" data-remove-product="'+x.id+'">حذف</button></div>').join(""):"لم تختر منتجات بعد.";
+   target.innerHTML=rows.length?rows.map(x=>'<div class="nx-row" style="gap:8px;align-items:center;margin:7px 0"><span>'+x.emoji+' '+nxDeliveryEsc(x.name)+'</span><input type="number" min="'+(x.unit==="kg"||x.unit==="liter"?"0.5":"1")+'" step="'+(x.unit==="kg"||x.unit==="liter"?"0.5":"1")+'" value="'+x.qty+'" data-product-qty="'+x.id+'" class="field" style="max-width:110px;margin:0"><small>'+unitNames[x.unit]+'</small><button type="button" data-remove-product="'+x.id+'">حذف</button></div>').join(""):"لم تختر منتجات بعد.";
   };
   const renderProductChoices=()=>{
    const cat=purchaseCatalog.find(x=>x.id===activeProductCategory);
