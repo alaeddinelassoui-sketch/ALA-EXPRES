@@ -1311,7 +1311,7 @@ async function renderNexoraDelivery(box){
    '<div class="wide"><h4>اختر المنتجات حسب القسم</h4><div id="nxProductCategories" class="nx-actions"></div><div id="nxProductChoices" class="nx-delivery-grid"></div><h4>مشترياتك المختارة</h4><div id="nxSelectedProducts" class="nx-delivery-card">لم تختر منتجات بعد.</div></div>'+
    nxDeliveryInput("إجمالي الكميات المختارة","nxPurchaseQuantity",false)+
    '</div></div>'+
-   '<div class="nx-delivery-grid"><div class="wide"><label for="nxItem">قائمة المنتجات المطلوبة *</label><textarea class="field" id="nxItem" required rows="3" readonly placeholder="اختر المنتجات من الأقسام أعلاه"></textarea></div>'+
+   '<div class="nx-delivery-grid"><div class="wide"><label for="nxItem" id="nxItemLabel">وصف الطرد أو الغرض *</label><textarea class="field" id="nxItem" required rows="3" readonly placeholder="اختر المنتجات من الأقسام أعلاه"></textarea></div>'+
    nxDeliveryInput("ميزانية الشراء بالدينار (اختياري)","nxBudget",false,"number")+
    '<div class="wide"><label for="nxParcelPhoto">صورة الغرض (اختيارية - JPG أو PNG أو WEBP، حتى 5MB)</label><input class="field" id="nxParcelPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
    '<div class="wide"><label for="nxNotes">ملاحظات إضافية (اختياري)</label><textarea class="field" id="nxNotes" rows="2"></textarea></div></div>'+
@@ -1358,7 +1358,7 @@ async function renderNexoraDelivery(box){
   el("nxSelectedProducts").addEventListener("change",ev=>{const id=ev.target.dataset.productQty;if(!id)return;const item=selectedProducts.get(id);const n=Number(ev.target.value);if(!Number.isFinite(n)||n<=0){ev.target.value=item.qty;return}item.qty=String(n);updateProductSummary()});
   el("nxSelectedProducts").addEventListener("click",ev=>{const b=ev.target.closest("[data-remove-product]");if(!b)return;selectedProducts.delete(b.dataset.removeProduct);renderProductChoices();updateProductSummary()});
   renderProductChoices();
-  const toggleService=()=>{const purchase=el("nxService").value==="purchase";el("nxPurchaseFields").classList.toggle("hidden",!purchase);el("nxRecipientFields").classList.toggle("hidden",purchase);el("nxParcelOptions").classList.toggle("hidden",purchase);el("nxRecipientFields").querySelectorAll("input,select,textarea").forEach(x=>x.required=!purchase);el("nxPurchasePlaceName").required=purchase;el("nxItem").placeholder=purchase?"اختر المنتجات من الأقسام أعلاه":"اكتب وصف الطرد أو الغرض المراد إرساله";el("nxItem").readOnly=purchase;};
+  const toggleService=()=>{const purchase=el("nxService").value==="purchase";el("nxPurchaseFields").classList.toggle("hidden",!purchase);el("nxRecipientFields").classList.toggle("hidden",purchase);el("nxParcelOptions").classList.toggle("hidden",purchase);el("nxRecipientFields").querySelectorAll("input,select,textarea").forEach(x=>x.required=!purchase);el("nxPurchasePlaceName").required=purchase;el("nxItem").placeholder=purchase?"اختر المنتجات من الأقسام أعلاه":"اكتب وصف الطرد أو الغرض المراد إرساله";el("nxItem").readOnly=purchase;el("nxItemLabel").textContent=purchase?"قائمة المنتجات المطلوبة *":"وصف الطرد أو الغرض *";};
   el("nxService").onchange=toggleService;toggleService();
   el("nxPickupMethod").onchange=()=>{const office=el("nxPickupMethod").value==="office";el("nxSenderAddress").placeholder=office?"عنوانك المسجل":"الحي والشارع والعلامة المميزة"};
   el("nxDeliveryOrderForm").onsubmit=async ev=>{
