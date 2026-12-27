@@ -1189,7 +1189,7 @@ async function renderNexoraDelivery(box){
  const canSeeOrders=owner||!!staff?.can_view_orders||!!staff?.can_manage_orders;
  let tab=owner?"admin":isCourier?"courier":"customer";
  box.innerHTML='<div class="nx-delivery"><div class="nx-delivery-head"><div class="nx-row"><div><h2>🚚 NEXORA Delivery</h2><p>خدمة إرسال الطرود والشراء والتوصيل.</p></div><strong>الدفع نقداً فقط</strong></div></div><div class="nx-delivery-tabs" id="nxDeliveryTabs">'+
-  (owner||canSeeOrders?nxDeliveryTabButton("admin","لوحة الإدارة",tab==="admin"):"")+
+  (owner?nxDeliveryTabButton("admin","لوحة الإدارة",tab==="admin"):"")+
   (isCourier?nxDeliveryTabButton("courier","حساب المندوب",tab==="courier"):"")+
   nxDeliveryTabButton("customer","طلباتي",tab==="customer")+
   nxDeliveryTabButton("new","طلب جديد",tab==="new")+
