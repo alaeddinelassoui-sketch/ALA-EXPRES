@@ -374,7 +374,7 @@ async function renderPost(post,list,isDetail=false){
  const av=document.createElement("div");av.className="avatar nx-click-profile";av.setAttribute("role","button");av.tabIndex=0;av.setAttribute("aria-label","فتح ملف صاحب المنشور");av.textContent="N";
  const info=document.createElement("div"),name=document.createElement("button"),date=document.createElement("div");name.type="button";name.style.cssText="display:block;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:right;cursor:pointer;touch-action:manipulation;";
  name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";name.classList.add("nx-click-profile");name.setAttribute("aria-label","فتح ملف ناشر المنشور");
- const openAuthorProfile=()=>{if(post.user_id)openMemberProfile(post.user_id);else alert("تعذر تحديد صاحب المنشور.")};av.addEventListener("click",openAuthorProfile);name.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();openAuthorProfile()});name.addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();openAuthorProfile()});name.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAuthorProfile()}};av.onkeydown=name.onkeydown;
+ const openAuthorProfile=e=>{if(e){e.preventDefault();e.stopPropagation()}if(post.user_id)openMemberProfile(post.user_id);else alert("تعذر تحديد صاحب المنشور.")};av.addEventListener("click",openAuthorProfile);name.addEventListener("click",openAuthorProfile);name.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){openAuthorProfile(e)}};av.onkeydown=name.onkeydown;
  date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"";
  info.append(name,date);head.append(av,info);
  if(post.user_id===currentUser.id){
@@ -419,7 +419,7 @@ async function renderPost(post,list,isDetail=false){
  if(!isDetail){
   card.style.cursor="pointer";
   card.addEventListener("click",e=>{
-   if(e.target.closest("button,input,textarea,select,a,video,.post-menu,.post-reaction-picker"))return;
+   if(e.target.closest(".nx-click-profile,button,input,textarea,select,a,video,.post-menu,.post-reaction-picker"))return;
    openPostDetail(post);
   });
  }
