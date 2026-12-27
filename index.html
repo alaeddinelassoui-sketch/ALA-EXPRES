@@ -1240,6 +1240,23 @@ async function renderNexoraDelivery(box){
   }
   target.append(section);
  }
+ async function renderCourierHistorySection(target){
+  const {data:rows,error}=await db.rpc("nexora_delivery_courier_history",{p_courier_id:null});
+  const section=document.createElement("div");section.className="nx-delivery-card";
+  const title=document.createElement("h3");title.textContent="سجل توصيلات المندوبين";section.append(title);
+  const hint=document.createElement("p");hint.className="nx-muted";hint.textContent="سجل إداري خاص بالمالك والموظف الذي منحه المالك هذه الصلاحية فقط.";section.append(hint);
+  if(error){const note=document.createElement("p");note.textContent="تعذر تحميل السجل: "+error.message;section.append(note);target.append(section);return}
+  if(!rows?.length){const empty=document.createElement("p");empty.className="nx-muted";empty.textContent="لا توجد طلبات تم الإبلاغ عن توصيلها بعد.";section.append(empty);target.append(section);return}
+  const groups=new Map();for(const row of rows){if(!groups.has(row.courier_id))groups.set(row.courier_id,{name:row.courier_name,orders:[]});groups.get(row.courier_id).orders.push(row)}
+  for(const [courierId,group] of groups){
+   const box=document.createElement("div");box.className="nx-event";
+   const heading=document.createElement("strong");heading.textContent=group.name||"مندوب";box.append(heading);
+   const count=document.createElement("span");count.className="nx-muted";count.textContent=" — "+group.orders.length+" طلب تم توصيله";box.append(count);
+   for(const row of group.orders){const line=document.createElement("p");line.textContent=(row.tracking_code||nxDeliveryCode(row.order_id))+" — "+(row.order_status==="delivered"?"تم تأكيد الاستلام":"أبلغ المندوب عن التوصيل")+" — "+nexoraFormatDate(row.delivered_at,{dateStyle:"medium",timeStyle:"short"});box.append(line)}
+   section.append(box);
+  }
+  target.append(section);
+ }
  async function renderNewOrder(){
   body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">اختر الخدمة وأدخل بياناتك ومكان التسليم.</p>'+
    nxDeliverySelect("نوع الخدمة","nxService",'<option value="pickup_delivery">إرسال طرد</option><option value="purchase">شراء غرض وتوصيله</option><option value="transport">نقل غرض بين عنوانين</option>')+
@@ -1420,6 +1437,7 @@ async function renderNexoraDelivery(box){
    else for(const o of orders||[]){const line=document.createElement("p");line.textContent=(o.tracking_code||nxDeliveryCode(o.id))+" — "+nxDeliveryStatusLabel(o.status);section.append(line)}
    body.append(section);
   }
+  if(staff?.can_view_courier_history)await renderCourierHistorySection(body);
   if(staff?.can_manage_complaints)await renderDeliveryComplaints(body,false);
  }
  async function renderAdminPanel(){
@@ -1463,6 +1481,7 @@ async function renderNexoraDelivery(box){
    const input=document.createElement("textarea");input.className="field";input.rows=2;input.placeholder="اكتب رداً للزبون";card.append(input);
    const send=document.createElement("button");send.className="primary";send.textContent="إرسال الرد";send.onclick=async()=>{const value=input.value.trim();if(!value)return;send.disabled=true;const {error}=await db.from("nexora_delivery_messages").insert({conversation_id:thread.id,sender_id:currentUser.id,sender_role:"staff",message:value});if(error){alert(error.message);send.disabled=false}else renderAdminPanel()};card.append(send);body.append(card);
   }
+  await renderCourierHistorySection(body);
   await renderDeliveryComplaints(body,true);
   body.insertAdjacentHTML("beforeend",'<div class="nx-delivery-card"><h3>طلبات تسجيل المندوبين ('+(apps||[]).filter(a=>a.status==="pending").length+')</h3></div>');
   for(const a of apps||[]){if(a.status!=="pending")continue;const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<strong>'+nxDeliveryEsc(a.full_name)+'</strong><p>'+nxDeliveryEsc(a.phone)+' — '+nxDeliveryEsc(a.wilaya)+' / '+nxDeliveryEsc(a.municipality)+'</p><p>'+nxDeliveryEsc(a.transport_type)+' | '+(a.has_transport?"يملك وسيلة نقل":"لا يملك وسيلة نقل")+'</p><div class="nx-actions"><button data-approve="'+a.id+'">قبول وتفعيل</button><button data-reject="'+a.id+'">رفض</button></div>';body.append(card)}
