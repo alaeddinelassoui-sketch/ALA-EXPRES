@@ -1232,7 +1232,7 @@ async function renderNexoraDelivery(box){
     if(["pending","under_review"].includes(complaint.status)){
      const select=document.createElement("select");select.className="field";select.innerHTML='<option value="under_review">قيد المراجعة</option><option value="resolved">تم الحل</option><option value="rejected">رفض الشكوى</option>';
      const decisionInput=document.createElement("textarea");decisionInput.className="field";decisionInput.rows=2;decisionInput.placeholder="قرار الإدارة (مطلوب عند الإغلاق)";
-     const save=document.createElement("button");save.className="primary";save.textContent="حفظ القرار";save.onclick=async()=>{const value=decisionInput.value.trim();if(["resolved","rejected"].includes(select.value)&&!value){alert("اكتب قرار الإدارة قبل إغلاق الشكوى.");return}save.disabled=true;const {error}=await db.rpc("nexora_owner_review_delivery_complaint",{p_complaint_id:complaint.id,p_status:select.value,p_admin_decision:value||null});if(error){alert(error.message);save.disabled=false}else renderStaffPanel()};
+     const save=document.createElement("button");save.className="primary";save.textContent="حفظ القرار";save.onclick=async()=>{const value=decisionInput.value.trim();if(["resolved","rejected"].includes(select.value)&&!value){alert("اكتب قرار الإدارة قبل إغلاق الشكوى.");return}save.disabled=true;const {error}=await db.rpc("nexora_owner_review_delivery_complaint",{p_complaint_id:complaint.id,p_status:select.value,p_admin_decision:value||null});if(error){alert(error.message);save.disabled=false}else if(isOwner)renderAdminPanel();else renderStaffPanel()};
      item.append(select,decisionInput,save);
     }
    }
