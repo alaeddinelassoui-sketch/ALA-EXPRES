@@ -1086,27 +1086,74 @@ async function updateNexoraAdCampaign(id,changes){
  await loadNexoraAdLists();
 }
 function renderTaxiHome(box){
- box.innerHTML='<div class="card"><div class="section-title">🚕 سيارة الأجرة</div><p class="muted">اختر الخدمة التي تريدها.</p><button type="button" class="card taxi-choice" id="taxiDriverChoice" style="width:100%;text-align:right;color:var(--text);border:1px solid var(--line)"><strong>🚖 طلب تسجيل بسيارة أجرة</strong><div class="muted">للتسجيل كسائق سيارة أجرة وإرسال بياناتك للإدارة.</div></button><button type="button" class="card taxi-choice" id="taxiRideChoice" style="width:100%;text-align:right;color:var(--text);border:1px solid var(--line)"><strong>📍 طلب سيارة أجرة</strong><div class="muted">لطلب سيارة من نقطة الانطلاق إلى الوجهة.</div></button></div>';
+ const ownerId="3ec455f7-810c-42db-a51c-534393ba2856";
+ if(currentUser&&currentUser.id===ownerId){renderTaxiAdmin(box);return}
+ box.innerHTML='<div class="card"><div class="section-title">🚕 سيارة الأجرة</div><p class="muted">اختر الخدمة التي تريدها.</p><button type="button" class="card taxi-choice" id="taxiDriverChoice" style="width:100%;text-align:right;color:var(--text);border:1px solid var(--line)"><strong>🚖 طلب تسجيل بسيارة أجرة</strong><div class="muted">للتسجيل كسائق وإرسال بياناتك إلى إدارة NEXORA.</div></button><button type="button" class="card taxi-choice" id="taxiRideChoice" style="width:100%;text-align:right;color:var(--text);border:1px solid var(--line)"><strong>📍 طلب سيارة أجرة</strong><div class="muted">اطلب سيارة من نقطة الانطلاق إلى الوجهة وحدد عدد الأشخاص.</div></button></div>';
  el("taxiDriverChoice").onclick=()=>renderTaxiForm(box,"driver");
  el("taxiRideChoice").onclick=()=>renderTaxiForm(box,"ride");
 }
+async function renderTaxiAdmin(box){
+ box.innerHTML='<div class="card"><div class="section-title">🚕 إدارة سيارة الأجرة</div><p class="muted">طلبات الزبائن وتسجيلات السائقين.</p><button type="button" class="secondary" id="taxiAdminRefresh">تحديث القائمة</button><div id="taxiAdminStatus" class="message" role="status" aria-live="polite">جارٍ تحميل الطلبات...</div><div id="taxiAdminDrivers"></div><div id="taxiAdminRides"></div></div>';
+ const status=el("taxiAdminStatus"),driversBox=el("taxiAdminDrivers"),ridesBox=el("taxiAdminRides");
+ async function load(){
+  status.textContent="جارٍ تحميل الطلبات...";
+  driversBox.innerHTML="";ridesBox.innerHTML="";
+  const [driversResult,ridesResult]=await Promise.all([
+   db.from("nexora_taxi_driver_applications").select("*").order("created_at",{ascending:false}),
+   db.from("nexora_taxi_requests").select("*").order("created_at",{ascending:false})
+  ]);
+  if(driversResult.error||ridesResult.error){status.textContent="تعذر تحميل البيانات: "+(driversResult.error||ridesResult.error).message;return}
+  const approved=(driversResult.data||[]).filter(d=>d.status==="approved");
+  status.textContent="طلبات التسجيل: "+(driversResult.data||[]).length+" — طلبات السيارات: "+(ridesResult.data||[]).length;
+  const dh=document.createElement("h3");dh.textContent="طلبات تسجيل السائقين";driversBox.append(dh);
+  if(!driversResult.data?.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد طلبات تسجيل.";driversBox.append(p)}
+  for(const d of driversResult.data||[]){
+   const card=document.createElement("div");card.className="card";
+   const title=document.createElement("strong");title.textContent=d.first_name+" "+d.last_name+" — "+d.status;card.append(title);
+   const info=document.createElement("p");info.className="muted";info.textContent="الهاتف: "+d.phone+" | السكن: "+d.residence+" | السيارة: "+d.vehicle_type;card.append(info);
+   const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="8px";
+   for(const [value,label] of [["approved","قبول السائق"],["rejected","رفض"]]){
+    const b=document.createElement("button");b.type="button";b.className=value==="approved"?"primary":"secondary";b.textContent=label;b.onclick=async()=>{b.disabled=true;const {error}=await db.from("nexora_taxi_driver_applications").update({status:value,updated_at:new Date().toISOString()}).eq("id",d.id);if(error){status.textContent="تعذر تحديث السائق: "+error.message;b.disabled=false;return}await load()};actions.append(b)
+   }
+   card.append(actions);driversBox.append(card)
+  }
+  const rh=document.createElement("h3");rh.textContent="طلبات الزبائن";ridesBox.append(rh);
+  if(!ridesResult.data?.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد طلبات سيارة أجرة.";ridesBox.append(p)}
+  for(const ride of ridesResult.data||[]){
+   const card=document.createElement("div");card.className="card";
+   const title=document.createElement("strong");title.textContent=ride.first_name+" "+ride.last_name+" — "+ride.status;card.append(title);
+   const info=document.createElement("p");info.className="muted";info.textContent="الهاتف: "+ride.phone+" | الانطلاق: "+ride.pickup_location+" | الوجهة: "+ride.destination+" | عدد الأشخاص: "+(ride.passengers??"غير متوفر");card.append(info);
+   const driverSelect=document.createElement("select");driverSelect.className="field";
+   const empty=document.createElement("option");empty.value="";empty.textContent="اختر السائق المقبول";driverSelect.append(empty);
+   for(const d of approved){const option=document.createElement("option");option.value=d.user_id;option.textContent=d.first_name+" "+d.last_name+" — "+d.vehicle_type;driverSelect.append(option)}
+   driverSelect.value=ride.assigned_driver_id||"";
+   const stateSelect=document.createElement("select");stateSelect.className="field";
+   for(const [value,label] of [["pending","جديد"],["assigned","تم تعيين سائق"],["accepted","قبل السائق"],["on_the_way","السائق في الطريق"],["arrived","وصل السائق"],["completed","مكتمل"],["cancelled","ملغى"]]){const o=document.createElement("option");o.value=value;o.textContent=label;stateSelect.append(o)}
+   stateSelect.value=ride.status||"pending";
+   const save=document.createElement("button");save.type="button";save.className="primary";save.textContent="حفظ تعيين السائق والحالة";
+   save.onclick=async()=>{save.disabled=true;const changes={status:stateSelect.value,assigned_driver_id:driverSelect.value||null,updated_at:new Date().toISOString()};if(driverSelect.value&&!["completed","cancelled"].includes(stateSelect.value))changes.status="assigned";const {error}=await db.from("nexora_taxi_requests").update(changes).eq("id",ride.id);if(error){status.textContent="تعذر حفظ الطلب: "+error.message;save.disabled=false;return}await load()};
+   card.append(driverSelect,stateSelect,save);ridesBox.append(card)
+  }
+ }
+ el("taxiAdminRefresh").onclick=load;
+ await load();
+}
 function renderTaxiForm(box,type){
  const driver=type==="driver";
- box.innerHTML='<div class="card"><button type="button" class="secondary" id="taxiBackBtn">‹ رجوع</button><div class="section-title">'+(driver?"طلب تسجيل كسائق سيارة أجرة":"طلب سيارة أجرة")+'</div><p class="muted">'+(driver?"أدخل بياناتك لإرسال طلب التسجيل إلى إدارة NEXORA.":"أدخل معلوماتك ونقطة الانطلاق والوجهة لإرسال طلبك إلى إدارة NEXORA.")+'</p>'+(driver?'<input id="taxiFirstName" class="field" maxlength="80" placeholder="الاسم" required><input id="taxiLastName" class="field" maxlength="80" placeholder="اللقب" required><input id="taxiPhone" class="field" type="tel" maxlength="30" placeholder="رقم الهاتف" required><input id="taxiResidence" class="field" maxlength="180" placeholder="مقر السكن" required><input id="taxiVehicle" class="field" maxlength="120" placeholder="نوع السيارة" required>':'<input id="taxiFirstName" class="field" maxlength="80" placeholder="الاسم" required><input id="taxiLastName" class="field" maxlength="80" placeholder="اللقب" required><input id="taxiPhone" class="field" type="tel" maxlength="30" placeholder="رقم الهاتف" required><input id="taxiPickup" class="field" maxlength="240" placeholder="نقطة الانطلاق" required><input id="taxiDestination" class="field" maxlength="240" placeholder="إلى أين؟ الوجهة" required>')+'<button type="button" class="primary" id="taxiSubmitBtn">إرسال الطلب</button><div id="taxiFormStatus" class="message" role="status" aria-live="polite"></div></div>';
+ box.innerHTML='<div class="card"><button type="button" class="secondary" id="taxiBackBtn">‹ رجوع</button><div class="section-title">'+(driver?"طلب تسجيل كسائق سيارة أجرة":"طلب سيارة أجرة")+'</div><p class="muted">'+(driver?"أدخل بياناتك لإرسال طلب التسجيل إلى إدارة NEXORA.":"أدخل معلوماتك ونقطة الانطلاق والوجهة وعدد الأشخاص.")+'</p>'+(driver?'<input id="taxiFirstName" class="field" maxlength="80" placeholder="الاسم" required><input id="taxiLastName" class="field" maxlength="80" placeholder="اللقب" required><input id="taxiPhone" class="field" type="tel" maxlength="30" placeholder="رقم الهاتف" required><input id="taxiResidence" class="field" maxlength="180" placeholder="مقر السكن" required><input id="taxiVehicle" class="field" maxlength="120" placeholder="نوع السيارة" required>':'<input id="taxiFirstName" class="field" maxlength="80" placeholder="الاسم" required><input id="taxiLastName" class="field" maxlength="80" placeholder="اللقب" required><input id="taxiPhone" class="field" type="tel" maxlength="30" placeholder="رقم الهاتف" required><input id="taxiPickup" class="field" maxlength="240" placeholder="نقطة الانطلاق" required><input id="taxiDestination" class="field" maxlength="240" placeholder="الوجهة" required><input id="taxiPassengers" class="field" type="number" min="1" max="20" step="1" value="1" placeholder="عدد الأشخاص" required>')+'<button type="button" class="primary" id="taxiSubmitBtn">إرسال الطلب</button><div id="taxiFormStatus" class="message" role="status" aria-live="polite"></div></div>';
  el("taxiBackBtn").onclick=()=>renderTaxiHome(box);
  el("taxiSubmitBtn").onclick=async()=>{
   const status=el("taxiFormStatus"),btn=el("taxiSubmitBtn");
   const first_name=el("taxiFirstName").value.trim(),last_name=el("taxiLastName").value.trim(),phone=el("taxiPhone").value.trim();
   if(!first_name||!last_name||!phone){status.textContent="يرجى ملء الاسم واللقب ورقم الهاتف.";return}
-  const payload=driver?{user_id:currentUser.id,first_name,last_name,phone,residence:el("taxiResidence").value.trim(),vehicle_type:el("taxiVehicle").value.trim()}:{user_id:currentUser.id,first_name,last_name,phone,pickup_location:el("taxiPickup").value.trim(),destination:el("taxiDestination").value.trim()};
+  const payload=driver?{user_id:currentUser.id,first_name,last_name,phone,residence:el("taxiResidence").value.trim(),vehicle_type:el("taxiVehicle").value.trim()}:{user_id:currentUser.id,first_name,last_name,phone,pickup_location:el("taxiPickup").value.trim(),destination:el("taxiDestination").value.trim(),passengers:Number(el("taxiPassengers").value)};
   if(driver&&(!payload.residence||!payload.vehicle_type)){status.textContent="يرجى إدخال مقر السكن ونوع السيارة.";return}
-  if(!driver&&(!payload.pickup_location||!payload.destination)){status.textContent="يرجى إدخال نقطة الانطلاق والوجهة.";return}
+  if(!driver&&(!payload.pickup_location||!payload.destination||!Number.isInteger(payload.passengers)||payload.passengers<1||payload.passengers>20)){status.textContent="يرجى إدخال الانطلاق والوجهة وعدد صحيح للأشخاص بين 1 و20.";return}
   btn.disabled=true;status.textContent="جارٍ إرسال الطلب...";
   const table=driver?"nexora_taxi_driver_applications":"nexora_taxi_requests";
   const {error}=await db.from(table).insert(payload);
-  btn.disabled=false;
-  if(error){status.textContent="تعذر إرسال الطلب. تأكد الإدارة من إعداد قاعدة بيانات سيارة الأجرة. التفاصيل: "+error.message;return}
-  status.style.color="#16834a";status.textContent=driver?"تم إرسال طلب التسجيل. سيظهر قسم السائق في حسابك بعد مراجعة الإدارة والموافقة.":"تم إرسال طلب سيارة الأجرة إلى إدارة NEXORA.";
+  if(error){btn.disabled=false;status.textContent="تعذر إرسال الطلب. قد تحتاج الإدارة إلى تطبيق تحديث قاعدة بيانات سيارة الأجرة. التفاصيل: "+error.message;return}
+  status.style.color="#16834a";status.textContent=driver?"تم إرسال طلب التسجيل. ستراجع الإدارة طلبك.":"تم إرسال طلب سيارة الأجرة إلى إدارة NEXORA.";
   box.querySelectorAll("input").forEach(input=>input.disabled=true);btn.disabled=true;
  };
 }
