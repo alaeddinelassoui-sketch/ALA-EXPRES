@@ -1308,9 +1308,10 @@ async function renderNexoraDelivery(box){
    nxDeliveryInput("رقم هاتف المكان (اختياري)","nxPurchasePlacePhone",false,"tel")+
    nxDeliveryInput("عنوان المكان أو موقعه","nxPurchasePlaceAddress",false)+
    '<div class="wide"><button type="button" class="secondary" id="nxGetPurchaseLocation">تحديد موقع مكان الشراء (اختياري)</button><small class="nx-muted" id="nxPurchaseLocationMsg">يمكنك كتابة العنوان يدوياً إن لم تعرف إحداثياته.</small></div>'+
-   nxDeliveryInput("الكمية المطلوبة","nxPurchaseQuantity",false)+
+   '<div class="wide"><h4>اختر المنتجات حسب القسم</h4><div id="nxProductCategories" class="nx-actions"></div><div id="nxProductChoices" class="nx-delivery-grid"></div><h4>مشترياتك المختارة</h4><div id="nxSelectedProducts" class="nx-delivery-card">لم تختر منتجات بعد.</div></div>'+
+   nxDeliveryInput("إجمالي الكميات المختارة","nxPurchaseQuantity",false)+
    '</div></div>'+
-   '<div class="nx-delivery-grid"><div class="wide"><label for="nxItem">ما الغرض أو المنتج الذي تريده؟ *</label><textarea class="field" id="nxItem" required rows="2" placeholder="اكتب الغرض أو الطعام أو المنتج ومواصفاته بوضوح"></textarea></div>'+
+   '<div class="nx-delivery-grid"><div class="wide"><label for="nxItem">قائمة المنتجات المطلوبة *</label><textarea class="field" id="nxItem" required rows="3" readonly placeholder="اختر المنتجات من الأقسام أعلاه"></textarea></div>'+
    nxDeliveryInput("ميزانية الشراء بالدينار (اختياري)","nxBudget",false,"number")+
    '<div class="wide"><label for="nxParcelPhoto">صورة الغرض (اختيارية - JPG أو PNG أو WEBP، حتى 5MB)</label><input class="field" id="nxParcelPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>'+
    '<div class="wide"><label for="nxNotes">ملاحظات إضافية (اختياري)</label><textarea class="field" id="nxNotes" rows="2"></textarea></div></div>'+
@@ -1328,13 +1329,43 @@ async function renderNexoraDelivery(box){
   const getLocation=(which)=>{const target=which==="customer"?"nxCustomerLocationMsg":"nxPurchaseLocationMsg";const note=el(target);if(!navigator.geolocation){note.textContent="المتصفح لا يدعم تحديد الموقع؛ اكتب العنوان يدوياً.";return}note.textContent="جارٍ تحديد الموقع...";navigator.geolocation.getCurrentPosition(pos=>{const v={latitude:pos.coords.latitude,longitude:pos.coords.longitude};if(which==="customer")customerCoords=v;else purchaseCoords=v;note.textContent="تم حفظ الموقع بنجاح."},()=>{note.textContent="تعذر تحديد الموقع. يمكنك إدخال العنوان يدوياً."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
   el("nxGetCustomerLocation").onclick=()=>getLocation("customer");
   el("nxGetPurchaseLocation").onclick=()=>getLocation("purchase");
-  const toggleService=()=>{const purchase=el("nxService").value==="purchase";el("nxPurchaseFields").classList.toggle("hidden",!purchase);el("nxRecipientFields").classList.toggle("hidden",purchase);el("nxParcelOptions").classList.toggle("hidden",purchase);el("nxRecipientFields").querySelectorAll("input,select,textarea").forEach(x=>x.required=!purchase);el("nxPurchasePlaceName").required=purchase;el("nxItem").placeholder=purchase?"اكتب الغرض أو الطعام أو المنتج المطلوب ومواصفاته":"اكتب وصف الطرد أو الغرض المراد إرساله"};
+  const purchaseCatalog=[
+   {id:"vegetables",label:"🥬 الخضر",items:[["🥔","بطاطا","kg"],["🍅","طماطم","kg"],["🧅","بصل","kg"],["🥕","جزر","kg"],["🥒","خيار","kg"],["🫑","فلفل","kg"],["🥬","خس","kg"],["🧄","ثوم","kg"],["🍆","باذنجان","kg"],["🥦","بروكلي","kg"],["🌽","ذرة","kg"],["🥗","خضر متنوعة","kg"]]},
+   {id:"fruits",label:"🍎 الفواكه",items:[["🍎","تفاح","kg"],["🍌","موز","kg"],["🍊","برتقال","kg"],["🍇","عنب","kg"],["🍉","دلاع","kg"],["🍐","إجاص","kg"],["🍓","فراولة","kg"],["🍑","خوخ","kg"],["🍋","ليمون","kg"],["🥝","كيوي","kg"],["🥭","مانجو","kg"],["🍍","أناناس","piece"]]},
+   {id:"pizza",label:"🍕 البيتزا",items:[["🍕","بيتزا عادية","piece"],["🍕","بيتزا مارغريتا","piece"],["🍕","بيتزا بالخضر","piece"],["🍕","بيتزا بالدجاج","piece"],["🍕","بيتزا باللحم","piece"],["🍕","بيتزا عائلية","piece"]]},
+   {id:"food",label:"🍔 الوجبات",items:[["🍔","هامبرغر","piece"],["🌭","ساندويتش","piece"],["🍟","بطاطا مقلية","portion"],["🌮","تاكوس","piece"],["🥪","بانيني","piece"],["🍗","دجاج مشوي","piece"],["🍰","حلويات","piece"]]},
+   {id:"dairy",label:"🥛 الألبان",items:[["🥛","حليب","liter"],["🧀","جبن","piece"],["🧈","زبدة","piece"],["🥚","بيض","piece"],["🥣","ياغورت","piece"]]},
+   {id:"drinks",label:"🧃 المشروبات",items:[["💧","ماء","liter"],["🧃","عصير","liter"],["🥤","مشروب غازي","bottle"],["☕","قهوة","pack"],["🍵","شاي","pack"]]},
+   {id:"bakery",label:"🥖 المخبزة",items:[["🥖","خبز","piece"],["🥐","كرواسون","piece"],["🫓","خبز تقليدي","piece"],["🍩","دونات","piece"],["🎂","كعكة","piece"]]},
+   {id:"grocery",label:"🛒 مواد أخرى",items:[["🍚","أرز","kg"],["🍝","عجائن","pack"],["🫘","عدس أو فاصوليا","kg"],["🫒","زيت","liter"],["🍬","حلويات مغلفة","pack"],["🧼","مواد تنظيف","piece"]]}
+  ];
+  const unitNames={kg:"كغ",liter:"لتر",piece:"حبة",portion:"وجبة",bottle:"قارورة",pack:"علبة/كيس"};
+  const selectedProducts=new Map();let activeProductCategory="vegetables";
+  const updateProductSummary=()=>{
+   const rows=[...selectedProducts.values()];
+   el("nxItem").value=rows.map(x=>x.emoji+" "+x.name+" — "+x.qty+" "+unitNames[x.unit]).join("، ");
+   el("nxPurchaseQuantity").value=rows.map(x=>x.name+": "+x.qty+" "+unitNames[x.unit]).join("، ");
+   const target=el("nxSelectedProducts");
+   target.innerHTML=rows.length?rows.map(x=>'<div class="nx-row" style="gap:8px;align-items:center;margin:7px 0"><span>'+x.emoji+' '+x.name+'</span><input type="number" min="'+(x.unit==="kg"||x.unit==="liter"?"0.5":"1")+'" step="'+(x.unit==="kg"||x.unit==="liter"?"0.5":"1")+'" value="'+x.qty+'" data-product-qty="'+x.id+'" class="field" style="max-width:110px;margin:0"><small>'+unitNames[x.unit]+'</small><button type="button" data-remove-product="'+x.id+'">حذف</button></div>').join(""):"لم تختر منتجات بعد.";
+  };
+  const renderProductChoices=()=>{
+   const cat=purchaseCatalog.find(x=>x.id===activeProductCategory);
+   el("nxProductChoices").innerHTML=cat.items.map((p,i)=>{const id=cat.id+"_"+i;const chosen=selectedProducts.has(id);return '<button type="button" class="'+(chosen?"primary":"secondary")+'" data-add-product="'+id+'" style="min-height:64px">'+p[0]+' '+p[1]+'<br><small>'+(chosen?"تمت الإضافة":"اضغط للاختيار")+'</small></button>'}).join("");
+  };
+  el("nxProductCategories").innerHTML=purchaseCatalog.map(c=>'<button type="button" class="secondary" data-product-category="'+c.id+'">'+c.label+'</button>').join("");
+  el("nxProductCategories").addEventListener("click",ev=>{const b=ev.target.closest("[data-product-category]");if(!b)return;activeProductCategory=b.dataset.productCategory;renderProductChoices()});
+  el("nxProductChoices").addEventListener("click",ev=>{const b=ev.target.closest("[data-add-product]");if(!b)return;const cat=purchaseCatalog.find(x=>x.id===activeProductCategory);const i=Number(b.dataset.addProduct.split("_").pop());const p=cat.items[i],id=b.dataset.addProduct;if(selectedProducts.has(id))selectedProducts.delete(id);else selectedProducts.set(id,{id,emoji:p[0],name:p[1],unit:p[2],qty:p[2]==="kg"||p[2]==="liter"?"1":"1"});renderProductChoices();updateProductSummary()});
+  el("nxSelectedProducts").addEventListener("change",ev=>{const id=ev.target.dataset.productQty;if(!id)return;const item=selectedProducts.get(id);const n=Number(ev.target.value);if(!Number.isFinite(n)||n<=0){ev.target.value=item.qty;return}item.qty=String(n);updateProductSummary()});
+  el("nxSelectedProducts").addEventListener("click",ev=>{const b=ev.target.closest("[data-remove-product]");if(!b)return;selectedProducts.delete(b.dataset.removeProduct);renderProductChoices();updateProductSummary()});
+  renderProductChoices();
+  const toggleService=()=>{const purchase=el("nxService").value==="purchase";el("nxPurchaseFields").classList.toggle("hidden",!purchase);el("nxRecipientFields").classList.toggle("hidden",purchase);el("nxParcelOptions").classList.toggle("hidden",purchase);el("nxRecipientFields").querySelectorAll("input,select,textarea").forEach(x=>x.required=!purchase);el("nxPurchasePlaceName").required=purchase;el("nxItem").placeholder=purchase?"اختر المنتجات من الأقسام أعلاه":"اكتب وصف الطرد أو الغرض المراد إرساله";el("nxItem").readOnly=purchase;};
   el("nxService").onchange=toggleService;toggleService();
   el("nxPickupMethod").onchange=()=>{const office=el("nxPickupMethod").value==="office";el("nxSenderAddress").placeholder=office?"عنوانك المسجل":"الحي والشارع والعلامة المميزة"};
   el("nxDeliveryOrderForm").onsubmit=async ev=>{
    ev.preventDefault();const btn=ev.submitter;btn.disabled=true;const msg=el("nxOrderMessage");msg.textContent="جارٍ إرسال الطلب...";
    try{
     const service=el("nxService").value,isPurchase=service==="purchase";
+    if(isPurchase&&!selectedProducts.size)throw new Error("اختر منتجاً واحداً على الأقل من الأقسام.");
     const parcelFile=el("nxParcelPhoto").files?.[0];
     if(parcelFile&&(!["image/jpeg","image/png","image/webp"].includes(parcelFile.type)||parcelFile.size>5*1024*1024))throw new Error("الصورة يجب أن تكون JPG أو PNG أو WEBP وألا تتجاوز 5MB");
     const {data:order,error}=await db.from("nexora_delivery_orders").insert({customer_id:currentUser.id,service_type:service,status:"new"}).select("id").single();
@@ -1355,7 +1386,7 @@ async function renderNexoraDelivery(box){
     const {error:messageError}=await db.from("nexora_delivery_messages").insert({conversation_id:conversation.id,order_id:order.id,sender_id:currentUser.id,sender_role:"customer",message:"طلب شراء جديد "+code+" — "+el("nxItem").value.trim()});
     if(messageError)throw messageError;
     msg.textContent="تم استلام طلبك بنجاح من NEXORA. رقم الطلب: "+code+" — ستصلك تحديثات عند انتقاله بين مراحل التنفيذ.";
-    el("nxDeliveryOrderForm").reset();customerCoords=null;purchaseCoords=null;toggleService();
+    el("nxDeliveryOrderForm").reset();customerCoords=null;purchaseCoords=null;selectedProducts.clear();renderProductChoices();updateProductSummary();toggleService();
    }catch(error){msg.textContent="تعذر إرسال الطلب: "+error.message}
    finally{btn.disabled=false}
   };
