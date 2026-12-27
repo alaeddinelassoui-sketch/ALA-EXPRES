@@ -101,3 +101,7 @@ create policy "nexora_taxi_requests_owner_update"
   for update to authenticated
   using (auth.uid() = '3ec455f7-810c-42db-a51c-534393ba2856'::uuid)
   with check (auth.uid() = '3ec455f7-810c-42db-a51c-534393ba2856'::uuid);
+
+-- Allow signed-in users to use the Data API; RLS policies above restrict rows.
+grant select, insert, update on table public.nexora_taxi_driver_applications to authenticated;
+grant select, insert, update on table public.nexora_taxi_requests to authenticated;
