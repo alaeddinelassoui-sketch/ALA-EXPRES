@@ -566,7 +566,7 @@ async function renderNotifications(box){
  }
 }
 
-async function renderJamendoMusic(box){
+async function renderJamendoMusic(box,onSelect=null){
  box.innerHTML="";
  const wrap=document.createElement("div");wrap.className="nx-music-wrap";
  const head=document.createElement("div");head.className="nx-music-head";
@@ -605,6 +605,11 @@ async function renderJamendoMusic(box){
      const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=track.audio;audio.setAttribute("aria-label","تشغيل "+(track.name||"المقطع"));
      audio.addEventListener("play",()=>{box.querySelectorAll("audio").forEach(other=>{if(other!==audio)other.pause()})});
      info.append(audio);
+     if(typeof onSelect==="function"){
+      const choose=document.createElement("button");choose.type="button";choose.className="primary";choose.textContent="＋ استخدام في قصتي";
+      choose.onclick=()=>{box.querySelectorAll("audio").forEach(other=>other.pause());onSelect({name:track.name||"مقطع موسيقي",artist:track.artist_name||"",audio:track.audio})};
+      info.append(choose);
+     }
     }else{
      const unavailable=document.createElement("span");unavailable.textContent="المعاينة غير متاحة لهذا المقطع.";info.append(unavailable);
     }
@@ -628,18 +633,18 @@ el("searchInput").oninput=()=>{const term=el("searchInput").value.trim().toLower
 
 /* STORY EDITOR: files are uploaded to the private nexora-stories bucket as object paths. */
 let storyCaptionPosition={x:50,y:50};
-let storyOverlayItems=[],storySelectedOverlay=null,storyMediaTransform={scale:1,x:0,y:0},storyAudioFile=null;
+let storyOverlayItems=[],storySelectedOverlay=null,storyMediaTransform={scale:1,x:0,y:0},storyAudioUrl=null,storyAudioTitle="";
 function openStoryComposer(){
  if(!currentUser)return;
- storyFiles=[];storyOverlayItems=[];storySelectedOverlay=null;storyAudioFile=null;storyMediaTransform={scale:1,x:0,y:0};
+ storyFiles=[];storyOverlayItems=[];storySelectedOverlay=null;storyAudioUrl=null;storyAudioTitle="";
  el("storyModalTitle").textContent="إنشاء قصة";
  const body=el("storyModalBody");
  body.innerHTML=`
  <div class="nx-story-create">
   <div class="nx-story-heading"><div><strong>اصنع لحظتك</strong><p>رتّب صورتك وأضف النص والرموز والموسيقى بشكل مستقل.</p></div><span>✦</span></div>
   <input id="storyPicker" type="file" accept="image/*,video/*" hidden>
-  <input id="storyAudioPicker" type="file" accept="audio/*" hidden>
-  <div class="nx-story-actions"><button class="primary" id="chooseStoryMedia">＋ اختر صورة أو فيديو</button><button class="secondary" id="storyMusicTool">♫ أضف موسيقى</button><button class="secondary" id="audienceBtn">🌍 الجمهور</button></div>
+  <div class="nx-story-actions"><button class="primary" id="chooseStoryMedia">＋ اختر صورة أو فيديو</button><button class="secondary" id="storyMusicTool">♫ اختر من مكتبة الموسيقى</button><button class="secondary" id="audienceBtn">🌍 الجمهور</button></div>
+  <div id="storyMusicLibrary" class="card hidden"></div>
   <div id="storyEditorArea" class="hidden">
    <div class="nx-stage-wrap"><div class="story-stage nx-portrait-stage" id="storyStage"><span>اختر صورة أو فيديو</span></div></div>
    <div class="nx-tool-row"><button id="storyTextTool">T نص</button><button id="storyEmojiTool">☺ رمز تعبيري</button><button id="storyFitTool">ملاءمة الصورة</button><button id="storyResetTool">إعادة الضبط</button></div>
@@ -651,11 +656,10 @@ function openStoryComposer(){
    <button id="publishStoryBtn" class="primary nx-publish">نشر القصة</button><div id="storyStatus" class="message"></div>
   </div>
  </div>`;
- const picker=el("storyPicker"),audioPicker=el("storyAudioPicker");
+ const picker=el("storyPicker");
  el("chooseStoryMedia").onclick=()=>picker.click();
  picker.onchange=()=>{storyFiles=Array.from(picker.files||[]);if(!storyFiles.length)return;const f=storyFiles[0];if(!f.type.startsWith("image/")&&!f.type.startsWith("video/")){el("storyStatus").textContent="اختر صورة أو فيديو صالحاً.";return}if(storyFiles.length>1){el("storyStatus").textContent="اختر صورة واحدة أو فيديو واحداً لكل قصة حالياً.";storyFiles=[f]}storyMediaTransform={scale:1,x:0,y:0};el("storyEditorArea").classList.remove("hidden");renderStoryPreview()};
- el("storyMusicTool").onclick=()=>audioPicker.click();
- audioPicker.onchange=()=>{storyAudioFile=audioPicker.files?.[0]||null;el("storyAudioLabel").textContent=storyAudioFile?"♫ "+storyAudioFile.name:"لم تتم إضافة موسيقى بعد."};
+ el("storyMusicTool").onclick=()=>{const panel=el("storyMusicLibrary");panel.classList.toggle("hidden");if(!panel.dataset.loaded){renderJamendoMusic(panel,track=>{storyAudioUrl=track.audio;storyAudioTitle=track.name+" — "+track.artist;el("storyAudioLabel").textContent="♫ "+storyAudioTitle;panel.classList.add("hidden")});panel.dataset.loaded="1"}};
  el("audienceBtn").onclick=()=>el("storyAudiencePanel").classList.toggle("hidden");
  el("storyTextTool").onclick=()=>addStoryOverlay("text","");
  el("storyEmojiTool").onclick=()=>el("storyEmojiPicker").classList.toggle("visible");
@@ -704,18 +708,16 @@ function renderStoryPreview(){
 async function publishStory(){
  const status=el("storyStatus"),btn=el("publishStoryBtn"),visibility=el("storyVisibility").value;
  if(!storyFiles.length){status.textContent="اختر صورة أو فيديو أولاً.";return}
- const allFiles=[...storyFiles,...(storyAudioFile?[storyAudioFile]:[])];
- for(const f of allFiles)if(f.size>50*1024*1024){status.textContent="حجم كل ملف يجب ألا يتجاوز 50 ميغابايت.";return}
+ for(const f of storyFiles)if(f.size>50*1024*1024){status.textContent="حجم الملف يجب ألا يتجاوز 50 ميغابايت.";return}
  btn.disabled=true;status.textContent="جارٍ رفع القصة...";
- const paths=[];let audioPath=null;
+ const paths=[];let audioPath=storyAudioUrl;
  try{
   for(const file of storyFiles){const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");const path=currentUser.id+"/stories/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error}=await db.storage.from("nexora-stories").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;paths.push(path)}
-  if(storyAudioFile){const ext=(storyAudioFile.name.split(".").pop()||"audio").replace(/[^a-zA-Z0-9]/g,"");audioPath=currentUser.id+"/stories/audio/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error}=await db.storage.from("nexora-stories").upload(audioPath,storyAudioFile,{upsert:false,contentType:storyAudioFile.type||"audio/mpeg"});if(error)throw error}
-  const items=storyOverlayItems.map(o=>({...o}));
+    const items=storyOverlayItems.map(o=>({...o}));
   const {error}=await db.from("stories").insert({user_id:currentUser.id,media_urls:paths,media_type:storyFiles[0].type.startsWith("video/")?"video":"image",visibility,caption:null,caption_position:{items},media_transform:storyMediaTransform,audio_path:audioPath});
   if(error)throw error;
   status.textContent="تم نشر القصة.";await loadStories();setTimeout(closeStoryModal,700);
- }catch(e){if(paths.length)await db.storage.from("nexora-stories").remove(paths);if(audioPath)await db.storage.from("nexora-stories").remove([audioPath]);status.textContent="تعذر نشر القصة: "+e.message}
+ }catch(e){if(paths.length)await db.storage.from("nexora-stories").remove(paths);if(audioPath&&!/^https?:\/\//i.test(audioPath))await db.storage.from("nexora-stories").remove([audioPath]);status.textContent="تعذر نشر القصة: "+e.message}
  finally{btn.disabled=false}
 }
 async function signedStoryUrl(path){const {data,error}=await db.storage.from("nexora-stories").createSignedUrl(path,3600);if(error)throw error;return data.signedUrl}
@@ -726,7 +728,7 @@ async function renderStoryAt(stories,uid){
  const body=el("storyModalBody");body.innerHTML='<div class="story-loading">جارٍ فتح القصة...</div>';
  const paths=Array.isArray(s.media_urls)?s.media_urls:(s.media_url?[s.media_url]:[]),urls=[];
  try{for(const p of paths)urls.push(await signedStoryUrl(p))}catch(e){body.textContent="تعذر فتح القصة: "+e.message;return}
- let audioUrl=null;if(s.audio_path){try{audioUrl=await signedStoryUrl(s.audio_path)}catch(e){console.warn("Audio unavailable",e)}}
+ let audioUrl=null;if(s.audio_path){if(/^https?:\/\//i.test(s.audio_path))audioUrl=s.audio_path;else{try{audioUrl=await signedStoryUrl(s.audio_path)}catch(e){console.warn("Audio unavailable",e)}}}
  body.innerHTML="";
  const viewer=document.createElement("section");viewer.className="story-viewer";
  const progress=document.createElement("div");progress.className="story-progress";
@@ -761,7 +763,7 @@ async function renderStoryAt(stories,uid){
  body.append(viewer);
 }
 async function showStoryInsights(s){const body=el("storyModalBody");const [views,reactions]=await Promise.all([db.from("story_views").select("user_id,viewed_at").eq("story_id",s.id),db.from("story_reactions").select("user_id,emoji,created_at").eq("story_id",s.id)]);if(views.error||reactions.error){alert("تعذر تحميل الإحصاءات: "+(views.error||reactions.error).message);return}const ids=[...new Set([...(views.data||[]).map(x=>x.user_id),...(reactions.data||[]).map(x=>x.user_id)])];let profs=[];if(ids.length){const r=await db.from("profiles").select("id,display_name").in("id",ids);profs=r.data||[]}const section=document.createElement("div");section.className="viewer-list";const title=document.createElement("h3");title.textContent="المشاهدات: "+(views.data||[]).length+" · التفاعلات: "+(reactions.data||[]).length;section.append(title);for(const id of ids){const p=profs.find(x=>x.id===id),emoji=(reactions.data||[]).find(x=>x.user_id===id)?.emoji||"";const line=document.createElement("div");line.textContent=(p?.display_name||"عضو")+" "+emoji;section.append(line)}body.append(section)}
-async function deleteStory(s){if(!confirm("هل تريد حذف هذه القصة؟"))return;const {error}=await db.from("stories").delete().eq("id",s.id).eq("user_id",currentUser.id);if(error){alert("تعذر حذف القصة: "+error.message);return}const paths=Array.isArray(s.media_urls)?s.media_urls:[];if(paths.length)await db.storage.from("nexora-stories").remove(paths);if(s.audio_path)await db.storage.from("nexora-stories").remove([s.audio_path]);closeStoryModal();await loadStories()}
+async function deleteStory(s){if(!confirm("هل تريد حذف هذه القصة؟"))return;const {error}=await db.from("stories").delete().eq("id",s.id).eq("user_id",currentUser.id);if(error){alert("تعذر حذف القصة: "+error.message);return}const paths=Array.isArray(s.media_urls)?s.media_urls:[];if(paths.length)await db.storage.from("nexora-stories").remove(paths);if(s.audio_path&&!/^https?:\/\//i.test(s.audio_path))await db.storage.from("nexora-stories").remove([s.audio_path]);closeStoryModal();await loadStories()}
 function closeStoryModal(){el("storyModal").classList.add("hidden");el("storyModal").classList.remove("story-view-mode");storyFiles=[]}
 el("storyModal").addEventListener("click",e=>{if(e.target===el("storyModal"))closeStoryModal()});
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await enterApp(session.user)})();
