@@ -91,6 +91,7 @@ create policy "nexora_taxi_requests_read_own_or_owner"
   for select to authenticated
   using (
     user_id = auth.uid()
+    or assigned_driver_id = auth.uid()
     or auth.uid() = '3ec455f7-810c-42db-a51c-534393ba2856'::uuid
   );
 
