@@ -1005,11 +1005,14 @@ async function renderNexoraAdAdmin(){
   const details=document.createElement("p");details.className="muted";details.textContent="النوع: "+c.campaign_type+" · الميزانية: "+Number(c.budget_dzd).toLocaleString("ar")+" دج · وسيلة الدفع: "+c.payment_method+" · مرجع الدفع: "+(c.payment_reference||"غير مذكور")+" · حالة الدفع: "+c.payment_status+" · حالة الحملة: "+(c.status==="completed"?"منتهية":c.status==="active"?"نشطة":c.status==="paused"?"متوقفة مؤقتاً":c.status==="rejected"?"مرفوضة":"قيد المراجعة");
   const desc=document.createElement("p");desc.textContent=c.description||"لا يوجد وصف.";
   const actions=document.createElement("div");actions.className="composer-row";
-  const activate=document.createElement("button");activate.className="primary";activate.textContent=c.status==="paused"?"استئناف الحملة":"تأكيد الدفع وتشغيل الحملة";activate.disabled=c.status==="completed"||c.status==="rejected";
-  activate.onclick=()=>updateNexoraAdCampaign(c.id,{payment_status:"paid",status:"active"});
-  const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض الطلب";reject.disabled=c.status==="active"||c.status==="completed";reject.onclick=()=>updateNexoraAdCampaign(c.id,{status:"rejected"});
+  if(!c.is_free){
+   const activate=document.createElement("button");activate.className="primary";activate.textContent=c.status==="paused"?"استئناف الحملة":"تأكيد الدفع وتشغيل الحملة";activate.disabled=c.status==="completed"||c.status==="rejected";
+   activate.onclick=()=>updateNexoraAdCampaign(c.id,{payment_status:"paid",status:"active"});
+   const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض الطلب";reject.disabled=c.status==="active"||c.status==="completed";reject.onclick=()=>updateNexoraAdCampaign(c.id,{status:"rejected"});
+   actions.append(activate,reject);
+  }
   const pause=document.createElement("button");pause.className="secondary";pause.textContent="إيقاف الحملة";pause.disabled=c.status!=="active";pause.onclick=()=>updateNexoraAdCampaign(c.id,{status:"paused"});
-  actions.append(activate,reject,pause);card.append(title,owner,timing,details,desc);
+  actions.append(pause);card.append(title,owner,timing,details,desc);
   if(c.creative_url){const link=document.createElement("a");link.href=c.creative_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح مادة الإعلان";card.append(link)}
   if(c.target_url){const link=document.createElement("a");link.href=c.target_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح رابط الوجهة";card.append(document.createElement("br"),link)}
   card.append(actions);list.append(card);
