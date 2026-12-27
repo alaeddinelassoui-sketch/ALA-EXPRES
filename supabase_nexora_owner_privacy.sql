@@ -49,3 +49,6 @@ grant select on public.nexora_chat_messages_safe to authenticated;
 revoke select on public.nexora_delivery_messages from authenticated;
 grant select (id, conversation_id, order_id, sender_role, message, created_at)
 on public.nexora_delivery_messages to authenticated;
+
+-- Trigger functions are invoked by PostgreSQL triggers, not directly through the Data API.
+revoke all on function public.nexora_guard_delivery_order_update() from public, anon, authenticated;
