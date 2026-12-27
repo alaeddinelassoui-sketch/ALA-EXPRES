@@ -231,7 +231,27 @@ body.dark .quick-dot{border-color:#202a3a}
 .nx-music-admin>strong{font-size:16px}
 .nx-music-row{display:flex;gap:7px;margin-top:8px}
 .nx-music-row button{flex:1}
-.nx-profile-shell{padding:0!important;overflow:hidden}.nx-cover{height:190px;background:linear-gradient(130deg,#102a66,#1877f2 55%,#7954d8);display:flex;align-items:center;justify-content:center;position:relative;color:#fff;font-size:26px;font-weight:800;letter-spacing:3px}.nx-cover-camera{position:absolute;bottom:12px;left:12px;background:#16181bcc;color:#fff;border-radius:22px;padding:8px 12px;font-size:12px;cursor:pointer}.nx-profile-identity{text-align:center;padding:0 14px 16px}.nx-profile-avatar-wrap{width:132px;height:132px;margin:-66px auto 8px;position:relative;border:4px solid var(--card);border-radius:50%;background:var(--bg);z-index:1}.nx-profile-avatar-wrap .profile-photo{width:100%;height:100%;border-radius:50%;object-fit:cover}.nx-avatar-camera{position:absolute;bottom:0;left:0;background:#111;color:#fff;border-radius:50%;padding:7px;font-size:13px}.nx-profile-identity h2{margin:8px 0;font-size:25px}.nx-profile-counts{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px}.nx-profile-counts b{color:var(--text)}.nx-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.nx-profile-actions button{padding:12px 6px;border-radius:10px}.nx-profile-tabs{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.nx-profile-tabs button{flex:1;padding:13px 5px;background:transparent;color:var(--muted)}.nx-profile-tabs button.active{color:var(--blue);border-bottom:3px solid var(--blue);font-weight:bold}.nx-profile-editor,.nx-profile-section{padding:14px;border-bottom:1px solid var(--line)}.nx-profile-section-title{font-size:19px;font-weight:800;margin-bottom:12px}.nx-profile-intro{line-height:2;color:var(--text)}.nx-profile-friends{display:flex;gap:12px;overflow-x:auto;min-height:50px}.nx-friend-chip{min-width:90px;text-align:center;font-size:12px}.nx-friend-chip img{width:62px;height:62px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}.nx-profile-composer{display:flex;align-items:center;gap:10px;padding:10px 0 14px}.nx-profile-composer>span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff}.nx-profile-composer button{flex:1;text-align:right;border-radius:22px;padding:12px 16px;background:var(--bg);color:var(--muted)}</style>
+.nx-profile-shell{padding:0!important;overflow:hidden}.nx-cover{height:190px;background:linear-gradient(130deg,#102a66,#1877f2 55%,#7954d8);display:flex;align-items:center;justify-content:center;position:relative;color:#fff;font-size:26px;font-weight:800;letter-spacing:3px}.nx-cover-camera{position:absolute;bottom:12px;left:12px;background:#16181bcc;color:#fff;border-radius:22px;padding:8px 12px;font-size:12px;cursor:pointer}.nx-profile-identity{text-align:center;padding:0 14px 16px}.nx-profile-avatar-wrap{width:132px;height:132px;margin:-66px auto 8px;position:relative;border:4px solid var(--card);border-radius:50%;background:var(--bg);z-index:1}.nx-profile-avatar-wrap .profile-photo{width:100%;height:100%;border-radius:50%;object-fit:cover}.nx-avatar-camera{position:absolute;bottom:0;left:0;background:#111;color:#fff;border-radius:50%;padding:7px;font-size:13px}.nx-profile-identity h2{margin:8px 0;font-size:25px}.nx-profile-counts{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px}.nx-profile-counts b{color:var(--text)}.nx-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.nx-profile-actions button{padding:12px 6px;border-radius:10px}.nx-profile-tabs{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.nx-profile-tabs button{flex:1;padding:13px 5px;background:transparent;color:var(--muted)}.nx-profile-tabs button.active{color:var(--blue);border-bottom:3px solid var(--blue);font-weight:bold}.nx-profile-editor,.nx-profile-section{padding:14px;border-bottom:1px solid var(--line)}.nx-profile-section-title{font-size:19px;font-weight:800;margin-bottom:12px}.nx-profile-intro{line-height:2;color:var(--text)}.nx-profile-friends{display:flex;gap:12px;overflow-x:auto;min-height:50px}.nx-friend-chip{min-width:90px;text-align:center;font-size:12px}.nx-friend-chip img{width:62px;height:62px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}.nx-profile-composer{display:flex;align-items:center;gap:10px;padding:10px 0 14px}.nx-profile-composer>span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff}.nx-profile-composer button{flex:1;text-align:right;border-radius:22px;padding:12px 16px;background:var(--bg);color:var(--muted)}
+/* NEXORA permission chooser */
+.nx-permission-modal{z-index:80;backdrop-filter:blur(5px)}
+.nx-permission-card{width:min(440px,100%);padding:18px;border:1px solid var(--line);box-shadow:0 18px 55px #0004}
+.nx-permission-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.nx-permission-head h3{font-size:18px;margin:0}
+.nx-permission-close{width:34px;height:34px;border-radius:50%;background:var(--bg);color:var(--text);font-size:24px;line-height:1}
+.nx-permission-options{display:grid;gap:9px}
+.nx-permission-option{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);transition:border-color .15s,background .15s}
+.nx-permission-option[aria-pressed="true"]{border:2px solid var(--blue);background:#edf4ff;padding:12px;box-shadow:0 3px 12px #1877f21a}
+body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
+.nx-permission-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:var(--bg);font-size:21px}
+.nx-permission-copy{display:flex;flex:1;flex-direction:column;gap:4px}
+.nx-permission-copy strong{font-size:14px}
+.nx-permission-copy small{font-size:11px;color:var(--muted);line-height:1.5}
+.nx-permission-check{width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:grid;place-items:center;color:white;background:transparent;border:1px solid var(--line);font-weight:bold}
+.nx-permission-option[aria-pressed="true"] .nx-permission-check{background:var(--blue);border-color:var(--blue)}
+.nx-permission-note{font-size:11px;line-height:1.7;color:var(--muted);margin:13px 2px}
+.nx-permission-actions{display:flex;gap:9px;margin-top:12px}
+.nx-permission-actions button{flex:1}
+</style>
 </head>
 <body>
 <section id="authScreen"><div class="auth-card">
@@ -481,20 +501,34 @@ async function openReshareDialog(post){
  };
 }
 function openPostPermissionEditor(post,field){
- const isVisibility=field==="visibility";
  const title=field==="visibility"?"من يمكنه رؤية المنشور؟":field==="download_permission"?"من يمكنه حفظ صورة المنشور أو الفيديو؟":"من يمكنه مشاركة منشوري؟";
  const current=post[field]||"public";
- const options=[["public","الجميع"],["friends","الأصدقاء"],["private","لا أحد"]];
- const wrap=document.createElement("div");wrap.className="modal";
- const panel=document.createElement("div");panel.className="modal-card post-permission-card";
- const h=document.createElement("h3");h.textContent=title;panel.append(h);
- const select=document.createElement("select");select.className="field";
- options.forEach(([value,label])=>{const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o)});select.value=current;panel.append(select);
- const note=document.createElement("p");note.className="muted";note.textContent="سيتم حفظ اختيارك مع المنشور. تطبيق منع الوصول فعلياً يتطلب أيضاً تفعيل سياسات الخصوصية في قاعدة بيانات Supabase.";panel.append(note);
- const row=document.createElement("div");row.className="composer-row";
- const cancel=document.createElement("button");cancel.className="secondary";cancel.textContent="إلغاء";cancel.onclick=()=>wrap.remove();
- const save=document.createElement("button");save.className="primary";save.textContent="حفظ الاختيار";
- save.onclick=async()=>{save.disabled=true;const {error}=await db.from("posts").update({[field]:select.value}).eq("id",post.id).eq("user_id",currentUser.id);save.disabled=false;if(error){alert("تعذر حفظ الإعداد. قد تحتاج قاعدة البيانات إلى إضافة العمود "+field+": "+error.message);return}post[field]=select.value;wrap.remove();await loadPosts()};
+ const options=[["public","الجميع","🌍","يمكن لجميع مستخدمي NEXORA الوصول إلى هذا الخيار."],["friends","الأصدقاء فقط","👥","يقتصر هذا الخيار على الأصدقاء."],["private","لا أحد","🔒","يبقى هذا الخيار خاصاً بك ولا يُتاح للآخرين."]];
+ const wrap=document.createElement("div");wrap.className="modal nx-permission-modal";
+ const panel=document.createElement("div");panel.className="modal-card nx-permission-card";
+ const top=document.createElement("div");top.className="nx-permission-head";
+ const h=document.createElement("h3");h.textContent=title;
+ const close=document.createElement("button");close.type="button";close.className="nx-permission-close";close.textContent="×";close.setAttribute("aria-label","إغلاق");close.onclick=()=>wrap.remove();
+ top.append(h,close);panel.append(top);
+ const choices=document.createElement("div");choices.className="nx-permission-options";
+ let selected=current;
+ const buttons=[];
+ options.forEach(([value,label,icon,description])=>{
+  const b=document.createElement("button");b.type="button";b.className="nx-permission-option";b.setAttribute("aria-pressed",String(value===selected));
+  const symbol=document.createElement("span");symbol.className="nx-permission-icon";symbol.textContent=icon;
+  const copy=document.createElement("span");copy.className="nx-permission-copy";
+  const strong=document.createElement("strong");strong.textContent=label;
+  const small=document.createElement("small");small.textContent=description;
+  copy.append(strong,small);
+  const mark=document.createElement("span");mark.className="nx-permission-check";mark.textContent=value===selected?"✓":"";
+  b.append(symbol,copy,mark);b.onclick=()=>{selected=value;buttons.forEach(x=>{x.setAttribute("aria-pressed",String(x.dataset.value===selected));x.querySelector(".nx-permission-check").textContent=x.dataset.value===selected?"✓":""})};b.dataset.value=value;buttons.push(b);choices.append(b);
+ });
+ panel.append(choices);
+ const note=document.createElement("p");note.className="nx-permission-note";note.textContent="سيُحفظ اختيارك مع المنشور. يجب أن تدعم سياسات Supabase هذا الاختيار حتى يُطبّق منع الوصول فعلياً.";panel.append(note);
+ const row=document.createElement("div");row.className="nx-permission-actions";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="إلغاء";cancel.onclick=()=>wrap.remove();
+ const save=document.createElement("button");save.type="button";save.className="primary";save.textContent="حفظ الاختيار";
+ save.onclick=async()=>{save.disabled=true;const {error}=await db.from("posts").update({[field]:selected}).eq("id",post.id).eq("user_id",currentUser.id);save.disabled=false;if(error){alert("تعذر حفظ الإعداد. قد تحتاج قاعدة البيانات إلى إضافة العمود "+field+": "+error.message);return}post[field]=selected;wrap.remove();await loadPosts()};
  row.append(cancel,save);panel.append(row);wrap.append(panel);wrap.onclick=e=>{if(e.target===wrap)wrap.remove()};document.body.append(wrap);
 }
 async function setPostReaction(id,emoji){const {data,error}=await db.from("likes").select("id,emoji").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(error){alert("تعذر قراءة تفاعلك: "+error.message);return false}if(data?.emoji===emoji){const {error:delError}=await db.from("likes").delete().eq("id",data.id);if(delError){alert("تعذر إزالة التفاعل: "+delError.message);return false}return true}const payload={post_id:id,user_id:currentUser.id,emoji};const result=data?await db.from("likes").update({emoji}).eq("id",data.id):await db.from("likes").insert(payload);if(result.error){alert("تعذر حفظ التفاعل: "+result.error.message);return false}return true}
