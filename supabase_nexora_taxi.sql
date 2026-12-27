@@ -54,6 +54,26 @@ create table if not exists public.nexora_taxi_requests (
   updated_at timestamptz not null default now()
 );
 
+alter table public.nexora_taxi_requests
+  add column if not exists passengers integer not null default 1
+    check (passengers between 1 and 20);
+
+alter table public.nexora_taxi_requests
+  add column if not exists assigned_driver_id uuid references auth.users(id) on delete set null;
+
+create index if not exists nexora_taxi_requests_assigned_driver_idx
+  on public.nexora_taxi_requests(assigned_driver_id, created_at desc);
+
+drop policy if exists "nexora_taxi_requests_read_own_or_owner" on public.nexora_taxi_requests;
+create policy "nexora_taxi_requests_read_own_or_owner"
+  on public.nexora_taxi_requests
+  for select to authenticated
+  using (
+    user_id = auth.uid()
+    or assigned_driver_id = auth.uid()
+    or auth.uid() = '3ec455f7-810c-42db-a51c-534393ba2856'::uuid
+  );
+
 create index if not exists nexora_taxi_requests_user_created_idx
   on public.nexora_taxi_requests(user_id, created_at desc);
 
