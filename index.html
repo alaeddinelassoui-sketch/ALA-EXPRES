@@ -382,6 +382,9 @@ function nexoraStartLiveSounds(){
   }).subscribe();
 }
 
+const NEXORA_LOCALE=(navigator.languages&&navigator.languages[0])||navigator.language||"ar";
+function nexoraFormatDate(value,options={}){if(!value)return "";const date=value instanceof Date?value:new Date(value);if(Number.isNaN(date.getTime()))return "";try{return new Intl.DateTimeFormat(NEXORA_LOCALE,options).format(date)}catch(e){return date.toLocaleString()}}
+function nexoraFormatNumber(value,options={}){const number=Number(value);if(!Number.isFinite(number))return "0";try{return new Intl.NumberFormat(NEXORA_LOCALE,options).format(number)}catch(e){return String(number)}}
 const el=id=>document.getElementById(id);
 let currentUser=null,currentProfile={},selectedPostFile=null,selectedAvatarFile=null,storyFiles=[],storyRecords=[],activeStoryIndex=0;
 const safeName=()=>currentProfile.display_name||currentUser?.user_metadata?.full_name||currentUser?.email?.split("@")[0]||"حسابي";
@@ -412,7 +415,7 @@ async function renderPost(post,list,isDetail=false){
  const info=document.createElement("div"),name=document.createElement("button"),date=document.createElement("div");name.type="button";name.style.cssText="display:block;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:right;cursor:pointer;touch-action:manipulation;";
  name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";name.classList.add("nx-click-profile");name.setAttribute("aria-label","فتح ملف ناشر المنشور");
  const openAuthorProfile=e=>{if(e){e.preventDefault();e.stopPropagation()}if(post.user_id)openMemberProfile(post.user_id);else alert("تعذر تحديد صاحب المنشور.")};av.addEventListener("click",openAuthorProfile);name.addEventListener("click",openAuthorProfile);name.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){openAuthorProfile(e)}};av.onkeydown=name.onkeydown;
- date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"";
+ date.className="muted";date.textContent=post.created_at?nexoraFormatDate(post.created_at,{dateStyle:"medium",timeStyle:"short"}):"";
  info.append(name,date);head.append(av,info);
  if(post.user_id===currentUser.id){
   const menuWrap=document.createElement("div");menuWrap.className="post-menu-wrap";
@@ -671,7 +674,7 @@ async function renderNotifications(box){
   const main=document.createElement("div");main.className="notification-main";
   const heading=document.createElement("strong");heading.textContent=actorName;
   const message=document.createElement("div");message.textContent=n.content||"إشعار جديد";
-  const date=document.createElement("div");date.className="muted";date.textContent=n.created_at?new Date(n.created_at).toLocaleString("ar"):"";
+  const date=document.createElement("div");date.className="muted";date.textContent=n.created_at?nexoraFormatDate(n.created_at,{dateStyle:"medium",timeStyle:"short"}):"";
   main.append(heading,message,date);row.append(avatar,main);
   if(!n.is_read){const dot=document.createElement("span");dot.className="notification-unread-dot";dot.setAttribute("aria-label","غير مقروء");row.append(dot)}
   const open=async()=>{
@@ -1002,7 +1005,7 @@ async function renderNexoraAdAdmin(){
   const elapsed=start?Math.max(0,now-start.getTime()):0,remaining=end?Math.max(0,end.getTime()-now):0;
   const elapsedDays=start?Math.min(c.duration_days,Math.floor(elapsed/86400000)):0;
   const remainingDays=end?Math.ceil(remaining/86400000):c.duration_days;
-  const fmt=d=>d?d.toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"}):"لم تبدأ بعد";
+  const fmt=d=>d?nexoraFormatDate(d,{dateStyle:"medium",timeStyle:"short"}):"لم تبدأ بعد";
   const timing=document.createElement("p");timing.className="muted";timing.textContent="بداية الترويج: "+fmt(start)+" · النهاية: "+fmt(end)+" · المدة الأصلية: "+c.duration_days+" يوم · المنقضي: "+(start?elapsedDays+" يوم":"0 يوم")+" · المتبقي: "+(end?remainingDays+" يوم":"لم تبدأ");
   const details=document.createElement("p");details.className="muted";details.textContent="النوع: "+c.campaign_type+" · الميزانية: "+Number(c.budget_dzd).toLocaleString("ar")+" دج · وسيلة الدفع: "+c.payment_method+" · مرجع الدفع: "+(c.payment_reference||"غير مذكور")+" · حالة الدفع: "+c.payment_status+" · حالة الحملة: "+(c.status==="completed"?"منتهية":c.status==="active"?"نشطة":c.status==="paused"?"متوقفة مؤقتاً":c.status==="rejected"?"مرفوضة":"قيد المراجعة");
   const desc=document.createElement("p");desc.textContent=c.description||"لا يوجد وصف.";
@@ -1046,7 +1049,7 @@ async function renderNexoraOwnerPrivateList(host){
    const name=document.createElement("strong");name.textContent=labelFor(item.target_type,item.target_id);
    const meta=document.createElement("p");meta.className="muted";
    const start=new Date(item.started_at),end=new Date(item.ends_at),now=Date.now(),elapsed=Math.max(0,Math.floor((now-start.getTime())/86400000)),remaining=Math.max(0,Math.ceil((end.getTime()-now)/86400000));
-   const fmt=d=>d.toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"});
+   const fmt=d=>nexoraFormatDate(d,{dateStyle:"medium",timeStyle:"short"});
    meta.textContent=(item.target_type==="account"?"حساب عضو":"صفحة")+" · البداية: "+fmt(start)+" · النهاية: "+fmt(end)+" · المدة: "+item.duration_days+" يوم · المنقضي: "+elapsed+" يوم · المتبقي: "+remaining+" يوم · "+(item.status==="active"&&remaining>0?"نشط":item.status==="paused"?"متوقف":"منتهٍ");
    row.append(name,meta);
    const remove=document.createElement("button");remove.className="danger";remove.textContent="إزالة من قائمتي";remove.onclick=async()=>{if(!confirm("إزالة هذا العنصر من قائمتك الخاصة؟"))return;const {error}=await db.from("nexora_owner_saved_targets").delete().eq("id",item.id);if(error){alert("تعذر الإزالة: "+error.message);return}await renderList()};
@@ -1099,8 +1102,8 @@ async function renderOwnerUserStats(){
   if(error)throw error;
   if(!data||typeof data!=="object")throw new Error("لم تصل بيانات الإحصائيات.");
   body.innerHTML="";
-  const total=document.createElement("div");total.className="stat";total.innerHTML="<strong>"+Number(data.total||0).toLocaleString("ar")+"</strong><span>إجمالي المستخدمين</span>";body.append(total);
-  const algeria=document.createElement("div");algeria.className="stat";algeria.innerHTML="<strong>"+Number(data.algeria||0).toLocaleString("ar")+"</strong><span>داخل الجزائر</span>";body.append(algeria);
+  const total=document.createElement("div");total.className="stat";total.innerHTML="<strong>"+nexoraFormatNumber(data.total||0)+"</strong><span>إجمالي المستخدمين</span>";body.append(total);
+  const algeria=document.createElement("div");algeria.className="stat";algeria.innerHTML="<strong>"+nexoraFormatNumber(data.algeria||0)+"</strong><span>داخل الجزائر</span>";body.append(algeria);
   const heading=document.createElement("div");heading.className="section-title";heading.style.marginTop="15px";heading.textContent="المستخدمون حسب الدولة";body.append(heading);
   const rows=Array.isArray(data.countries)?data.countries:[];
   if(!rows.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="لا توجد بيانات دول بعد.";body.append(empty)}
