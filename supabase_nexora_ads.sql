@@ -38,3 +38,53 @@ create policy "nexora_ads_owner_update" on public.nexora_ad_campaigns for update
 drop policy if exists "nexora_ads_owner_delete" on public.nexora_ad_campaigns;
 create policy "nexora_ads_owner_delete" on public.nexora_ad_campaigns for delete to authenticated
  using (auth.uid()='3ec455f7-810c-42db-a51c-534393ba2856'::uuid);
+
+
+-- Free owner-controlled promotion of existing member accounts or pages.
+alter table public.nexora_ad_campaigns
+  add column if not exists is_free boolean not null default false,
+  add column if not exists promotion_target_type text,
+  add column if not exists promotion_target_id uuid;
+
+alter table public.nexora_ad_campaigns
+  drop constraint if exists nexora_ad_campaigns_campaign_type_check,
+  drop constraint if exists nexora_ad_campaigns_budget_dzd_check,
+  drop constraint if exists nexora_ad_campaigns_payment_status_check,
+  drop constraint if exists nexora_ads_active_requires_paid;
+
+alter table public.nexora_ad_campaigns
+  add constraint nexora_ad_campaigns_campaign_type_check
+    check (campaign_type in ('business','page','post','song','video','account')),
+  add constraint nexora_ad_campaigns_budget_dzd_check
+    check (budget_dzd >= 0),
+  add constraint nexora_ad_campaigns_payment_status_check
+    check (payment_status in ('pending','paid','rejected','free')),
+  add constraint nexora_ads_active_requires_paid
+    check (status <> 'active' or payment_status = 'paid' or is_free),
+  add constraint nexora_ads_free_target_check
+    check (
+      (not is_free and promotion_target_type is null and promotion_target_id is null)
+      or
+      (is_free and budget_dzd = 0 and payment_status = 'free'
+       and promotion_target_type in ('account','page')
+       and promotion_target_id is not null)
+    );
+
+alter table public.nexora_ad_campaigns
+  alter column payment_method drop not null;
+
+drop policy if exists "nexora_ads_owner_insert_free" on public.nexora_ad_campaigns;
+create policy "nexora_ads_owner_insert_free"
+on public.nexora_ad_campaigns
+for insert to authenticated
+with check (
+  auth.uid() = '3ec455f7-810c-42db-a51c-534393ba2856'::uuid
+  and is_free = true
+  and budget_dzd = 0
+  and payment_status = 'free'
+  and status = 'active'
+  and started_at is not null
+  and ends_at is not null
+  and promotion_target_type in ('account','page')
+  and promotion_target_id is not null
+);
