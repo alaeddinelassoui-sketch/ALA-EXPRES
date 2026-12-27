@@ -1553,7 +1553,6 @@ async function renderNexoraDelivery(box){
    else for(const o of orders||[]){const line=document.createElement("p");line.textContent=(o.tracking_code||nxDeliveryCode(o.id))+" — "+nxDeliveryStatusLabel(o.status);section.append(line)}
    body.append(section);
   }
-  if(staff?.can_view_courier_history)await renderCourierHistorySection(body);
   if(staff?.can_manage_complaints)await renderDeliveryComplaints(body,false);
  }
  async function renderAdminPanel(){
