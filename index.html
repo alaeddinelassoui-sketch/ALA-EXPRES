@@ -206,6 +206,22 @@ body.dark .quick-dot{border-color:#202a3a}
 .notification-target{outline:3px solid var(--blue);outline-offset:2px;border-radius:14px}
 
 
+
+/* Jamendo music library */
+.nx-music-wrap{direction:rtl}
+.nx-music-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.nx-music-search{display:flex;gap:8px;align-items:center}
+.nx-music-search input{flex:1;min-width:0}
+.nx-music-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.nx-track{display:flex;gap:11px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:10px;min-width:0}
+.nx-track img{width:68px;height:68px;object-fit:cover;border-radius:10px;background:var(--line);flex:0 0 68px}
+.nx-track-info{min-width:0;flex:1}
+.nx-track-info strong,.nx-track-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-track-info span{font-size:12px;color:var(--muted);margin-top:4px}
+.nx-track audio{width:100%;height:34px;margin-top:7px}
+.nx-music-note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}
+.nx-music-status{padding:12px;text-align:center;color:var(--muted)}
+@media(max-width:480px){.nx-music-search{width:100%}.nx-music-search .primary{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -221,7 +237,7 @@ body.dark .quick-dot{border-color:#202a3a}
 <div class="drawer-user"><div class="avatar" id="drawerAvatar">N</div><div><strong id="drawerName">حسابي</strong><div class="muted">تواصل • شارك • اكتشف</div></div></div>
 <div class="drawer-menu">
 <button onclick="drawerGo('profile')">👤 الملف الشخصي</button><button onclick="drawerGo('friends')">👥 طلبات الصداقة</button><button onclick="drawerGo('messages')">✉️ الرسائل والمجموعات</button><button onclick="drawerGo('notifications')">🔔 الإشعارات</button><div class="drawer-divider"></div>
-<button onclick="drawerGo('videos')">🎬 مقاطع فيديو وReels</button><button onclick="drawerGo('stories')">⭕ القصص</button><button onclick="drawerGo('pages')">📄 الصفحات</button><div class="drawer-divider"></div>
+<button onclick="drawerGo('music')">♫ مكتبة الموسيقى</button><button onclick="drawerGo('videos')">🎬 مقاطع فيديو وReels</button><button onclick="drawerGo('stories')">⭕ القصص</button><button onclick="drawerGo('pages')">📄 الصفحات</button><div class="drawer-divider"></div>
 <button onclick="drawerGo('jobs')">💼 الوظائف</button><button onclick="drawerGo('delivery')">🚚 التوصيل</button><div class="drawer-divider"></div>
 <button onclick="drawerGo('settings')">⚙️ الإعدادات</button><button onclick="drawerGo('privacy')">🔒 الخصوصية</button><button onclick="toggleDarkMode()">🌙 الوضع الليلي</button><div class="drawer-divider"></div><button onclick="logout()" style="color:#d93025">↪ تسجيل الخروج</button>
 </div></aside>
@@ -549,8 +565,60 @@ async function renderNotifications(box){
   box.append(row);
  }
 }
+
+async function renderJamendoMusic(box){
+ box.innerHTML="";
+ const wrap=document.createElement("div");wrap.className="nx-music-wrap";
+ const head=document.createElement("div");head.className="nx-music-head";
+ const intro=document.createElement("div");intro.innerHTML="<strong>اكتشف الموسيقى مع NEXORA</strong><div class='muted'>ابحث عن المقاطع واستمع إليها مباشرة من Jamendo.</div>";
+ const form=document.createElement("form");form.className="nx-music-search";
+ const input=document.createElement("input");input.className="field";input.type="search";input.placeholder="ابحث عن أغنية أو فنان أو نوع موسيقي";input.setAttribute("aria-label","البحث في مكتبة الموسيقى");
+ const submit=document.createElement("button");submit.className="primary";submit.type="submit";submit.textContent="بحث";
+ form.append(input,submit);head.append(intro,form);
+ const status=document.createElement("div");status.className="nx-music-status";status.textContent="جارٍ تحميل المقاطع المقترحة...";
+ const results=document.createElement("div");results.className="nx-music-results";
+ const note=document.createElement("div");note.className="nx-music-note";note.textContent="المقاطع مقدمة عبر Jamendo API. يخضع الاستماع وإعادة الاستخدام لشروط Jamendo والترخيص الخاص بكل مقطع. هذه النسخة تستخدم إعداد التطبيق غير التجاري.";
+ wrap.append(head,status,results,note);box.append(wrap);
+ const clientId="d1eb9a82";
+ async function searchTracks(query){
+  status.textContent="جارٍ البحث في Jamendo...";
+  results.innerHTML="";
+  submit.disabled=true;
+  try{
+   const params=new URLSearchParams({client_id:clientId,format:"json",limit:"24",audioformat:"mp32",imagesize:"200",order:"popularity_total"});
+   if(query)params.set("search",query);
+   const response=await fetch("https://api.jamendo.com/v3.0/tracks/?"+params.toString());
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const payload=await response.json();
+   if(payload.headers&&payload.headers.status==="failed")throw new Error(payload.headers.error_message||"تعذر الاتصال بخدمة Jamendo.");
+   const tracks=Array.isArray(payload.results)?payload.results:[];
+   if(!tracks.length){status.textContent="لم نعثر على مقاطع. جرّب كلمات بحث أخرى.";return}
+   status.textContent="تم العثور على "+tracks.length+" مقطعاً.";
+   for(const track of tracks){
+    const card=document.createElement("article");card.className="nx-track";
+    const cover=document.createElement("img");cover.loading="lazy";cover.alt="غلاف المقطع";cover.src=track.image||track.album_image||"";cover.onerror=()=>{cover.style.visibility="hidden"};
+    const info=document.createElement("div");info.className="nx-track-info";
+    const title=document.createElement("strong");title.textContent=track.name||"مقطع موسيقي";
+    const artist=document.createElement("span");artist.textContent=track.artist_name||"فنان غير معروف";
+    info.append(title,artist);
+    if(track.audio){
+     const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=track.audio;audio.setAttribute("aria-label","تشغيل "+(track.name||"المقطع"));
+     audio.addEventListener("play",()=>{box.querySelectorAll("audio").forEach(other=>{if(other!==audio)other.pause()})});
+     info.append(audio);
+    }else{
+     const unavailable=document.createElement("span");unavailable.textContent="المعاينة غير متاحة لهذا المقطع.";info.append(unavailable);
+    }
+    card.append(cover,info);results.append(card);
+   }
+  }catch(error){
+   status.textContent="تعذر تحميل مكتبة Jamendo: "+(error.message||"خطأ غير معروف")+". تحقق من الاتصال وحاول مجدداً.";
+  }finally{submit.disabled=false}
+ }
+ form.addEventListener("submit",event=>{event.preventDefault();searchTracks(input.value.trim())});
+ searchTracks("");
+}
 async function showOther(p){if(p==="pages"){initPagesHome();return}const box=el("otherContent");el("otherTitle").textContent=pageNames[p]||"NEXORA";box.innerHTML='<div class="muted">جارٍ التحميل...</div>';
-if(p==="videos"){const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(40);if(error){box.textContent="تعذر تحميل الفيديوهات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد مقاطع فيديو بعد.";return}for(const post of data){const wrap=document.createElement("div");wrap.className="card";if(post.content){const t=document.createElement("p");t.textContent=post.content;wrap.append(t)}const v=document.createElement("video");v.src=post.media_url;v.controls=true;v.playsInline=true;v.className="post-media";wrap.append(v);box.append(wrap)}return}
+if(p==="music"){renderJamendoMusic(box);return}if(p==="videos"){const {data,error}=await db.from("posts").select("*").eq("media_type","video").order("created_at",{ascending:false}).limit(40);if(error){box.textContent="تعذر تحميل الفيديوهات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد مقاطع فيديو بعد.";return}for(const post of data){const wrap=document.createElement("div");wrap.className="card";if(post.content){const t=document.createElement("p");t.textContent=post.content;wrap.append(t)}const v=document.createElement("video");v.src=post.media_url;v.controls=true;v.playsInline=true;v.className="post-media";wrap.append(v);box.append(wrap)}return}
 if(p==="friends"){const {data,error}=await db.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return}box.innerHTML="";if(!data?.length){box.textContent="لا توجد طلبات صداقة حالياً.";return}for(const r of data){const row=document.createElement("div");row.className="card";row.textContent="طلب صداقة من عضو";const accept=document.createElement("button");accept.className="primary";accept.textContent="قبول";accept.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"accepted"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";reject.onclick=async()=>{const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",r.id);if(error)alert(error.message);else showOther("friends")};row.append(accept,reject);box.append(row)}return}
 if(p==="notifications"){await renderNotifications(box);return}
 if(p==="messages"){renderMessagesHome(box);return}
