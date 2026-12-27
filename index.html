@@ -860,8 +860,8 @@ async function renderJamendoMusic(box,onSelect=null){
   back.onclick=()=>{details.classList.add("hidden");sourcePanel.classList.remove("hidden")};
   save.onclick=async()=>{
    if(!title.value.trim()){adminStatus.textContent="أدخل اسم الأغنية.";return}
-   if(!chosenAudio||!/^https?:\\/\\//i.test(chosenAudio)){adminStatus.textContent="اختر أغنية أو فيديو صالحاً أولاً.";return}
-   if(coverUrl.value.trim()&&!/^https?:\\/\\//i.test(coverUrl.value.trim())){adminStatus.textContent="رابط الغلاف غير صالح.";return}
+   if(!chosenAudio||!/^https?:\/\//i.test(chosenAudio)){adminStatus.textContent="اختر أغنية أو فيديو صالحاً أولاً.";return}
+   if(coverUrl.value.trim()&&!/^https?:\/\//i.test(coverUrl.value.trim())){adminStatus.textContent="رابط الغلاف غير صالح.";return}
    save.disabled=true;adminStatus.textContent="جارٍ الحفظ...";
    try{
     await saveTrack({title:title.value.trim(),artist:artist.value.trim(),category:category.value,status:state.value,audio_url:chosenAudio,cover_url:coverUrl.value.trim()||null,is_active:true});
