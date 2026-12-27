@@ -2,7 +2,7 @@
 create table if not exists public.nexora_ad_campaigns (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
- campaign_type text not null check (campaign_type in ('business','page','post','song','video')),
+ campaign_type text not null check (campaign_type in ('business','brand','product','page','post','song','video')),
  title text not null check (char_length(title) between 2 and 100),
  description text,
  creative_url text,
@@ -55,7 +55,7 @@ alter table public.nexora_ad_campaigns
 
 alter table public.nexora_ad_campaigns
   add constraint nexora_ad_campaigns_campaign_type_check
-    check (campaign_type in ('business','page','post','song','video','account')),
+    check (campaign_type in ('business','brand','product','page','post','song','video','account')),
   add constraint nexora_ad_campaigns_budget_dzd_check
     check (budget_dzd >= 0),
   add constraint nexora_ad_campaigns_payment_status_check
