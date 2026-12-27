@@ -252,7 +252,7 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 .nx-permission-actions{display:flex;gap:9px;margin-top:12px}
 .nx-permission-actions button{flex:1}
 /* NEXORA clickable member profiles */
-.nx-click-profile{cursor:pointer}.nx-click-profile:focus-visible{outline:3px solid var(--primary,#1877f2);outline-offset:3px}
+.nx-click-profile{cursor:pointer;position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}.nx-click-profile:focus-visible{outline:3px solid var(--primary,#1877f2);outline-offset:3px}
 .nx-member-profile-modal{position:fixed;inset:0;z-index:10050;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .nx-member-profile-panel{background:var(--card-bg,#fff);color:var(--text,#222);width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:16px}
 .nx-member-profile-top{display:flex;align-items:center;gap:12px;border-bottom:1px solid #8883;padding-bottom:12px;margin-bottom:12px}
@@ -373,7 +373,7 @@ async function renderPost(post,list,isDetail=false){
  const av=document.createElement("div");av.className="avatar nx-click-profile";av.setAttribute("role","button");av.tabIndex=0;av.setAttribute("aria-label","فتح ملف صاحب المنشور");av.textContent="N";
  const info=document.createElement("div"),name=document.createElement("button"),date=document.createElement("div");name.type="button";name.style.cssText="display:block;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:right;cursor:pointer;touch-action:manipulation;";
  name.textContent=post.user_id===currentUser.id?safeName():"عضو في NEXORA";name.classList.add("nx-click-profile");name.setAttribute("aria-label","فتح ملف ناشر المنشور");
- const openAuthorProfile=()=>openMemberProfile(post.user_id);av.onclick=openAuthorProfile;name.onclick=e=>{e.preventDefault();e.stopPropagation();openAuthorProfile()};av.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAuthorProfile()}};
+ const openAuthorProfile=()=>{if(post.user_id)openMemberProfile(post.user_id);else alert("تعذر تحديد صاحب المنشور.")};av.addEventListener("click",openAuthorProfile);name.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();openAuthorProfile()});name.addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();openAuthorProfile()});name.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAuthorProfile()}};av.onkeydown=name.onkeydown;
  date.className="muted";date.textContent=post.created_at?new Date(post.created_at).toLocaleString("ar"):"";
  info.append(name,date);head.append(av,info);
  if(post.user_id===currentUser.id){
