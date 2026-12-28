@@ -489,7 +489,7 @@ function toggleDarkMode(){setDarkMode(!document.body.classList.contains("dark"))
 try{setDarkMode(localStorage.getItem("nexora-dark")==="1")}catch(e){}
 el("loginBtn").onclick=async()=>{const email=el("loginEmail").value.trim(),password=el("loginPassword").value;if(!email||!password){el("authMessage").textContent="أدخل البريد الإلكتروني وكلمة المرور.";return}el("loginBtn").disabled=true;el("authMessage").textContent="جارٍ تسجيل الدخول...";const {data,error}=await db.auth.signInWithPassword({email,password});el("loginBtn").disabled=false;if(error){el("authMessage").textContent="تعذر تسجيل الدخول: "+error.message;return}await enterApp(data.user)};
 el("signupBtn").onclick=async()=>{const name=el("signupName").value.trim(),email=el("signupEmail").value.trim(),password=el("signupPassword").value;const country=el("signupCountry").value.trim();if(!name||!email||!country||password.length<6){el("authMessage").textContent="أدخل الاسم والدولة والبريد وكلمة مرور من 6 أحرف على الأقل.";return}el("signupBtn").disabled=true;const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,country},emailRedirectTo:location.origin+location.pathname}});el("signupBtn").disabled=false;if(error){el("authMessage").textContent=error.message;return}if(data.session)await enterApp(data.user);else el("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني ثم سجّل الدخول."};
-async function enterApp(user){currentUser=user;nexoraStartLiveSounds();el("authScreen").classList.add("hidden");el("app").classList.remove("hidden");await loadProfile();await loadPosts();await loadStats();await loadStories()}
+async function enterApp(user){currentUser=user;nexoraStartLiveSounds();el("authScreen").classList.add("hidden");el("app").classList.remove("hidden");await loadProfile();await loadPosts();await loadStats();await loadStories();nexoraLiveCheckInvites()}
 async function logout(){if(nxCourierLocationWatch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(nxCourierLocationWatch);nxCourierLocationWatch=null}if(nxCourierLocationHeartbeat!==null){clearInterval(nxCourierLocationHeartbeat);nxCourierLocationHeartbeat=null}if(nxCourierMapRefreshTimer!==null){clearInterval(nxCourierMapRefreshTimer);nxCourierMapRefreshTimer=null}if(nexoraNotificationChannel){await db.removeChannel(nexoraNotificationChannel);nexoraNotificationChannel=null}if(nexoraMessageSoundChannel){await db.removeChannel(nexoraMessageSoundChannel);nexoraMessageSoundChannel=null}await db.auth.signOut();currentUser=null;el("app").classList.add("hidden");el("authScreen").classList.remove("hidden");showLogin()}
 async function uploadPublicFile(file,folder){if(!file)return null;if(file.size>50*1024*1024)throw new Error("الحد الأقصى لحجم الملف 50 ميغابايت.");const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");const path=currentUser.id+"/"+folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error}=await db.storage.from("public-media").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return db.storage.from("public-media").getPublicUrl(path).data.publicUrl}
 el("openPostComposer").onclick=()=>{el("postComposerBody").classList.remove("hidden");el("postText").focus()};el("avatar").onclick=()=>showPage("profile");el("avatar").onkeydown=e=>{if(e.key==="Enter"||e.key===" ")showPage("profile")};el("closePostComposer").onclick=()=>{el("postComposerBody").classList.add("hidden");el("postMessage").textContent=""};
@@ -2038,7 +2038,7 @@ async function nexoraLiveConnect(sessionId,isHost=false){
   const msg=String(e?.message||e);
   alert(msg.includes("LiveKit configuration missing")?"خدمة الفيديو تحتاج إعداد مفاتيح LiveKit السرية في Supabase قبل تشغيل الكاميرا والصوت.":msg);
   if(nexoraLiveRoom){try{await nexoraLiveRoom.disconnect()}catch(_){}nexoraLiveRoom=null}
-  if(!isHost)await db.rpc("nexora_live_leave",{p_session_id:sessionId});
+  if(!isHost)await db.rpc("nexora_live_leave",{p_session_id:sessionId});else await db.rpc("nexora_live_end",{p_session_id:sessionId});
  }
 }
 async function openNexoraLiveComposer(){
@@ -2095,7 +2095,7 @@ async function nexoraLiveCheckInvites(){
   const {error}=await db.rpc("nexora_live_accept_invite",{p_session_id:invite.session_id});if(error)alert(error.message);else await nexoraLiveConnect(invite.session_id,false);
  }
 }
-el("nlClose").onclick=nexoraLiveClose;
+el("nlClose").onclick=()=>nexoraLiveIsHost?nexoraLiveEnd():nexoraLiveClose();
 el("nlCamera").onclick=nexoraLiveToggleCamera;
 el("nlMic").onclick=nexoraLiveToggleMic;
 el("nlEnd").onclick=nexoraLiveEnd;
@@ -2186,7 +2186,7 @@ async function publishStory(){
     const items=storyOverlayItems.map(o=>({...o}));
   const {error}=await db.from("stories").insert({user_id:currentUser.id,media_urls:paths,media_type:storyFiles[0].type.startsWith("video/")?"video":"image",visibility,caption:null,caption_position:{items},media_transform:storyMediaTransform,audio_path:audioPath});
   if(error)throw error;
-  status.textContent="تم نشر القصة.";await loadStories();nexoraLiveCheckInvites();setTimeout(closeStoryModal,700);
+  status.textContent="تم نشر القصة.";await loadStories();setTimeout(closeStoryModal,700);
  }catch(e){if(paths.length)await db.storage.from("nexora-stories").remove(paths);if(audioPath&&!/^https?:\/\//i.test(audioPath))await db.storage.from("nexora-stories").remove([audioPath]);status.textContent="تعذر نشر القصة: "+e.message}
  finally{btn.disabled=false}
 }
