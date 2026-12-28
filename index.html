@@ -411,7 +411,7 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
      <button id="nlHeart" class="secondary">❤️ إرسال قلب</button>
      <button id="nlPause" class="secondary">⏸ إيقاف مؤقت</button>
      <button id="nlMusic" class="secondary">🎵 تشغيل موسيقى</button>
-     <input id="nlMusicFile" type="file" accept="audio/*" hidden>
+     <input id="nlMusicFile" type="file" accept="audio/*" hidden><div class="nl-muted" style="width:100%">شغّل فقط موسيقى تملك حقوق استخدامها أو مرخّصة للبث.</div>
      <button id="nlEnd" class="danger">إنهاء البث</button>
     </div>
     <div class="nl-panel">
@@ -2005,7 +2005,7 @@ async function nexoraLiveRefreshPeople(){
  const list=el("nlParticipants");list.innerHTML="";
  people.forEach(p=>{const profile=profiles.find(x=>x.id===p.user_id);const line=document.createElement("div");line.className="nl-person";const name=document.createElement("span");name.textContent=(profile?.display_name||profile?.username||"عضو")+" · "+(p.role==="host"?"صاحب البث":p.role==="guest"?"ضيف":"متفرج");const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="5px";
   const state=document.createElement("span");state.className="nl-muted";state.textContent=p.role==="viewer"?"يشاهد":(p.host_muted?"الصوت مكتوم من صاحب البث":(p.camera_enabled?"كاميرا":"بدون كاميرا"));actions.append(state);
-  if(nexoraLiveIsHost&&p.role==="guest"){const mute=document.createElement("button");mute.className="nl-small-btn";mute.textContent=p.host_muted?"إلغاء الكتم":"كتم الصوت";mute.onclick=async()=>{const {error}=await db.rpc("nexora_live_set_guest_muted",{p_session_id:nexoraLiveSessionId,p_user_id:p.user_id,p_muted:!p.host_muted});if(error)alert(error.message);else nexoraLiveRefreshPeople()};actions.append(mute)}
+  if(nexoraLiveIsHost&&p.role==="guest"){const mute=document.createElement("button");mute.className="nl-small-btn";mute.textContent=p.host_muted?"إلغاء الكتم":"كتم الصوت";mute.onclick=async()=>{const {error}=await db.rpc("nexora_live_set_guest_muted",{p_session_id:nexoraLiveSessionId,p_user_id:p.user_id,p_muted:!p.host_muted});if(error){alert(error.message);return}if(!p.host_muted){const {error:remoteError}=await db.functions.invoke("nexora-live-moderate",{body:{action:"mute_guest",session_id:nexoraLiveSessionId,target_user_id:p.user_id}});if(remoteError)alert("تم تسجيل الكتم، لكن تعذر تطبيقه على مسار الصوت البعيد: "+remoteError.message)}nexoraLiveRefreshPeople()};actions.append(mute)}
   line.append(name,actions);list.append(line)});
 }
 async function nexoraLiveLoadComments(){
@@ -2013,7 +2013,7 @@ async function nexoraLiveLoadComments(){
  const comments=data||[],ids=[...new Set(comments.map(c=>c.user_id))],profiles=ids.length?(await db.from("profiles").select("id,display_name").in("id",ids)).data||[]:[];
  const box=el("nlComments");box.innerHTML="";
  comments.forEach(c=>{const line=document.createElement("div");line.className="nl-comment";const who=profiles.find(p=>p.id===c.user_id)?.display_name||"عضو";const body=document.createElement("div");body.textContent=who+": "+c.body;line.append(body);
-  if(nexoraLiveIsHost&&c.user_id!==currentUser.id){const actions=document.createElement("div");actions.className="nl-comment-actions";const block=document.createElement("button");block.className="nl-small-btn";block.textContent="حظر صاحب التعليق";block.onclick=async()=>{if(!confirm("حظر هذا المستخدم من البث ومنع دخوله لاحقاً؟"))return;const {error}=await db.rpc("nexora_live_block_user",{p_session_id:nexoraLiveSessionId,p_user_id:c.user_id});if(error)alert(error.message);else{alert("تم حظره من هذا البث");nexoraLiveRefreshPeople()}};actions.append(block);line.append(actions)}
+  if(nexoraLiveIsHost&&c.user_id!==currentUser.id){const actions=document.createElement("div");actions.className="nl-comment-actions";const block=document.createElement("button");block.className="nl-small-btn";block.textContent="حظر صاحب التعليق";block.onclick=async()=>{if(!confirm("حظر هذا المستخدم من البث ومنع دخوله لاحقاً؟"))return;const {error}=await db.rpc("nexora_live_block_user",{p_session_id:nexoraLiveSessionId,p_user_id:c.user_id});if(error)alert(error.message);else{await db.functions.invoke("nexora-live-moderate",{body:{action:"block_user",session_id:nexoraLiveSessionId,target_user_id:c.user_id}});alert("تم حظره من هذا البث");nexoraLiveRefreshPeople()}};actions.append(block);line.append(actions)}
   box.append(line)});
  box.scrollTop=box.scrollHeight;
 }
@@ -2037,7 +2037,7 @@ async function nexoraLiveConnect(sessionId,isHost=false){
   nexoraLiveRoom.on(RoomEvent.ParticipantConnected,()=>nexoraLiveRefreshPeople());
   nexoraLiveRoom.on(RoomEvent.LocalTrackPublished,(publication,participant)=>{if(publication.track)nexoraLiveAttach(publication.track,publication,participant)});
   await nexoraLiveRoom.connect(credentials.server_url,credentials.token);
-  nexoraLiveCanPublish=credentials.role==="host"||credentials.role==="guest";
+  nexoraLiveCanPublish=credentials.role==="host"||credentials.role==="guest";nexoraLiveHostMuted=!!credentials.host_muted;el("nlMic").disabled=nexoraLiveHostMuted;
   el("nlCamera").classList.toggle("hidden",!nexoraLiveCanPublish);el("nlMic").classList.toggle("hidden",!nexoraLiveCanPublish);
   if(nexoraLiveCanPublish){await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(true);nexoraLiveLocalMic=true;await nexoraLiveRoom.localParticipant.setCameraEnabled(false);nexoraLiveLocalCamera=false;await db.rpc("nexora_live_set_media",{p_session_id:sessionId,p_camera:false,p_microphone:true})}
   el("nlTitle").textContent=credentials.title||"بث NEXORA مباشر";
