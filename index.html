@@ -558,6 +558,8 @@ async function loadPosts(options={}){
   await renderPost(posts[i],fragment);
   if((i+1)%5===0&&ads.length){const ad=ads[Math.floor(i/5)%ads.length];await renderNexoraSponsoredAd(ad,fragment)}
  }
+ if(ads.length&&posts.length%5!==0){const ad=ads[Math.floor(posts.length/5)%ads.length];await renderNexoraSponsoredAd(ad,fragment)}
+ if(!posts.length&&ads.length)await renderNexoraSponsoredAd(ads[0],fragment);
  list.replaceChildren(fragment);
  return true;
 }
