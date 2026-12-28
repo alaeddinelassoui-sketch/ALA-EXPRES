@@ -1231,7 +1231,7 @@ async function renderNexoraDelivery(box){
   nxDeliveryTabButton("customer","طلباتي",tab==="customer")+
   nxDeliveryTabButton("new","طلب جديد",tab==="new")+
   (!isCourier&&!owner?nxDeliveryTabButton("join","التسجيل كمندوب",false):"")+
-  (!owner?nxDeliveryTabButton("merchantApply",merchant?.status==="pending"?"طلب التاجر قيد المراجعة":"التسجيل كتاجر",tab==="merchantApply"):"")+
+  (!owner&&!isMerchant?nxDeliveryTabButton("merchantApply",merchant?.status==="pending"?"طلب التاجر قيد المراجعة":"التسجيل كتاجر",tab==="merchantApply"):"")+
   '</div><div id="nxDeliveryBody"></div></div>';
  const body=el("nxDeliveryBody");
  async function changeTab(next){
