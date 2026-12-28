@@ -381,6 +381,7 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 const SUPABASE_URL="https://axobukkkzamsejlemzhn.supabase.co";
 const SUPABASE_KEY="sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let nexoraDeliveryRealtimeChannel=null;
 let nexoraAudioContext=null,nexoraNotificationChannel=null,nexoraMessageSoundChannel=null;
 function nexoraUnlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;nexoraAudioContext=nexoraAudioContext||new C();if(nexoraAudioContext.state==="suspended")nexoraAudioContext.resume()}catch(e){}}
 document.addEventListener("pointerdown",nexoraUnlockAudio,{once:true,capture:true});
@@ -1815,6 +1816,23 @@ async function renderNexoraDelivery(box){
   for(const c of couriers||[]){const card=document.createElement("div");card.className="nx-delivery-card";card.innerHTML='<div class="nx-row"><strong>'+nxDeliveryEsc(c.full_name)+'</strong><span class="nx-status">'+(c.is_online?"متصل":"غير متصل")+'</span></div><p>'+nxDeliveryEsc(c.phone)+'</p><p>الجنس: '+nxDeliveryEsc(c.gender==="male"?"ذكر":c.gender==="female"?"أنثى":"غير محدد")+' — العمر: '+nxDeliveryEsc(c.age==null?"غير محدد":String(c.age))+'</p><p>وسيلة النقل: '+nxDeliveryEsc(nxCourierTransportLabel(c.transport_type))+'</p><button data-courier-toggle="'+c.id+'" data-active="'+(c.status==="active"?"1":"0")+'">'+(c.status==="active"?"إيقاف المندوب":"إعادة تفعيل المندوب")+'</button>';const historyAccess=document.createElement("button");historyAccess.className=c.can_view_own_delivery_history?"secondary":"primary";historyAccess.style.marginTop="8px";historyAccess.textContent=c.can_view_own_delivery_history?"إلغاء تفويض سجل التسليمات":"تفويضه لرؤية سجل تسليماته";historyAccess.onclick=async()=>{historyAccess.disabled=true;const {error}=await db.rpc("nexora_owner_set_courier_history_access",{p_courier_id:c.id,p_enabled:!c.can_view_own_delivery_history});if(error){alert("تعذر تغيير التفويض: "+error.message);historyAccess.disabled=false}else renderAdminPanel()};card.append(historyAccess);body.append(card)}
   body.querySelectorAll("[data-courier-toggle]").forEach(b=>b.onclick=async()=>{const active=b.dataset.active==="1";const {error}=await db.from("nexora_delivery_couriers").update({status:active?"suspended":"active",is_online:false}).eq("id",b.dataset.courierToggle);if(error)alert(error.message);else renderAdminPanel()});
  }
+ if(nexoraDeliveryRealtimeChannel){try{await db.removeChannel(nexoraDeliveryRealtimeChannel)}catch(e){}nexoraDeliveryRealtimeChannel=null}
+ let deliveryRefreshTimer=null,deliveryRefreshBusy=false,deliveryRefreshPending=false;
+ const refreshDeliveryTab=async()=>{
+  if(!box.isConnected||["new","join"].includes(tab))return;
+  if(deliveryRefreshBusy){deliveryRefreshPending=true;return}
+  deliveryRefreshBusy=true;
+  try{do{deliveryRefreshPending=false;await changeTab(tab)}while(deliveryRefreshPending&&box.isConnected)}finally{deliveryRefreshBusy=false}
+ };
+ const scheduleDeliveryRefresh=()=>{
+  if(deliveryRefreshTimer)clearTimeout(deliveryRefreshTimer);
+  deliveryRefreshTimer=setTimeout(()=>refreshDeliveryTab(),250);
+ };
+ let deliveryRealtime=db.channel("nexora-delivery-"+currentUser.id);
+ for(const table of ["nexora_delivery_orders","nexora_delivery_order_details","nexora_delivery_assignments","nexora_delivery_couriers","nexora_delivery_applications","nexora_delivery_events","nexora_delivery_complaints","nexora_delivery_ratings","nexora_delivery_conversations","nexora_delivery_messages","nexora_delivery_staff","nexora_delivery_merchants","nexora_delivery_merchant_parcels"]){
+  deliveryRealtime=deliveryRealtime.on("postgres_changes",{event:"*",schema:"public",table},scheduleDeliveryRefresh);
+ }
+ nexoraDeliveryRealtimeChannel=deliveryRealtime.subscribe();
  await changeTab(tab);
 }
 
