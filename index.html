@@ -1834,7 +1834,7 @@ async function renderNexoraDelivery(box){
   deliveryRefreshTimer=setTimeout(()=>refreshDeliveryTab(),250);
  };
  let deliveryRealtime=db.channel("nexora-delivery-"+currentUser.id);
- for(const table of ["nexora_delivery_orders","nexora_delivery_order_details","nexora_delivery_assignments","nexora_delivery_couriers","nexora_delivery_applications","nexora_delivery_events","nexora_delivery_complaints","nexora_delivery_ratings","nexora_delivery_conversations","nexora_delivery_messages","nexora_delivery_staff","nexora_delivery_merchants","nexora_delivery_merchant_parcels"]){
+ for(const table of ["nexora_delivery_orders","nexora_delivery_order_details","nexora_delivery_assignments","nexora_delivery_couriers","nexora_delivery_applications","nexora_delivery_events","nexora_delivery_complaints","nexora_delivery_ratings","nexora_delivery_conversations","nexora_delivery_messages","nexora_delivery_staff","nexora_delivery_merchants","nexora_delivery_merchant_parcels","nexora_delivery_courier_locations","nexora_delivery_settings"]){
   deliveryRealtime=deliveryRealtime.on("postgres_changes",{event:"*",schema:"public",table},scheduleDeliveryRefresh);
  }
  nexoraDeliveryRealtimeChannel=deliveryRealtime.subscribe();
