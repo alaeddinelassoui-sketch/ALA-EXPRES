@@ -330,6 +330,24 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 .nx-delivery{display:grid;gap:14px}.nx-delivery-head{background:linear-gradient(125deg,#087f5b,#0b9b77);color:#fff;border-radius:18px;padding:18px}.nx-delivery-head h2{margin:0 0 6px}.nx-delivery-head p{margin:0;opacity:.9}.nx-delivery-tabs{display:flex;gap:8px;overflow:auto;padding:3px 0}.nx-delivery-tabs button{white-space:nowrap;border:1px solid var(--line);border-radius:22px;padding:9px 14px;background:var(--card);color:var(--text)}.nx-delivery-tabs button.active{background:#087f5b;color:#fff;border-color:#087f5b}.nx-delivery-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:0 0 10px}.nx-delivery-card h3{margin:0 0 10px;font-size:16px}.nx-delivery-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.nx-delivery-grid .wide{grid-column:1/-1}.nx-delivery label{display:block;font-size:13px;font-weight:700;margin:7px 0 5px}.nx-delivery .field{width:100%;box-sizing:border-box}.nx-delivery .primary{background:#087f5b;border-color:#087f5b}.nx-delivery .nx-muted{color:var(--muted);font-size:12px}.nx-delivery .nx-status{display:inline-block;border-radius:20px;background:#e9f5ef;color:#087f5b;padding:4px 9px;font-size:12px;font-weight:700}.nx-delivery .nx-code{font-weight:800;letter-spacing:1px;color:#087f5b;direction:ltr;display:inline-block}.nx-delivery .nx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.nx-delivery .nx-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.nx-delivery .nx-actions button{padding:8px 11px}.nx-delivery .nx-event{border-right:2px solid #087f5b;padding:5px 10px;margin:7px 0;font-size:13px}.nx-delivery .nx-empty{padding:18px;text-align:center;color:var(--muted);background:var(--card);border-radius:14px}@media(max-width:520px){.nx-delivery-grid{grid-template-columns:1fr}.nx-delivery-grid .wide{grid-column:auto}}
 
 @media(min-width:1000px){main:has(.nx-delivery){max-width:1240px}.nx-delivery{width:100%;max-width:1180px;margin-inline:auto}.nx-delivery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-delivery-card{padding:18px}.nx-delivery-head{padding:24px}}
+
+/* NEXORA live room */
+#nexoraLiveModal{position:fixed;inset:0;z-index:10050;background:#070b16f5;display:flex;align-items:center;justify-content:center;padding:10px;color:#fff}
+#nexoraLiveModal.hidden{display:none!important}
+#nexoraLiveModal .nl-card{width:min(980px,100%);max-height:96dvh;overflow:auto;background:#101827;border:1px solid #ffffff20;border-radius:20px;padding:14px;direction:rtl}
+.nl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.nl-title{font-size:18px;font-weight:800}.nl-sub{font-size:12px;color:#b8c6d9}
+.nl-stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.nl-tile{position:relative;min-height:180px;background:#202d40;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.nl-tile video{width:100%;height:100%;min-height:180px;object-fit:cover}.nl-avatar{font-size:48px;font-weight:800;color:#d7e5f8}
+.nl-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.nl-toolbar button,.nl-btn{border:0;border-radius:12px;padding:10px 13px;background:#087f5b;color:white;font-weight:700}
+.nl-toolbar button.secondary,.nl-btn.secondary{background:#2b394d;color:#fff}.nl-toolbar button.danger,.nl-btn.danger{background:#b42336}
+.nl-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr);gap:12px}.nl-panel{background:#172235;border-radius:14px;padding:10px;min-width:0}
+.nl-comments{height:210px;overflow:auto;display:flex;flex-direction:column;gap:7px}.nl-comment{font-size:13px;background:#24344a;border-radius:10px;padding:7px 9px;overflow-wrap:anywhere}
+.nl-comment-form{display:flex;gap:6px;margin-top:8px}.nl-comment-form input,.nl-invite input{min-width:0;flex:1;border:1px solid #42536c;background:#0d1727;color:#fff;border-radius:10px;padding:10px}
+.nl-muted{font-size:12px;color:#b7c5d8}.nl-heart{font-size:26px;line-height:1}.nl-invite{display:flex;gap:6px;margin-top:8px}.nl-participants{display:flex;flex-direction:column;gap:6px;max-height:145px;overflow:auto}
+.nl-person{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+@media(max-width:640px){.nl-grid{grid-template-columns:1fr}.nl-tile{min-height:150px}}
+
 </style>
 </head>
 <body>
@@ -377,6 +395,37 @@ body.dark .nx-permission-option[aria-pressed="true"]{background:#202f49}
 </main>
 <div class="bottom"><button data-page="home" class="active" onclick="showPage('home')">⌂</button><button data-page="videos" onclick="showPage('videos')">🎬</button><button data-page="friends" onclick="showPage('friends')">👥</button><button data-page="messages" onclick="showPage('messages')">✉</button><button data-page="profile" onclick="showPage('profile')">●</button></div>
 </div>
+
+<div id="nexoraLiveModal" class="hidden" role="dialog" aria-modal="true" aria-label="البث المباشر">
+ <div class="nl-card">
+  <div class="nl-head"><div><div class="nl-title" id="nlTitle">بث NEXORA مباشر</div><div class="nl-sub" id="nlStatus">جارٍ التحضير</div></div><button class="nl-btn secondary" id="nlClose">إغلاق</button></div>
+  <div class="nl-grid">
+   <div>
+    <div class="nl-stage" id="nlStage"><div class="nl-tile"><div class="nl-avatar">N</div></div></div>
+    <div class="nl-toolbar">
+     <button id="nlCamera" class="secondary">📷 إظهار الكاميرا</button>
+     <button id="nlMic" class="secondary">🎙️ إيقاف الصوت</button>
+     <button id="nlHeart" class="secondary">❤️ إرسال قلب</button>
+     <button id="nlEnd" class="danger">إنهاء البث</button>
+    </div>
+    <div class="nl-panel">
+     <strong>دعوة شخص للظهور معك</strong>
+     <div class="nl-muted">ابحث بالاسم أو اسم المستخدم، ثم أرسل الدعوة.</div>
+     <div class="nl-invite"><input id="nlInviteSearch" placeholder="اسم الشخص أو اسم المستخدم"><button class="nl-btn" id="nlInviteBtn">بحث</button></div>
+     <div id="nlInviteResults" class="nl-participants"></div>
+    </div>
+   </div>
+   <div class="nl-panel">
+    <div class="nl-person"><strong>المتفرجون والضيوف</strong><span id="nlViewerCount">0</span></div>
+    <div id="nlParticipants" class="nl-participants" style="margin:8px 0 12px"></div>
+    <div class="nl-person"><strong>التعليقات</strong><span>مباشرة</span></div>
+    <div id="nlComments" class="nl-comments"></div>
+    <div class="nl-comment-form"><input id="nlCommentInput" maxlength="500" placeholder="اكتب تعليقاً..."><button class="nl-btn" id="nlSendComment">إرسال</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+
 <div id="storyModal" class="modal hidden"><div class="modal-card"><div class="story-top"><strong id="storyModalTitle">القصص</strong><button class="danger" onclick="closeStoryModal()">إغلاق</button></div><div id="storyModalBody"></div></div></div>
 <script>
 const SUPABASE_URL="https://axobukkkzamsejlemzhn.supabase.co";
@@ -1923,6 +1972,138 @@ el("searchInput").oninput=()=>{const term=el("searchInput").value.trim().toLower
 /* STORY EDITOR: files are uploaded to the private nexora-stories bucket as object paths. */
 let storyCaptionPosition={x:50,y:50};
 let storyOverlayItems=[],storySelectedOverlay=null,storyMediaTransform={scale:1,x:0,y:0},storyAudioUrl=null,storyAudioTitle="";
+
+/* NEXORA live streaming client. Camera is OFF by default for privacy. */
+let nexoraLiveRoom=null,nexoraLiveSessionId=null,nexoraLiveIsHost=false,nexoraLiveClient=null,nexoraLiveChannel=null,nexoraLiveLocalCamera=false,nexoraLiveLocalMic=true;
+async function nexoraLiveToken(sessionId){
+ const {data,error}=await db.functions.invoke("nexora-live-token",{body:{session_id:sessionId}});
+ if(error)throw new Error(error.message||"تعذر الاتصال بخدمة البث");
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+function nexoraLiveTile(identity,label){
+ const stage=el("nlStage");let tile=stage.querySelector('[data-identity="'+CSS.escape(identity)+'"]');
+ if(!tile){tile=document.createElement("div");tile.className="nl-tile";tile.dataset.identity=identity;const avatar=document.createElement("div");avatar.className="nl-avatar";avatar.textContent=(label||"N").trim().slice(0,1).toUpperCase();tile.append(avatar);stage.append(tile)}
+ return tile;
+}
+function nexoraLiveAttach(track,publication,participant){
+ const label=participant?.name||"مشارك";const tile=nexoraLiveTile(participant.identity,label);
+ const media=track.attach();media.autoplay=true;if(track.kind==="video"){media.playsInline=true;media.muted=participant.identity===nexoraLiveRoom?.localParticipant?.identity}
+ tile.innerHTML="";tile.append(media);
+}
+async function nexoraLiveRefreshPeople(){
+ if(!nexoraLiveSessionId)return;
+ const {data}=await db.from("nexora_live_participants").select("user_id,role,state,camera_enabled,mic_enabled").eq("session_id",nexoraLiveSessionId).eq("state","active");
+ const people=data||[],ids=people.map(x=>x.user_id),profiles=ids.length?(await db.from("profiles").select("id,display_name,username").in("id",ids)).data||[]:[];
+ el("nlViewerCount").textContent=String(people.filter(x=>x.role==="viewer").length);
+ const list=el("nlParticipants");list.innerHTML="";
+ people.forEach(p=>{const profile=profiles.find(x=>x.id===p.user_id);const line=document.createElement("div");line.className="nl-person";const name=document.createElement("span");name.textContent=(profile?.display_name||profile?.username||"عضو")+" · "+(p.role==="host"?"صاحب البث":p.role==="guest"?"ضيف":"متفرج");const state=document.createElement("span");state.className="nl-muted";state.textContent=p.role==="viewer"?"يشاهد":(p.camera_enabled?"كاميرا":"بدون كاميرا");line.append(name,state);list.append(line)});
+}
+async function nexoraLiveLoadComments(){
+ const {data}=await db.from("nexora_live_comments").select("id,user_id,body,created_at").eq("session_id",nexoraLiveSessionId).order("created_at",{ascending:true}).limit(100);
+ const comments=data||[],ids=[...new Set(comments.map(c=>c.user_id))],profiles=ids.length?(await db.from("profiles").select("id,display_name").in("id",ids)).data||[]:[];
+ const box=el("nlComments");box.innerHTML="";
+ comments.forEach(c=>{const line=document.createElement("div");line.className="nl-comment";const who=profiles.find(p=>p.id===c.user_id)?.display_name||"عضو";line.textContent=who+": "+c.body;box.append(line)});
+ box.scrollTop=box.scrollHeight;
+}
+async function nexoraLiveConnect(sessionId,isHost=false){
+ nexoraLiveSessionId=sessionId;nexoraLiveIsHost=isHost;
+ const modal=el("nexoraLiveModal");modal.classList.remove("hidden");
+ el("nlEnd").classList.toggle("hidden",!isHost);
+ el("nlCamera").classList.toggle("hidden",!isHost);
+ el("nlMic").classList.toggle("hidden",!isHost);
+ el("nlInviteSearch").parentElement.parentElement.classList.toggle("hidden",!isHost);
+ el("nlStatus").textContent="جارٍ الاتصال بالبث...";
+ try{
+  if(!isHost){const {error}=await db.rpc("nexora_live_join",{p_session_id:sessionId});if(error)throw error}
+  const credentials=await nexoraLiveToken(sessionId);
+  if(!nexoraLiveClient)nexoraLiveClient=await import("https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/dist/livekit-client.esm.mjs");
+  const {Room,RoomEvent,Track}=nexoraLiveClient;
+  nexoraLiveRoom=new Room({adaptiveStream:true,dynacast:true});
+  nexoraLiveRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>nexoraLiveAttach(track,publication,participant));
+  nexoraLiveRoom.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(node=>node.remove()));
+  nexoraLiveRoom.on(RoomEvent.ParticipantDisconnected,(participant)=>{const tile=el("nlStage").querySelector('[data-identity="'+CSS.escape(participant.identity)+'"]');if(tile)tile.remove();nexoraLiveRefreshPeople()});
+  nexoraLiveRoom.on(RoomEvent.ParticipantConnected,()=>nexoraLiveRefreshPeople());
+  nexoraLiveRoom.on(RoomEvent.LocalTrackPublished,(publication,participant)=>{if(publication.track)nexoraLiveAttach(publication.track,publication,participant)});
+  await nexoraLiveRoom.connect(credentials.server_url,credentials.token);
+  if(isHost){await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(true);nexoraLiveLocalMic=true;await nexoraLiveRoom.localParticipant.setCameraEnabled(false);nexoraLiveLocalCamera=false}
+  el("nlTitle").textContent=credentials.title||"بث NEXORA مباشر";
+  el("nlStatus").textContent="أنت متصل بالبث · الكاميرا مخفية افتراضياً";
+  el("nlCamera").textContent="📷 إظهار الكاميرا";el("nlMic").textContent="🎙️ إيقاف الصوت";
+  await nexoraLiveRefreshPeople();await nexoraLiveLoadComments();
+  if(nexoraLiveChannel)await db.removeChannel(nexoraLiveChannel);
+  nexoraLiveChannel=db.channel("nexora-live-"+sessionId).on("postgres_changes",{event:"*",schema:"public",table:"nexora_live_comments",filter:"session_id=eq."+sessionId},()=>nexoraLiveLoadComments()).on("postgres_changes",{event:"*",schema:"public",table:"nexora_live_participants",filter:"session_id=eq."+sessionId},()=>nexoraLiveRefreshPeople()).subscribe();
+ }catch(e){
+  el("nlStatus").textContent="تعذر تشغيل البث";
+  const msg=String(e?.message||e);
+  alert(msg.includes("LiveKit configuration missing")?"خدمة الفيديو تحتاج إعداد مفاتيح LiveKit السرية في Supabase قبل تشغيل الكاميرا والصوت.":msg);
+  if(nexoraLiveRoom){try{await nexoraLiveRoom.disconnect()}catch(_){}nexoraLiveRoom=null}
+  if(!isHost)await db.rpc("nexora_live_leave",{p_session_id:sessionId});
+ }
+}
+async function openNexoraLiveComposer(){
+ if(!currentUser){alert("سجّل الدخول أولاً");return}
+ const title=prompt("اكتب عنواناً قصيراً للبث المباشر (حتى 100 حرف):");
+ if(title===null)return;if(!title.trim()){alert("اكتب عنوان البث");return}
+ const {data,error}=await db.rpc("nexora_live_start",{p_title:title.trim().slice(0,100)});
+ if(error){alert(error.message);return}
+ await nexoraLiveConnect(data,true);
+}
+async function nexoraLiveSendComment(body){
+ const text=String(body||"").trim();if(!text||!nexoraLiveSessionId)return;
+ const {error}=await db.rpc("nexora_live_comment",{p_session_id:nexoraLiveSessionId,p_body:text});
+ if(error)alert(error.message);
+}
+async function nexoraLiveClose(){
+ const sid=nexoraLiveSessionId;
+ if(nexoraLiveRoom){try{await nexoraLiveRoom.disconnect()}catch(_){}nexoraLiveRoom=null}
+ if(nexoraLiveChannel){await db.removeChannel(nexoraLiveChannel);nexoraLiveChannel=null}
+ if(sid&&!nexoraLiveIsHost)await db.rpc("nexora_live_leave",{p_session_id:sid});
+ el("nexoraLiveModal").classList.add("hidden");nexoraLiveSessionId=null;
+ if(typeof loadStories==="function")loadStories();
+}
+async function nexoraLiveEnd(){
+ if(!nexoraLiveSessionId||!nexoraLiveIsHost)return;
+ const {error}=await db.rpc("nexora_live_end",{p_session_id:nexoraLiveSessionId});
+ if(error){alert(error.message);return}
+ await nexoraLiveClose();
+}
+async function nexoraLiveToggleCamera(){
+ if(!nexoraLiveRoom)return;
+ nexoraLiveLocalCamera=!nexoraLiveLocalCamera;
+ try{await nexoraLiveRoom.localParticipant.setCameraEnabled(nexoraLiveLocalCamera);await db.rpc("nexora_live_set_media",{p_session_id:nexoraLiveSessionId,p_camera:nexoraLiveLocalCamera,p_microphone:nexoraLiveLocalMic});el("nlCamera").textContent=nexoraLiveLocalCamera?"🙈 إخفاء الوجه":"📷 إظهار الكاميرا";el("nlStatus").textContent=nexoraLiveLocalCamera?"الكاميرا مفتوحة":"وجهك مخفي عن المتفرجين"}catch(e){nexoraLiveLocalCamera=!nexoraLiveLocalCamera;alert(e.message)}
+}
+async function nexoraLiveToggleMic(){
+ if(!nexoraLiveRoom)return;
+ nexoraLiveLocalMic=!nexoraLiveLocalMic;
+ try{await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(nexoraLiveLocalMic);await db.rpc("nexora_live_set_media",{p_session_id:nexoraLiveSessionId,p_camera:nexoraLiveLocalCamera,p_microphone:nexoraLiveLocalMic});el("nlMic").textContent=nexoraLiveLocalMic?"🎙️ إيقاف الصوت":"🔇 تشغيل الصوت"}catch(e){nexoraLiveLocalMic=!nexoraLiveLocalMic;alert(e.message)}
+}
+async function nexoraLiveSearchGuest(){
+ const q=el("nlInviteSearch").value.trim();if(q.length<2){alert("اكتب حرفين على الأقل للبحث");return}
+ const {data,error}=await db.from("profiles").select("id,display_name,username").or("display_name.ilike.%"+q+"%,username.ilike.%"+q+"%").neq("id",currentUser.id).limit(8);
+ if(error){alert(error.message);return}
+ const box=el("nlInviteResults");box.innerHTML="";
+ (data||[]).forEach(p=>{const line=document.createElement("div");line.className="nl-person";const name=document.createElement("span");name.textContent=p.display_name||p.username||"عضو";const btn=document.createElement("button");btn.className="nl-btn";btn.textContent="دعوة";btn.onclick=async()=>{const {error:e}=await db.rpc("nexora_live_invite_guest",{p_session_id:nexoraLiveSessionId,p_user_id:p.id});if(e)alert(e.message);else{btn.textContent="تم إرسال الدعوة";btn.disabled=true}};line.append(name,btn);box.append(line)});
+ if(!data?.length)box.textContent="لم يتم العثور على حساب";
+}
+async function nexoraLiveCheckInvites(){
+ if(!currentUser)return;
+ const {data}=await db.from("nexora_live_participants").select("session_id").eq("user_id",currentUser.id).eq("role","guest").eq("state","invited").limit(1);
+ const invite=data?.[0];if(!invite)return;
+ const {data:session}=await db.from("nexora_live_sessions").select("title").eq("id",invite.session_id).eq("status","live").maybeSingle();
+ if(session&&confirm("لديك دعوة للظهور ضيفاً في بث: "+session.title+"\nهل تريد الانضمام؟")){
+  const {error}=await db.rpc("nexora_live_accept_invite",{p_session_id:invite.session_id});if(error)alert(error.message);else await nexoraLiveConnect(invite.session_id,false);
+ }
+}
+el("nlClose").onclick=nexoraLiveClose;
+el("nlCamera").onclick=nexoraLiveToggleCamera;
+el("nlMic").onclick=nexoraLiveToggleMic;
+el("nlEnd").onclick=nexoraLiveEnd;
+el("nlHeart").onclick=()=>nexoraLiveSendComment("❤️");
+el("nlSendComment").onclick=()=>{const input=el("nlCommentInput");nexoraLiveSendComment(input.value);input.value=""};
+el("nlCommentInput").addEventListener("keydown",e=>{if(e.key==="Enter")el("nlSendComment").click()});
+el("nlInviteBtn").onclick=nexoraLiveSearchGuest;
+
 function openStoryComposer(){
  if(!currentUser)return;
  storyFiles=[];storyOverlayItems=[];storySelectedOverlay=null;storyAudioUrl=null;storyAudioTitle="";
@@ -2005,12 +2186,12 @@ async function publishStory(){
     const items=storyOverlayItems.map(o=>({...o}));
   const {error}=await db.from("stories").insert({user_id:currentUser.id,media_urls:paths,media_type:storyFiles[0].type.startsWith("video/")?"video":"image",visibility,caption:null,caption_position:{items},media_transform:storyMediaTransform,audio_path:audioPath});
   if(error)throw error;
-  status.textContent="تم نشر القصة.";await loadStories();setTimeout(closeStoryModal,700);
+  status.textContent="تم نشر القصة.";await loadStories();nexoraLiveCheckInvites();setTimeout(closeStoryModal,700);
  }catch(e){if(paths.length)await db.storage.from("nexora-stories").remove(paths);if(audioPath&&!/^https?:\/\//i.test(audioPath))await db.storage.from("nexora-stories").remove([audioPath]);status.textContent="تعذر نشر القصة: "+e.message}
  finally{btn.disabled=false}
 }
 async function signedStoryUrl(path){const {data,error}=await db.storage.from("nexora-stories").createSignedUrl(path,3600);if(error)throw error;return data.signedUrl}
-async function loadStories(){if(!currentUser)return;const row=el("storyRow");if(!row)return;row.innerHTML="";const add=document.createElement("button");add.className="story add";add.innerHTML="＋<br>إضافة قصة";add.onclick=openStoryComposer;row.append(add);const live=document.createElement("button");live.className="story live-story";live.type="button";live.innerHTML="◉<br>بث مباشر";live.onclick=()=>alert("البث المباشر غير متاح بعد؛ يحتاج إلى إكمال ربط خدمة البث الآمنة.");row.append(live);const {data,error}=await db.from("stories").select("*").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);if(error){const note=document.createElement("div");note.className="muted";note.textContent="تعذر تحميل القصص: "+error.message;row.append(note);return}storyRecords=data||[];const grouped=new Map();for(const s of storyRecords){if(!grouped.has(s.user_id))grouped.set(s.user_id,[]);grouped.get(s.user_id).push(s)}const ids=[...grouped.keys()];let profiles=[];if(ids.length){const r=await db.from("profiles").select("id,display_name").in("id",ids);profiles=r.data||[]}for(const [uid,stories] of grouped){const card=document.createElement("button");card.className="story";const first=stories[0],paths=Array.isArray(first.media_urls)?first.media_urls:[];if(paths[0]){try{const url=await signedStoryUrl(paths[0]);const img=document.createElement("img");img.src=url;card.append(img)}catch(e){}}const label=document.createElement("strong");label.textContent=uid===currentUser.id?"قصتي":(profiles.find(x=>x.id===uid)?.display_name||"عضو");const count=document.createElement("small");count.textContent=stories.length+" قصة";card.append(label,count);card.onclick=()=>openStoryViewer(uid);row.append(card)}}
+async function loadStories(){if(!currentUser)return;const row=el("storyRow");if(!row)return;row.innerHTML="";const add=document.createElement("button");add.className="story add";add.innerHTML="＋<br>إضافة قصة";add.onclick=openStoryComposer;row.append(add);const live=document.createElement("button");live.className="story live-story";live.type="button";live.innerHTML="◉<br>بث مباشر";live.onclick=openNexoraLiveComposer;row.append(live);const {data:activeLives}=await db.from("nexora_live_sessions").select("id,title,host_id,created_at").eq("status","live").order("created_at",{ascending:false}).limit(20);for(const stream of (activeLives||[])){const card=document.createElement("button");card.className="story live-story";card.type="button";card.textContent="🔴\n"+(stream.title||"بث مباشر");card.onclick=()=>nexoraLiveConnect(stream.id,false);row.append(card)}const {data,error}=await db.from("stories").select("*").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);if(error){const note=document.createElement("div");note.className="muted";note.textContent="تعذر تحميل القصص: "+error.message;row.append(note);return}storyRecords=data||[];const grouped=new Map();for(const s of storyRecords){if(!grouped.has(s.user_id))grouped.set(s.user_id,[]);grouped.get(s.user_id).push(s)}const ids=[...grouped.keys()];let profiles=[];if(ids.length){const r=await db.from("profiles").select("id,display_name").in("id",ids);profiles=r.data||[]}for(const [uid,stories] of grouped){const card=document.createElement("button");card.className="story";const first=stories[0],paths=Array.isArray(first.media_urls)?first.media_urls:[];if(paths[0]){try{const url=await signedStoryUrl(paths[0]);const img=document.createElement("img");img.src=url;card.append(img)}catch(e){}}const label=document.createElement("strong");label.textContent=uid===currentUser.id?"قصتي":(profiles.find(x=>x.id===uid)?.display_name||"عضو");const count=document.createElement("small");count.textContent=stories.length+" قصة";card.append(label,count);card.onclick=()=>openStoryViewer(uid);row.append(card)}}
 async function openStoryViewer(uid){const stories=storyRecords.filter(s=>s.user_id===uid);if(!stories.length)return;activeStoryIndex=0;const profileResult=await db.from("profiles").select("display_name").eq("id",uid).maybeSingle();const storyOwnerName=profileResult.data?.display_name||"عضو";el("storyModalTitle").textContent=storyOwnerName;el("storyModal").classList.add("story-view-mode");el("storyModal").classList.remove("hidden");await renderStoryAt(stories,uid,storyOwnerName)}
 async function renderStoryAt(stories,uid,storyOwnerName="عضو"){
  const s=stories[activeStoryIndex];if(!s)return;
