@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<title>تتبع طرد | NEXORA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#17211d;font-family:Arial,Tahoma,sans-serif;padding:20px}.wrap{max-width:560px;margin:8vh auto}.brand{font-size:25px;font-weight:800;color:#087f5b;margin-bottom:18px}.card{background:#fff;border:1px solid #e3e9e5;border-radius:18px;padding:22px;box-shadow:0 8px 28px #1231}.muted{color:#65736b;font-size:14px;line-height:1.8}label{display:block;margin:16px 0 7px}input{width:100%;padding:13px;border:1px solid #ccd7d0;border-radius:10px;font-size:17px}button{margin-top:12px;width:100%;padding:13px;border:0;border-radius:10px;background:#087f5b;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.result{margin-top:18px;padding:15px;border-radius:12px;background:#f1f7f3;line-height:2}.status{font-size:20px;font-weight:800;color:#087f5b}.error{color:#a52828}.hidden{display:none}.foot{margin-top:16px;text-align:center;font-size:13px;color:#748078}a{color:#087f5b}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="brand">NEXORA Delivery</div>
+ <section class="card">
+  <h2>تتبع طردك</h2>
+  <p class="muted">أدخل كود التتبع الذي أرسله لك التاجر. لا تحتاج إلى إنشاء حساب.</p>
+  <label for="code">كود التتبع</label>
+  <input id="code" autocomplete="off" maxlength="40" placeholder="مثال: NXP-XXXXXXXXXX">
+  <button id="track">تتبع الطلب</button>
+  <div id="message" class="muted" role="status" aria-live="polite"></div>
+  <div id="result" class="result hidden">
+   <div><strong>كود التتبع:</strong> <span id="resultCode"></span></div>
+   <div class="status" id="resultStatus"></div>
+   <div class="muted" id="resultDate"></div>
+  </div>
+ </section>
+ <div class="foot">جميع خدمات التوصيل والتواصل تتم باسم NEXORA.</div>
+</main>
+<script>
+const SUPABASE_URL="https://axobukkkzamsejlemzhn.supabase.co";
+const SUPABASE_KEY="sb_publishable_jUWlfOTgM22C-GUyQGXj5w_AKP7YKjS";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const labels={new:"تم تسجيل الطلب",under_review:"الطلب قيد مراجعة السعر",accepted:"تم قبول الطلب",assigned:"الطلب قيد التجهيز",picked_up:"تم استلام الطرد",in_transit:"الطرد في الطريق",delivery_reported:"وصل الطرد - بانتظار تأكيد الاستلام",delivered:"تم التسليم",customer_refused:"تعذر التسليم",return_requested:"طلب إرجاع",return_in_progress:"الطرد في طريق العودة",returned:"تم إرجاع الطرد",rejected:"تم رفض الطلب",cancelled:"تم إلغاء الطلب"};
+const code=document.getElementById("code"),button=document.getElementById("track"),message=document.getElementById("message"),result=document.getElementById("result");
+async function track(){
+ const value=code.value.trim().toUpperCase();result.classList.add("hidden");message.className="muted";
+ if(!value){message.textContent="أدخل كود التتبع أولاً.";return}
+ button.disabled=true;button.textContent="جارٍ البحث...";
+ const {data,error}=await db.rpc("nexora_public_track_merchant_parcel",{p_tracking_code:value});
+ button.disabled=false;button.textContent="تتبع الطلب";
+ if(error){message.className="error";message.textContent="تعذر جلب حالة الطلب حالياً. حاول مرة أخرى.";return}
+ const row=Array.isArray(data)?data[0]:data;
+ if(!row){message.className="error";message.textContent="لم نعثر على طرد بهذا الكود. تحقق من الكود وحاول مجدداً.";return}
+ document.getElementById("resultCode").textContent=row.tracking_code;
+ document.getElementById("resultStatus").textContent=labels[row.order_status]||"حالة الطلب قيد التحديث";
+ const date=row.updated_at||row.created_at;
+ document.getElementById("resultDate").textContent=date?"آخر تحديث: "+new Date(date).toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"}):"";
+ result.classList.remove("hidden");message.textContent="";
+}
+button.addEventListener("click",track);code.addEventListener("keydown",e=>{if(e.key==="Enter")track()});
+const params=new URLSearchParams(location.search);if(params.get("code")){code.value=params.get("code");track()}
+</script>
+</body>
+</html>
