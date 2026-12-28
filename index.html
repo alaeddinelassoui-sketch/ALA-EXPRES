@@ -2048,7 +2048,7 @@ async function nexoraLiveConnect(sessionId,isHost=false){
   if(nexoraLiveChannel)await db.removeChannel(nexoraLiveChannel);
   nexoraLiveChannel=db.channel("nexora-live-"+sessionId)
   .on("postgres_changes",{event:"*",schema:"public",table:"nexora_live_comments",filter:"session_id=eq."+sessionId},()=>nexoraLiveLoadComments())
-  .on("postgres_changes",{event:"*",schema:"public",table:"nexora_live_participants",filter:"session_id=eq."+sessionId},async payload=>{await nexoraLiveRefreshPeople();if(payload.new?.user_id===currentUser.id&&payload.new?.host_muted&&nexoraLiveRoom){try{await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(false);nexoraLiveLocalMic=false;el("nlMic").textContent="🔇 كتمك صاحب البث"}catch(_){}}})
+  .on("postgres_changes",{event:"*",schema:"public",table:"nexora_live_participants",filter:"session_id=eq."+sessionId},async payload=>{await nexoraLiveRefreshPeople();if(payload.new?.user_id===currentUser.id&&payload.new?.state==="left"){alert("تم إخراجك من هذا البث");await nexoraLiveClose();return}if(payload.new?.user_id===currentUser.id&&payload.new?.host_muted&&nexoraLiveRoom){try{await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(false);nexoraLiveLocalMic=false;el("nlMic").textContent="🔇 كتمك صاحب البث"}catch(_){}}})
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"nexora_live_sessions",filter:"id=eq."+sessionId},payload=>nexoraLiveHandlePause(payload.new?.is_paused))
   .subscribe();
  }catch(e){
@@ -2099,11 +2099,11 @@ async function nexoraLiveToggleMic(){
 
 async function nexoraLiveHandlePause(paused){
  if(paused===undefined||paused===nexoraLivePaused||nexoraLivePauseHandling)return;
- nexoraLivePaused=paused;nexoraLivePauseHandling=true;
+ nexoraLivePaused=paused;nexoraLivePauseHandling=true;el("nlPause").textContent=paused?"▶ استئناف البث":"⏸ إيقاف مؤقت";
  if(paused){
   el("nlStatus").textContent="⏸ البث متوقف مؤقتاً";
   if(nexoraLiveRoom){try{await nexoraLiveRoom.disconnect()}catch(_){}nexoraLiveRoom=null}
-  if(nexoraLiveMusicAudio){nexoraLiveMusicAudio.pause()}
+  if(nexoraLiveMusicAudio){nexoraLiveMusicAudio.pause()}if(nexoraLiveMusicTrack){try{nexoraLiveMusicTrack.stop()}catch(_){}nexoraLiveMusicTrack=null}
  }else{
   el("nlStatus").textContent="استؤنف البث · جارٍ إعادة الاتصال";
   const sid=nexoraLiveSessionId,host=nexoraLiveIsHost;
@@ -2118,7 +2118,7 @@ async function nexoraLiveTogglePause(){
  const next=!nexoraLivePaused;
  const {error}=await db.rpc("nexora_live_set_paused",{p_session_id:nexoraLiveSessionId,p_paused:next});
  if(error){alert(error.message);return}
- nexoraLivePaused=next;el("nlPause").textContent=next?"▶ استئناف البث":"⏸ إيقاف مؤقت";
+ 
 }
 async function nexoraLiveChooseMusic(){
  if(!nexoraLiveIsHost||!nexoraLiveRoom)return;
