@@ -541,25 +541,45 @@ async function renderNexoraSponsoredAd(campaign,list){
  }else db.rpc("nexora_ad_track_event",{p_campaign_id:campaign.id,p_event:"impression"});
  list.append(card);
 }
+async function renderNexoraAutoGoogleAd(settings,list){
+ if(!settings?.adsense_enabled||!/^ca-pub-\d{10,24}$/.test(settings.adsense_client||"")||!/^\d{5,20}$/.test(settings.adsense_slot||""))return;
+ const client=settings.adsense_client,slot=settings.adsense_slot;
+ let script=document.getElementById("nx-google-adsense-script");
+ if(!script){
+  script=document.createElement("script");script.id="nx-google-adsense-script";script.async=true;script.crossOrigin="anonymous";
+  script.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(client);
+  script.onerror=()=>{document.querySelectorAll(".nx-google-auto-ad").forEach(x=>x.remove())};
+  document.head.append(script);
+ }else if(!script.src.includes(encodeURIComponent(client))&&!script.src.includes(client)){return}
+ const card=document.createElement("article");card.className="card post-card nx-google-auto-ad";
+ const label=document.createElement("div");label.className="muted";label.textContent="إعلان من Google";card.append(label);
+ const ins=document.createElement("ins");ins.className="adsbygoogle";ins.style.display="block";ins.dataset.adClient=client;ins.dataset.adSlot=slot;ins.dataset.adFormat="auto";ins.dataset.fullWidthResponsive="true";card.append(ins);list.append(card);
+ const push=()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){card.remove()}};
+ if(script.dataset.nxLoaded==="true")push();else script.addEventListener("load",()=>{script.dataset.nxLoaded="true";push()},{once:true});
+}
 async function loadPosts(options={}){
  if(!currentUser)return;
  const list=el("postsList"),silent=!!options.silent;
  if(!silent)list.innerHTML='<div class="card empty">جارٍ تحميل المنشورات...</div>';
- const [postsResult,adsResult]=await Promise.all([
+ const [postsResult,adsResult,googleSettingsResult]=await Promise.all([
   db.from("posts").select("*").order("created_at",{ascending:false}),
-  db.rpc("nexora_get_active_ads")
+  db.rpc("nexora_get_active_ads"),
+  db.from("nexora_ad_settings").select("adsense_enabled,adsense_client,adsense_slot").eq("id",true).maybeSingle()
  ]);
  const {data,error}=postsResult;
  if(error){if(!silent)list.innerHTML='<div class="card empty">تعذر تحميل المنشورات: '+escapeHTML(error.message)+'</div>';return false}
- const posts=data||[],ads=adsResult.error?[]:(adsResult.data||[]);
+ const posts=data||[],ads=adsResult.error?[]:(adsResult.data||[]),googleSettings=googleSettingsResult.error?null:googleSettingsResult.data;
  const fragment=document.createDocumentFragment();
  if(!posts.length){const empty=document.createElement("div");empty.className="card empty";empty.textContent="لا توجد منشورات بعد. كن أول من ينشر!";fragment.append(empty)}
  for(let i=0;i<posts.length;i++){
   await renderPost(posts[i],fragment);
   if((i+1)%5===0&&ads.length){const ad=ads[Math.floor(i/5)%ads.length];await renderNexoraSponsoredAd(ad,fragment)}
+  if((i+1)%8===0)await renderNexoraAutoGoogleAd(googleSettings,fragment);
  }
  if(ads.length&&posts.length%5!==0){const ad=ads[Math.floor(posts.length/5)%ads.length];await renderNexoraSponsoredAd(ad,fragment)}
  if(!posts.length&&ads.length)await renderNexoraSponsoredAd(ads[0],fragment);
+ if(posts.length&&posts.length%8!==0)await renderNexoraAutoGoogleAd(googleSettings,fragment);
+ if(!posts.length)await renderNexoraAutoGoogleAd(googleSettings,fragment);
  list.replaceChildren(fragment);
  return true;
 }
@@ -1156,10 +1176,32 @@ async function loadNexoraAdLists(){
  }
  if(nexoraIsOwner())await renderNexoraAdAdmin();
 }
+async function renderNexoraAdNetworkSettings(host){
+ if(!nexoraIsOwner())return;
+ const panel=document.createElement("section");panel.className="card";
+ panel.innerHTML='<div class="section-title">⚙️ الإعلانات التلقائية من Google للموقع</div><p class="muted">هذه إعدادات Google AdSense لنسخة الويب وPWA. لا تعمل قبل قبول موقع NEXORA في AdSense والحصول على معرّف الناشر ورقم الوحدة الإعلانية. لا تضع هنا بيانات سرية.</p><label for="nxAdSenseClient">معرّف الناشر (ca-pub-...)</label><input id="nxAdSenseClient" class="field" inputmode="text" placeholder="ca-pub-0000000000000000"><label for="nxAdSenseSlot">رقم الوحدة الإعلانية</label><input id="nxAdSenseSlot" class="field" inputmode="numeric" placeholder="1234567890"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="nxAdSenseEnabled" type="checkbox"> تفعيل إعلانات Google التلقائية داخل المنشورات</label><button type="button" class="primary" id="nxAdSenseSave">حفظ إعدادات Google</button><div id="nxAdSenseStatus" class="message" role="status" aria-live="polite">جارٍ تحميل الإعدادات...</div><p class="muted">ملاحظة: AdMob مخصص لتطبيق Android/iOS الأصلي. مشروع NEXORA الحالي موقع PWA ولا يحتوي مشروع Android، لذلك لا نضع معرّف AdMob داخل الموقع لأنه لن يعرض إعلانات صحيحة.</p>';
+ host.insertBefore(panel,host.querySelector("#nxAdAdminList"));
+ const client=panel.querySelector("#nxAdSenseClient"),slot=panel.querySelector("#nxAdSenseSlot"),enabled=panel.querySelector("#nxAdSenseEnabled"),save=panel.querySelector("#nxAdSenseSave"),status=panel.querySelector("#nxAdSenseStatus");
+ const {data,error}=await db.from("nexora_ad_settings").select("adsense_enabled,adsense_client,adsense_slot").eq("id",true).maybeSingle();
+ if(error){status.textContent="تعذر تحميل الإعدادات: "+error.message;return}
+ if(data){client.value=data.adsense_client||"";slot.value=data.adsense_slot||"";enabled.checked=!!data.adsense_enabled}
+ status.textContent=data?.adsense_enabled?"إعلانات Google مفعّلة بالإعدادات الحالية.":"إعلانات Google متوقفة حالياً.";
+ save.onclick=async()=>{
+  const c=client.value.trim(),sl=slot.value.trim(),on=enabled.checked;
+  if(on&&(!/^ca-pub-\d{10,24}$/.test(c)||!/^\d{5,20}$/.test(sl))){status.textContent="أدخل معرّف ناشر صحيحاً يبدأ بـ ca-pub- ورقم وحدة إعلانية صحيحاً قبل التفعيل.";return}
+  save.disabled=true;status.textContent="جارٍ حفظ الإعدادات...";
+  const {error:saveError}=await db.from("nexora_ad_settings").upsert({id:true,adsense_enabled:on,adsense_client:c||null,adsense_slot:sl||null,updated_at:new Date().toISOString()},{onConflict:"id"});
+  save.disabled=false;
+  if(saveError){status.textContent="تعذر الحفظ: "+saveError.message;return}
+  status.textContent=on?"تم حفظ الإعدادات. ستظهر الإعلانات بعد اعتماد موقع NEXORA والوحدة لدى Google.":"تم حفظ الإعدادات وإيقاف إعلانات Google.";
+ };
+}
 async function renderNexoraAdAdmin(){
+ if(!nexoraIsOwner())return;
  const host=el("nxAdAdmin");if(!host)return;host.innerHTML='<div class="section-title">إدارة الإعلانات والحملات — للمالك فقط</div><div class="muted">تظهر هذه اللوحة للمالك وحده، وتشمل بيانات صاحب كل حملة ومدتها وتواريخها.</div><div id="nxAdAdminList" class="empty">جارٍ تحميل الطلبات...</div>';
  const list=el("nxAdAdminList");
  await renderNexoraOwnerPrivateList(host);
+ await renderNexoraAdNetworkSettings(host);
  const {data,error}=await db.from("nexora_ad_campaigns").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){list.textContent="تعذر تحميل الحملات: "+error.message;return}
  list.innerHTML="";if(!data?.length){list.textContent="لا توجد حملات إعلانية مدفوعة حالياً.";return}
