@@ -37,7 +37,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match("./index.html"))
+      fetch(request).catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
     );
     return;
   }
