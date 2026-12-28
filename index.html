@@ -1179,13 +1179,13 @@ async function loadNexoraAdLists(){
 async function renderNexoraAdNetworkSettings(host){
  if(!nexoraIsOwner())return;
  const panel=document.createElement("section");panel.className="card";
- panel.innerHTML='<div class="section-title">⚙️ الإعلانات التلقائية من Google للموقع</div><p class="muted">هذه إعدادات Google AdSense لنسخة الويب وPWA. لا تعمل قبل قبول موقع NEXORA في AdSense والحصول على معرّف الناشر ورقم الوحدة الإعلانية. لا تضع هنا بيانات سرية.</p><label for="nxAdSenseClient">معرّف الناشر (ca-pub-...)</label><input id="nxAdSenseClient" class="field" inputmode="text" placeholder="ca-pub-0000000000000000"><label for="nxAdSenseSlot">رقم الوحدة الإعلانية</label><input id="nxAdSenseSlot" class="field" inputmode="numeric" placeholder="1234567890"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="nxAdSenseEnabled" type="checkbox"> تفعيل إعلانات Google التلقائية داخل المنشورات</label><button type="button" class="primary" id="nxAdSenseSave">حفظ إعدادات Google</button><div id="nxAdSenseStatus" class="message" role="status" aria-live="polite">جارٍ تحميل الإعدادات...</div><p class="muted">ملاحظة: AdMob مخصص لتطبيق Android/iOS الأصلي. مشروع NEXORA الحالي موقع PWA ولا يحتوي مشروع Android، لذلك لا نضع معرّف AdMob داخل الموقع لأنه لن يعرض إعلانات صحيحة.</p>';
+ panel.innerHTML='<div class="section-title">⚙️ وحدات Google AdSense داخل المنشورات</div><p class="muted">هذه إعدادات Google AdSense لنسخة الويب وPWA. لا تعمل قبل قبول موقع NEXORA في AdSense والحصول على معرّف الناشر ورقم الوحدة الإعلانية. لا تضع هنا بيانات سرية.</p><label for="nxAdSenseClient">معرّف الناشر (ca-pub-...)</label><input id="nxAdSenseClient" class="field" inputmode="text" placeholder="ca-pub-0000000000000000"><label for="nxAdSenseSlot">رقم الوحدة الإعلانية</label><input id="nxAdSenseSlot" class="field" inputmode="numeric" placeholder="1234567890"><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="nxAdSenseEnabled" type="checkbox"> عرض وحدات AdSense بين المنشورات</label><button type="button" class="primary" id="nxAdSenseSave">حفظ إعدادات Google</button><div id="nxAdSenseStatus" class="message" role="status" aria-live="polite">جارٍ تحميل الإعدادات...</div><p class="muted">ملاحظة: AdMob مخصص لتطبيق Android/iOS الأصلي. مشروع NEXORA الحالي موقع PWA ولا يحتوي مشروع Android، لذلك لا نضع معرّف AdMob داخل الموقع لأنه لن يعرض إعلانات صحيحة.</p>';
  host.insertBefore(panel,host.querySelector("#nxAdAdminList"));
  const client=panel.querySelector("#nxAdSenseClient"),slot=panel.querySelector("#nxAdSenseSlot"),enabled=panel.querySelector("#nxAdSenseEnabled"),save=panel.querySelector("#nxAdSenseSave"),status=panel.querySelector("#nxAdSenseStatus");
  const {data,error}=await db.from("nexora_ad_settings").select("adsense_enabled,adsense_client,adsense_slot").eq("id",true).maybeSingle();
  if(error){status.textContent="تعذر تحميل الإعدادات: "+error.message;return}
  if(data){client.value=data.adsense_client||"";slot.value=data.adsense_slot||"";enabled.checked=!!data.adsense_enabled}
- status.textContent=data?.adsense_enabled?"إعلانات Google مفعّلة بالإعدادات الحالية.":"إعلانات Google متوقفة حالياً.";
+ status.textContent=data?.adsense_enabled?"وحدات Google AdSense مفعّلة بالإعدادات الحالية.":"وحدات Google AdSense متوقفة حالياً.";
  save.onclick=async()=>{
   const c=client.value.trim(),sl=slot.value.trim(),on=enabled.checked;
   if(on&&(!/^ca-pub-\d{10,24}$/.test(c)||!/^\d{5,20}$/.test(sl))){status.textContent="أدخل معرّف ناشر صحيحاً يبدأ بـ ca-pub- ورقم وحدة إعلانية صحيحاً قبل التفعيل.";return}
@@ -1193,7 +1193,7 @@ async function renderNexoraAdNetworkSettings(host){
   const {error:saveError}=await db.from("nexora_ad_settings").upsert({id:true,adsense_enabled:on,adsense_client:c||null,adsense_slot:sl||null,updated_at:new Date().toISOString()},{onConflict:"id"});
   save.disabled=false;
   if(saveError){status.textContent="تعذر الحفظ: "+saveError.message;return}
-  status.textContent=on?"تم حفظ الإعدادات. ستظهر الإعلانات بعد اعتماد موقع NEXORA والوحدة لدى Google.":"تم حفظ الإعدادات وإيقاف إعلانات Google.";
+  status.textContent=on?"تم حفظ الإعدادات. ستظهر الوحدات بعد اعتماد موقع NEXORA وتفعيل الوحدة لدى Google.":"تم حفظ الإعدادات وإيقاف إعلانات Google.";
  };
 }
 async function renderNexoraAdAdmin(){
