@@ -1346,6 +1346,12 @@ async function renderNexoraDelivery(box){
    section.append(card)
   }
   target.append(section);
+  const {data:parcelRows,error:parcelError}=await db.rpc("nexora_delivery_merchant_admin_parcels");
+  const parcelSection=document.createElement("div");parcelSection.className="nx-delivery-card";const parcelTitle=document.createElement("h3");parcelTitle.textContent="طرود التجار";parcelSection.append(parcelTitle);
+  if(parcelError){const note=document.createElement("p");note.textContent="تعذر تحميل طرود التجار: "+parcelError.message;parcelSection.append(note)}
+  else if(!parcelRows?.length){const note=document.createElement("p");note.className="nx-muted";note.textContent="لا توجد طرود تجار مسجلة بعد.";parcelSection.append(note)}
+  else for(const p of parcelRows){const row=document.createElement("div");row.className="nx-event";const head=document.createElement("strong");head.textContent=p.tracking_code+" — "+nxDeliveryStatusLabel(p.order_status);const info=document.createElement("p");info.className="nx-muted";info.textContent=p.merchant_name+" • "+(p.pickup_mode==="courier_pickup"?"استلام من المحل":"تسليم في مقر NEXORA")+" • "+nexoraFormatDate(p.created_at,{dateStyle:"medium",timeStyle:"short"});row.append(head,info);parcelSection.append(row)}
+  target.append(parcelSection);
  }
  async function renderNewOrder(){
   body.innerHTML='<form class="nx-delivery-card" id="nxDeliveryOrderForm"><h3>إرسال طلب جديد</h3><p class="nx-muted">اختر الخدمة وأدخل بياناتك ومكان التسليم.</p>'+
