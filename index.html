@@ -524,7 +524,7 @@ async function renderPost(post,list,isDetail=false){
  }
  card.append(head);
  if(post.content){const c=document.createElement("div");c.className="post-content";c.textContent=post.content;card.append(c)}
- if(post.media_url){const m=document.createElement(post.media_type==="video"?"video":"img");m.src=post.media_url;m.className="post-media";if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true}else m.alt="وسائط المنشور";m.addEventListener("click",e=>{e.stopPropagation();openPostMediaViewer(post)});card.append(m)}
+ if(post.media_url){const m=document.createElement(post.media_type==="video"?"video":"img");m.src=post.media_url;m.className="post-media";if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true;m.muted=storyViewerMuted}else m.alt="وسائط المنشور";m.addEventListener("click",e=>{e.stopPropagation();openPostMediaViewer(post)});card.append(m)}
  const [reactionCounts,comments,myLike]=await Promise.all([db.rpc("nexora_post_reaction_counts",{target_post_id:post.id}),db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);
  if(reactionCounts.error){const e=document.createElement("div");e.className="muted";e.textContent="تعذر تحميل إحصائيات التفاعلات: "+reactionCounts.error.message;card.append(e)}
  const reactionBar=document.createElement("div");reactionBar.className="post-reaction-bar";
@@ -1976,7 +1976,7 @@ function showPage(p){["homePage","profilePage","privacyPage","settingsPage","pag
 el("searchInput").oninput=()=>{const term=el("searchInput").value.trim().toLowerCase();document.querySelectorAll("#postsList article").forEach(c=>c.classList.toggle("hidden",term&&!c.textContent.toLowerCase().includes(term)))};
 
 /* STORY EDITOR: files are uploaded to the private nexora-stories bucket as object paths. */
-let storyCaptionPosition={x:50,y:50};
+let storyViewerMuted=false;let storyCaptionPosition={x:50,y:50};
 let storyOverlayItems=[],storySelectedOverlay=null,storyMediaTransform={scale:1,x:0,y:0},storyAudioUrl=null,storyAudioTitle="";
 
 /* NEXORA live streaming client. Camera is OFF by default for privacy. */
@@ -2286,11 +2286,13 @@ async function renderStoryAt(stories,uid,storyOwnerName="عضو"){
   const overlay=document.createElement("div");overlay.className="story-caption-overlay viewer-caption";overlay.textContent=s.caption;const pos=s.caption_position&&typeof s.caption_position==="object"?s.caption_position:{x:50,y:50};overlay.style.left=(Number(pos.x)||50)+"%";overlay.style.top=(Number(pos.y)||50)+"%";media.append(overlay)
  }
  viewer.append(media);
- if(audioUrl){const audioWrap=document.createElement("div");audioWrap.className="nx-story-audio";const label=document.createElement("span");label.textContent="♫ موسيقى القصة";const audio=document.createElement("audio");audio.src=audioUrl;audio.controls=true;audio.preload="metadata";audioWrap.append(label,audio);viewer.append(audioWrap)}
+ if(audioUrl){const audioWrap=document.createElement("div");audioWrap.className="nx-story-audio";const label=document.createElement("span");label.textContent="♫ موسيقى القصة";const audio=document.createElement("audio");audio.src=audioUrl;audio.controls=true;audio.preload="metadata";audio.muted=storyViewerMuted;audioWrap.append(label,audio);viewer.append(audioWrap)}
  const controls=document.createElement("div");controls.className="story-view-controls";
+ const mute=document.createElement("button");mute.className="story-nav-btn";mute.type="button";mute.textContent=storyViewerMuted?"🔇 الصوت مكتوم":"🔊 كتم الصوت";mute.setAttribute("aria-label",storyViewerMuted?"تشغيل صوت القصة":"كتم صوت القصة");
+ mute.onclick=()=>{storyViewerMuted=!storyViewerMuted;media.querySelectorAll("video,audio").forEach(x=>{x.muted=storyViewerMuted});const player=viewer.querySelector(".nx-story-audio audio");if(player)player.muted=storyViewerMuted;mute.textContent=storyViewerMuted?"🔇 الصوت مكتوم":"🔊 كتم الصوت";mute.setAttribute("aria-label",storyViewerMuted?"تشغيل صوت القصة":"كتم صوت القصة")};
  const prev=document.createElement("button");prev.className="story-nav-btn";prev.textContent="‹ السابق";prev.disabled=activeStoryIndex===0;prev.onclick=()=>{activeStoryIndex--;renderStoryAt(stories,uid,storyOwnerName)};
  const next=document.createElement("button");next.className="story-nav-btn next";next.textContent=activeStoryIndex===stories.length-1?"انتهت القصص":"التالي ›";next.disabled=activeStoryIndex===stories.length-1;next.onclick=()=>{activeStoryIndex++;renderStoryAt(stories,uid)};
- controls.append(prev,next);viewer.append(controls);
+ controls.append(prev,mute,next);viewer.append(controls);
  if(uid!==currentUser.id){
   await db.from("story_views").upsert({story_id:s.id,user_id:currentUser.id,viewed_at:new Date().toISOString()},{onConflict:"story_id,user_id"});
   const reactions=document.createElement("div");reactions.className="reaction-row story-reactions";
