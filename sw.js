@@ -1,8 +1,9 @@
-const CACHE_NAME = "nexora-v3";
+const CACHE_NAME = "nexora-v4";
 
 const APP_FILES = [
   "./",
   "./index.html",
+  "./track.html",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png"
