@@ -803,7 +803,7 @@ async function renderJamendoMusic(box,onSelect=null){
  const status=document.createElement("div");status.className="nx-music-status";
  const results=document.createElement("div");results.className="nx-music-results";
  const admin=document.createElement("section");admin.className="nx-music-admin";
- const note=document.createElement("div");note.className="nx-music-note";note.textContent="المقاطع الخارجية مقدمة عبر Jamendo. أما المقاطع التي يضيفها مسؤول NEXORA فتُدار من مكتبة التطبيق.";
+ const note=document.createElement("div");note.className="nx-music-note";note.textContent="تُحدّث الأغاني الجديدة تلقائياً من Jamendo عند فتح المكتبة. فيديوهات YouTube تُعرض من مصدرها الرسمي دون تنزيل الصوت. القرآن والأدعية يضيفهما المالك أو الموظف المفوّض إلى المكتبة.";
  head.append(intro,search);wrap.append(head,tabs,status,results,note);box.append(wrap);
  const NEXORA_MUSIC_OWNER_ID="3ec455f7-810c-42db-a51c-534393ba2856";
  const isOwner=!!(currentUser&&currentUser.id===NEXORA_MUSIC_OWNER_ID);
@@ -821,7 +821,7 @@ async function renderJamendoMusic(box,onSelect=null){
   const audioUrl=track.audio_url||track.audio;
   if(track.source_type==="youtube"&&track.source_url){const frame=document.createElement("iframe");frame.src=track.source_url;frame.title="مقطع من YouTube";frame.loading="lazy";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.style.width="100%";frame.style.aspectRatio="16/9";frame.style.border="0";info.append(frame)}
   else if(audioUrl){const isVideoSource=!!(track.source_type==="video"||/\\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(audioUrl||""));const player=document.createElement(isVideoSource?"video":"audio");player.controls=true;player.preload="none";player.src=audioUrl;if(isVideoSource){player.playsInline=true;player.style.width="100%";player.style.maxHeight="150px"}player.addEventListener("play",()=>box.querySelectorAll("audio,video").forEach(a=>{if(a!==player)a.pause()}));info.append(player)}
-  if(typeof onSelect==="function"&&(audioUrl||track.source_type==="youtube")){const choose=document.createElement("button");choose.type="button";choose.className="primary";choose.textContent="＋ استخدام في المنشور أو قصتي";choose.onclick=()=>{box.querySelectorAll("audio,video").forEach(a=>a.pause());onSelect({id:track.id||null,name:track.title||track.name||"مقطع موسيقي",artist:track.artist||track.artist_name||"",audio:audioUrl,source_type:track.source_type||"audio",source_url:track.source_url||null})};info.append(choose)}
+  if(typeof onSelect==="function"&&audioUrl&&track.source_type!=="youtube"){const choose=document.createElement("button");choose.type="button";choose.className="primary";choose.textContent="＋ استخدام في المنشور أو قصتي";choose.onclick=()=>{box.querySelectorAll("audio,video").forEach(a=>a.pause());onSelect({id:track.id||null,name:track.title||track.name||"مقطع موسيقي",artist:track.artist||track.artist_name||"",audio:audioUrl,source_type:track.source_type||"audio",source_url:track.source_url||null})};info.append(choose)}
   if(local&&isAdmin){const tools=document.createElement("div");tools.className="nx-music-row";const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل";edit.onclick=()=>editTrack(track);const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteTrack(track);tools.append(edit,del);info.append(tools)}
   card.append(cover,info);return card;
  }
