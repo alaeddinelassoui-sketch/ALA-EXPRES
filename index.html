@@ -1974,7 +1974,7 @@ let storyCaptionPosition={x:50,y:50};
 let storyOverlayItems=[],storySelectedOverlay=null,storyMediaTransform={scale:1,x:0,y:0},storyAudioUrl=null,storyAudioTitle="";
 
 /* NEXORA live streaming client. Camera is OFF by default for privacy. */
-let nexoraLiveRoom=null,nexoraLiveSessionId=null,nexoraLiveIsHost=false,nexoraLiveClient=null,nexoraLiveChannel=null,nexoraLiveInviteChannel=null,nexoraLiveLocalCamera=false,nexoraLiveLocalMic=true;
+let nexoraLiveRoom=null,nexoraLiveSessionId=null,nexoraLiveIsHost=false,nexoraLiveClient=null,nexoraLiveChannel=null,nexoraLiveInviteChannel=null,nexoraLiveLocalCamera=false,nexoraLiveLocalMic=true,nexoraLiveCanPublish=false;
 async function nexoraLiveToken(sessionId){
  const {data,error}=await db.functions.invoke("nexora-live-token",{body:{session_id:sessionId}});
  if(error)throw new Error(error.message||"تعذر الاتصال بخدمة البث");
@@ -2010,8 +2010,8 @@ async function nexoraLiveConnect(sessionId,isHost=false){
  nexoraLiveSessionId=sessionId;nexoraLiveIsHost=isHost;
  const modal=el("nexoraLiveModal");modal.classList.remove("hidden");
  el("nlEnd").classList.toggle("hidden",!isHost);
- el("nlCamera").classList.toggle("hidden",!isHost);
- el("nlMic").classList.toggle("hidden",!isHost);
+ el("nlCamera").classList.add("hidden");
+ el("nlMic").classList.add("hidden");
  el("nlInviteSearch").parentElement.parentElement.classList.toggle("hidden",!isHost);
  el("nlStatus").textContent="جارٍ الاتصال بالبث...";
  try{
@@ -2026,7 +2026,9 @@ async function nexoraLiveConnect(sessionId,isHost=false){
   nexoraLiveRoom.on(RoomEvent.ParticipantConnected,()=>nexoraLiveRefreshPeople());
   nexoraLiveRoom.on(RoomEvent.LocalTrackPublished,(publication,participant)=>{if(publication.track)nexoraLiveAttach(publication.track,publication,participant)});
   await nexoraLiveRoom.connect(credentials.server_url,credentials.token);
-  if(isHost){await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(true);nexoraLiveLocalMic=true;await nexoraLiveRoom.localParticipant.setCameraEnabled(false);nexoraLiveLocalCamera=false}
+  nexoraLiveCanPublish=credentials.role==="host"||credentials.role==="guest";
+  el("nlCamera").classList.toggle("hidden",!nexoraLiveCanPublish);el("nlMic").classList.toggle("hidden",!nexoraLiveCanPublish);
+  if(nexoraLiveCanPublish){await nexoraLiveRoom.localParticipant.setMicrophoneEnabled(true);nexoraLiveLocalMic=true;await nexoraLiveRoom.localParticipant.setCameraEnabled(false);nexoraLiveLocalCamera=false;await db.rpc("nexora_live_set_media",{p_session_id:sessionId,p_camera:false,p_microphone:true})}
   el("nlTitle").textContent=credentials.title||"بث NEXORA مباشر";
   el("nlStatus").textContent="أنت متصل بالبث · الكاميرا مخفية افتراضياً";
   el("nlCamera").textContent="📷 إظهار الكاميرا";el("nlMic").textContent="🎙️ إيقاف الصوت";
@@ -2038,7 +2040,7 @@ async function nexoraLiveConnect(sessionId,isHost=false){
   const msg=String(e?.message||e);
   alert(msg.includes("LiveKit configuration missing")?"خدمة الفيديو تحتاج إعداد مفاتيح LiveKit السرية في Supabase قبل تشغيل الكاميرا والصوت.":msg);
   if(nexoraLiveRoom){try{await nexoraLiveRoom.disconnect()}catch(_){}nexoraLiveRoom=null}
-  if(!isHost)await db.rpc("nexora_live_leave",{p_session_id:sessionId});else await db.rpc("nexora_live_end",{p_session_id:sessionId});
+  if(!isHost)await db.rpc("nexora_live_leave",{p_session_id:sessionId});else{await db.rpc("nexora_live_end",{p_session_id:sessionId});nexoraLiveIsHost=false}
  }
 }
 async function openNexoraLiveComposer(){
