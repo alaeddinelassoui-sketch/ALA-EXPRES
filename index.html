@@ -1313,6 +1313,7 @@ async function renderNexoraDelivery(box){
  }
  async function renderMerchantPanel(){
   body.innerHTML='<div class="nx-delivery-card"><h3>لوحة التاجر</h3><p class="nx-muted">كل تاجر يرى طروده وطلبات متجره فقط. التواصل والدفع باسم NEXORA ونقداً فقط.</p></div>';
+  const merchantChat=document.createElement("button");merchantChat.className="primary";merchantChat.textContent="مراسلة إدارة NEXORA";merchantChat.onclick=openDeliveryOwnerChat;body.firstElementChild.append(merchantChat);
   const form=document.createElement("form");form.className="nx-delivery-card";
   form.innerHTML='<h3>إرسال طرد جديد</h3><div class="nx-delivery-grid">'+
    nxDeliveryInput("اسم المستلم","nxMerchantRecipientName")+nxDeliveryInput("لقب المستلم","nxMerchantRecipientSurname",false)+
