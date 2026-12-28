@@ -524,7 +524,7 @@ async function renderPost(post,list,isDetail=false){
  }
  card.append(head);
  if(post.content){const c=document.createElement("div");c.className="post-content";c.textContent=post.content;card.append(c)}
- if(post.media_url){const m=document.createElement(post.media_type==="video"?"video":"img");m.src=post.media_url;m.className="post-media";if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true;m.muted=storyViewerMuted}else m.alt="وسائط المنشور";m.addEventListener("click",e=>{e.stopPropagation();openPostMediaViewer(post)});card.append(m)}
+ if(post.media_url){const m=document.createElement(post.media_type==="video"?"video":"img");m.src=post.media_url;m.className="post-media";if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true;m.muted=postViewerMuted;const wrap=document.createElement("div");wrap.style.cssText="position:relative;width:100%";const mute=document.createElement("button");mute.type="button";mute.className="post-video-mute";mute.textContent=postViewerMuted?"🔇":"🔊";mute.title=postViewerMuted?"تشغيل صوت الفيديو":"كتم صوت الفيديو";mute.setAttribute("aria-label",mute.title);mute.style.cssText="position:absolute;z-index:2;top:10px;left:10px;width:42px;height:42px;border-radius:50%;background:#111b;color:white;border:1px solid #ffffff66;font-size:20px";mute.onclick=e=>{e.stopPropagation();postViewerMuted=!postViewerMuted;document.querySelectorAll("#postsList video.post-media, .post-media-viewer video").forEach(v=>v.muted=postViewerMuted);mute.textContent=postViewerMuted?"🔇":"🔊";mute.title=postViewerMuted?"تشغيل صوت الفيديو":"كتم صوت الفيديو";mute.setAttribute("aria-label",mute.title)};m.addEventListener("click",e=>{e.stopPropagation();openPostMediaViewer(post)});wrap.append(m,mute);card.append(wrap)}else{m.alt="وسائط المنشور";m.addEventListener("click",e=>{e.stopPropagation();openPostMediaViewer(post)});card.append(m)}}
  const [reactionCounts,comments,myLike]=await Promise.all([db.rpc("nexora_post_reaction_counts",{target_post_id:post.id}),db.from("comments").select("id",{count:"exact",head:true}).eq("post_id",post.id),db.from("likes").select("id,emoji").eq("post_id",post.id).eq("user_id",currentUser.id).maybeSingle()]);
  if(reactionCounts.error){const e=document.createElement("div");e.className="muted";e.textContent="تعذر تحميل إحصائيات التفاعلات: "+reactionCounts.error.message;card.append(e)}
  const reactionBar=document.createElement("div");reactionBar.className="post-reaction-bar";
@@ -562,7 +562,7 @@ function openPostMediaViewer(post){
  const viewer=document.createElement("div");viewer.className="post-media-viewer";
  const close=document.createElement("button");close.type="button";close.className="post-media-viewer-close";close.textContent="×";close.setAttribute("aria-label","إغلاق عرض الوسائط");
  const media=document.createElement(post.media_type==="video"?"video":"img");media.src=post.media_url;
- if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;media.preload="metadata"}else{media.alt="صورة المنشور";media.draggable=false}
+ if(media.tagName==="VIDEO"){media.controls=true;media.playsInline=true;media.preload="metadata";media.muted=postViewerMuted;const mute=document.createElement("button");mute.type="button";mute.className="post-media-viewer-mute";mute.textContent=postViewerMuted?"🔇":"🔊";mute.title=postViewerMuted?"تشغيل صوت الفيديو":"كتم صوت الفيديو";mute.style.cssText="position:absolute;z-index:3;top:18px;left:68px;width:44px;height:44px;border-radius:50%;background:#111b;color:white;font-size:20px";mute.onclick=e=>{e.stopPropagation();postViewerMuted=!postViewerMuted;media.muted=postViewerMuted;mute.textContent=postViewerMuted?"🔇":"🔊";mute.title=postViewerMuted?"تشغيل صوت الفيديو":"كتم صوت الفيديو"};viewer.append(mute)}else{media.alt="صورة المنشور";media.draggable=false}
  const dismiss=()=>{if(media.tagName==="VIDEO")media.pause();viewer.remove();document.removeEventListener("keydown",onKey)};
  const onKey=e=>{if(e.key==="Escape")dismiss()};
  close.onclick=dismiss;viewer.addEventListener("click",e=>{if(e.target===viewer)dismiss()});
@@ -1976,7 +1976,7 @@ function showPage(p){["homePage","profilePage","privacyPage","settingsPage","pag
 el("searchInput").oninput=()=>{const term=el("searchInput").value.trim().toLowerCase();document.querySelectorAll("#postsList article").forEach(c=>c.classList.toggle("hidden",term&&!c.textContent.toLowerCase().includes(term)))};
 
 /* STORY EDITOR: files are uploaded to the private nexora-stories bucket as object paths. */
-let storyViewerMuted=false;let storyCaptionPosition={x:50,y:50};
+let storyViewerMuted=false,postViewerMuted=false;let storyCaptionPosition={x:50,y:50};
 let storyOverlayItems=[],storySelectedOverlay=null,storyMediaTransform={scale:1,x:0,y:0},storyAudioUrl=null,storyAudioTitle="";
 
 /* NEXORA live streaming client. Camera is OFF by default for privacy. */
