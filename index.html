@@ -1764,6 +1764,11 @@ async function renderNexoraDelivery(box){
    db.from("nexora_delivery_assignments").select("*")
   ]);
   body.innerHTML='<div class="nx-delivery-card"><h3>طلبات التوصيل ('+(orders||[]).length+')</h3><p class="nx-muted">التعيين متاح للمندوبين المتصلين فقط. لا تظهر بيانات الإدارة الشخصية لأي زبون أو مندوب.</p></div>';
+  const {data:reportRows,error:reportError}=await db.rpc("nexora_delivery_staff_report_summary");
+  const reportCard=document.createElement("div");reportCard.className="nx-delivery-card";const reportTitle=document.createElement("h3");reportTitle.textContent="ملخص أداء خدمة التوصيل";reportCard.append(reportTitle);
+  if(reportError){const note=document.createElement("p");note.textContent="تعذر تحميل الملخص: "+reportError.message;reportCard.append(note)}
+  else{const r=reportRows?.[0]||{};const summary=document.createElement("p");summary.textContent="إجمالي الطلبات: "+(r.total_orders??0)+" • تم تسليمها: "+(r.delivered_orders??0)+" • متوسط التقييم: "+(r.rating_count?Number(r.average_rating||0).toFixed(1)+"/5":"لا توجد تقييمات بعد")+" • عدد التقييمات: "+(r.rating_count??0);reportCard.append(summary)}
+  const onlineCount=(couriers||[]).filter(c=>c.status==="active"&&c.is_online).length;const onlineLabel=document.createElement("p");onlineLabel.className="nx-muted";onlineLabel.textContent="المندوبون النشطون: "+(couriers||[]).filter(c=>c.status==="active").length+" • المتصلون الآن: "+onlineCount+" • طلبات انضمام قيد المراجعة: "+(apps||[]).filter(a=>a.status==="pending").length;reportCard.append(onlineLabel);body.append(reportCard);
   const staffPanel=document.createElement("div");staffPanel.className="nx-delivery-card";
   const staffTitle=document.createElement("h3");staffTitle.textContent="إضافة موظف وتحديد صلاحياته";staffPanel.append(staffTitle);
   const staffHint=document.createElement("p");staffHint.className="nx-muted";staffHint.textContent="أدخل معرّف حساب الشخص الذي اخترته بنفسك، ثم حدد صلاحياته.";staffPanel.append(staffHint);
