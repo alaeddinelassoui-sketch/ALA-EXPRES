@@ -1308,7 +1308,7 @@ async function nexoraSearchRun(raw){
    results.append(section);
   }
   if(nexoraSearchMode==="all"||nexoraSearchMode==="posts"){
-   const {data,error}=await db.from("posts").select("*").ilike("content",pattern).order("created_at",{ascending:false}).limit(15);if(error)throw error;
+   const {data,error}=await db.from("posts").select("*").neq("media_type","video").ilike("content",pattern).order("created_at",{ascending:false}).limit(15);if(error)throw error;
    if(request!==nexoraSearchRequest)return;
    const section=document.createElement("section");section.className="card";const h=document.createElement("div");h.className="section-title";h.textContent="المنشورات";section.append(h);
    if(!data?.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="لا توجد منشورات مطابقة أو لا تملك صلاحية رؤيتها.";section.append(empty)}
