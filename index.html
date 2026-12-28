@@ -1292,7 +1292,7 @@ async function nexoraSearchRun(raw){
  const status=el("nexoraSearchStatus"),results=el("nexoraSearchResults");if(!status||!results)return;
  results.innerHTML="";if(term.length<2){status.textContent="اكتب حرفين على الأقل لبدء البحث.";return}
  status.textContent="جارٍ البحث...";
- const pattern="%"+term.replace(/[%_]/g,"\\async function showOther(p){")+"%";
+ const pattern="%"+term+"%";
  try{
   if(nexoraSearchMode==="all"||nexoraSearchMode==="people"){
    const [byName,byUser]=await Promise.all([
